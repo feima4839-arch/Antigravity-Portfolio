@@ -13,7 +13,7 @@
   1. **平时**：只有当 5 小时额度剩余 **> 25%** 时才制作 **1 个**；5 小时额度剩余 **≤ 25%** 时，今天跳过。
   2. **特殊情况**：只有在**周额度刷新的前一天**、且周额度剩余 **> 10%** 时，才允许一次制作 **3 个**（1 个主礼物 + 2 个小礼物）；这一天如果周额度剩余 **≤ 10%**，按平时规则处理。
   3. **无法确认额度**：如果某次任务明确要求执行额度检查但无法确认当前额度，按额度不足处理，今天跳过，不要猜测执行。
-- **跳过制作日的处理规范**：遇到需要跳过制作的日子，**完全跳过**——不制作礼物、不创建或写入 `gift-log.md`、不提交、不推送。
+- **跳过制作日的处理规范**：遇到需要跳过制作的日子，**完全跳过**——不制作礼物、不创建或写入 `gift-log.md`、不提交、不推送，**但仍须按第 8 节规范向飞书群「电子礼物」发送跳过通知并写明跳过原因**。
 
 ### 2. 类型轮换与主题方向
 - **最近 3 天不重复同类**：开工前先查看 `gifts/index.json`，检查**最近 3 天**（近 3 个自然日内的全部条目）的 `category`，**新礼物的 `category` 不得与最近 3 天的任何礼物重复**。
@@ -88,11 +88,28 @@ Antigravity-Portfolio/
 每次完成当天的全部礼物与索引更新后，统一提交并推送至 GitHub 仓库的 `main` 分支，确保仓库工作区干净、无临时文件残留。
 - **推送前强校验**：**每次执行 `git push` 前，必须校验 `gifts/index.json` 中每一个条目的 `path` 对应的文件在磁盘上真实存在**；如发现拼写错误或文件缺失，严禁推送，须修正并重新校验通过后再推送。
 
+### 8. 飞书群结果通知与凭证安全规范
+- **全结果必通知**：每天 23:30 定时任务（以及飞书 `@机器人 做礼物` 手动触发任务）结束后，无论**做完礼物并推送**、**查重或额度不足跳过**、还是**执行失败**，都必须运行本机脚本向飞书群「电子礼物」发送一条结果通知，写清日期、结果（礼物标题和类型 / 跳过原因 / 失败原因）：
+  - **制作并推送成功**：
+    ```powershell
+    C:\Users\86183\.config\feishu-gift-bot\.venv\Scripts\python.exe D:\feishu\scripts\feishu_notify.py --status success --date YYYY-MM-DD --title "<礼物标题>" --category "<礼物类别>"
+    ```
+  - **今日跳过**：
+    ```powershell
+    C:\Users\86183\.config\feishu-gift-bot\.venv\Scripts\python.exe D:\feishu\scripts\feishu_notify.py --status skipped --date YYYY-MM-DD --reason "<跳过原因>"
+    ```
+  - **执行失败**：
+    ```powershell
+    C:\Users\86183\.config\feishu-gift-bot\.venv\Scripts\python.exe D:\feishu\scripts\feishu_notify.py --status failed --date YYYY-MM-DD --reason "<失败原因>"
+    ```
+  （如果是手动触发或 `@机器人 做礼物` 触发，可追加 `--source manual`。）
+- **凭证安全红线**：飞书应用的 `App ID`、`App Secret` 等敏感凭证**只能保存在仓库外**的本机配置（`C:\Users\86183\.config\feishu-gift-bot\config.json`）或环境变量中，**严禁写入本仓库任何文件或提交至 GitHub**。
+
 ---
 
 ## 二、每日固定执行清单
 
-1. **同步与查重**：先检查 `git status` 并拉取远端最新代码（`git pull --ff-only origin main`）；读取 `gifts/index.json`，确认当天北京时间日期（`TZ=Asia/Shanghai date +%F`）。若当天已有礼物记录则直接**完全跳过**（不制作、不写 `gift-log.md`、不推送）；否则核查**最近 3 天**内全部条目的 `category`，选定不重复的类别和主题（以及当日数量与 `quota_tier`）。
+1. **同步与查重**：先检查 `git status` 并拉取远端最新代码（`git pull --ff-only origin main`）；读取 `gifts/index.json`，确认当天北京时间日期（`TZ=Asia/Shanghai date +%F`）。若当天已有礼物记录则直接**跳过制作**（不制作、不写 `gift-log.md`、不推送，并执行第 7 步发送 `--status skipped` 飞书通知）；否则核查**最近 3 天**内全部条目的 `category`，选定不重复的类别和主题（以及当日数量与 `quota_tier`）。
 2. **创建目录与文件**：新建 `gifts/YYYY-MM-DD-<英文短名>/`，编写自包含的 `gift.html` 与规范的 `meta.json`。
 3. **追加索引**：将带 `path` 字段的元数据追加到 `gifts/index.json` 末尾（保留全部历史条目）。
 4. **静态与安全自检**：
@@ -112,3 +129,6 @@ Antigravity-Portfolio/
    git push origin main
    ```
    （首次推送空仓库时使用 `git push -u origin main`。）
+7. **发送飞书群通知**：
+   - 成功推送后，立即运行 `feishu_notify.py --status success --date YYYY-MM-DD --title "<礼物标题>" --category "<礼物类别>"`；
+   - 若因查重、额度不足跳过，或执行过程中遇到不可恢复错误失败，也必须分别运行 `--status skipped --reason "..."` 或 `--status failed --reason "..."` 通知群内。

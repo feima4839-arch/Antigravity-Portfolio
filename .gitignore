@@ -1,0 +1,28 @@
+# Secrets & local credentials (NEVER commit)
+.env
+.env.*
+*.env
+*secret*
+*credential*
+*credentials*
+*token*
+feishu_config.json
+feishu*.json
+config.local.json
+secrets.json
+*.pem
+*.key
+
+# Python & local runtime
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+last_task_state.json
+*.pid
+
+# OS & temp files
+.DS_Store
+Thumbs.db
+*.tmp
