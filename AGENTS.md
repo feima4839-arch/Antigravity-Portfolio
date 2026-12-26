@@ -80,6 +80,7 @@ Antigravity-Portfolio/
 
 ### 7. 提交与推送
 每次完成当天的全部礼物与索引更新后，统一提交并推送至 GitHub 仓库的 `main` 分支，确保仓库工作区干净、无临时文件残留。
+- **推送前强校验**：**每次执行 `git push` 前，必须校验 `gifts/index.json` 中每一个条目的 `path` 对应的文件在磁盘上真实存在**；如发现拼写错误或文件缺失，严禁推送，须修正并重新校验通过后再推送。
 
 ---
 
@@ -89,12 +90,14 @@ Antigravity-Portfolio/
 2. **创建目录与文件**：新建 `gifts/YYYY-MM-DD-<英文短名>/`，编写自包含的 `gift.html` 与规范的 `meta.json`。
 3. **追加索引**：将带 `path` 字段的元数据追加到 `gifts/index.json` 末尾（保留全部历史条目）。
 4. **静态与安全自检**：
-   - 校验 `meta.json` 与 `gifts/index.json` 为合法 JSON 且字段完整、路径存在。
+   - 校验 `meta.json` 与 `gifts/index.json` 为合法 JSON 且字段完整，并核验 `gifts/index.json` 中**全部条目**（不仅限于当天新增）的 `path` 对应文件真实存在。
    - 确认 `gift.html` 体积 `< 512000` 字节。
    - 扫描确认不含 `http://`、`https://`、外部标签引用、网络请求、存储采集或外链跳转关键字。
 5. **浏览器实测验收**：在桌面端（如 `1280×800`）与移动端（如 `390×844`）视口下打开 `gift.html`，确认无控制台报错、无外部请求、无横向滚动溢出，且核心交互可完整体验。
-6. **提交并推送**：
+6. **校验并提交推送**：
+   推送前先运行以下命令校验 `gifts/index.json` 中所有 `path` 对应的文件真实存在（任一缺失会直接报错中断）：
    ```bash
+   python3 -c 'import json, os, sys; items = json.load(open("gifts/index.json", encoding="utf-8")); missing = [x.get("path") for x in items if not x.get("path") or not os.path.isfile(x["path"])]; sys.exit(f"Missing paths: {missing}") if missing else print(f"OK: verified {len(items)} gift path(s) in gifts/index.json")'
    git add AGENTS.md gifts/index.json gifts/YYYY-MM-DD-<英文短名>/meta.json gifts/YYYY-MM-DD-<英文短名>/gift.html
    git commit -m "feat(gift): YYYY-MM-DD <英文短名> (<礼物标题>)"
    git push origin main
