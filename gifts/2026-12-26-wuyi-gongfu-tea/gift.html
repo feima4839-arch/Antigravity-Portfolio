@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="在冬至寒夜的宿舍茶席上，选茶控温、环壁高冲、坐杯出汤，体验七泡有余香的武夷岩茶工夫泡。">
+<title>冬夜宿舍·岩茶工夫泡</title>
+<style>
+  :root {
+    --bg-deep: #14100d;
+    --bg-warm: #231a14;
+    --tray-base: #2a2019;
+    --tray-edge: #3e2f24;
+    --panel-bg: rgba(34, 26, 20, 0.84);
+    --panel-line: rgba(214, 189, 152, 0.16);
+    --panel-line-strong: rgba(226, 198, 157, 0.34);
+    --ink-main: #f3eadc;
+    --ink-sub: #c6b6a1;
+    --ink-muted: #938371;
+    --porcelain-hi: #f7f1e7;
+    --porcelain-mid: #e6dac8;
+    --porcelain-lo: #c9b9a3;
+    --amber-hi: #e89b3c;
+    --amber-mid: #c96d24;
+    --amber-lo: #863814;
+    --cinnabar: #b93f2e;
+    --cinnabar-hi: #d24d39;
+    --jade-soft: #8aa38c;
+    --gold-warm: #e4ba75;
+    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-soft: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 215, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg-deep);
+    color: var(--ink-main);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 72% 48% at 50% 8%, rgba(196, 134, 62, 0.16) 0%, rgba(120, 74, 34, 0.06) 45%, transparent 78%),
+      radial-gradient(circle at 18% 82%, rgba(145, 76, 36, 0.1) 0%, transparent 45%),
+      linear-gradient(180deg, #1b1511 0%, #14100d 55%, #110d0a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 14px 36px;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 6px;
+    border-bottom: 1px solid var(--panel-line);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(1.28rem, 3.6vw, 1.72rem);
+    letter-spacing: 0.08em;
+    color: var(--ink-main);
+    line-height: 1.25;
+  }
+
+  .brand-meta {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .steep-badge {
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+    color: var(--gold-warm);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(228, 186, 117, 0.08);
+    border: 1px solid rgba(228, 186, 117, 0.22);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ghost-btn {
+    appearance: none;
+    background: rgba(255, 244, 224, 0.04);
+    border: 1px solid var(--panel-line);
+    color: var(--ink-sub);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .ghost-btn:hover:not(:disabled) {
+    background: rgba(255, 244, 224, 0.1);
+    border-color: var(--panel-line-strong);
+    color: var(--ink-main);
+  }
+
+  .ghost-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .ghost-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .ghost-btn.is-active {
+    border-color: rgba(228, 186, 117, 0.42);
+    color: var(--gold-warm);
+    background: rgba(228, 186, 117, 0.1);
+  }
+
+  /* Tea Selection Strip */
+  .selector-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .selector-top {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tea-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    flex: 1 1 380px;
+  }
+
+  .tea-tab {
+    appearance: none;
+    text-align: left;
+    background: rgba(255, 245, 228, 0.03);
+    border: 1px solid rgba(214, 189, 152, 0.12);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    color: var(--ink-sub);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .tea-tab:hover:not(:disabled) {
+    background: rgba(255, 245, 228, 0.075);
+    border-color: rgba(226, 198, 157, 0.28);
+    color: var(--ink-main);
+  }
+
+  .tea-tab.active {
+    background: linear-gradient(180deg, rgba(185, 118, 56, 0.19) 0%, rgba(120, 68, 28, 0.14) 100%);
+    border-color: rgba(228, 186, 117, 0.45);
+    color: var(--ink-main);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 196, 0.15);
+  }
+
+  .tea-tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .tea-tab-name {
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tea-tab-tag {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tea-tab.active .tea-tab-tag {
+    color: var(--gold-warm);
+  }
+
+  .dose-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px;
+    background: rgba(12, 9, 7, 0.36);
+    border: 1px solid rgba(214, 189, 152, 0.12);
+    border-radius: var(--radius-md);
+    align-self: center;
+  }
+
+  .dose-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .dose-btn:hover:not(:disabled) {
+    color: var(--ink-main);
+  }
+
+  .dose-btn.active {
+    background: rgba(228, 186, 117, 0.14);
+    border-color: rgba(228, 186, 117, 0.32);
+    color: var(--gold-warm);
+  }
+
+  .dose-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .brew-guide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--ink-sub);
+    padding-top: 8px;
+    border-top: 1px dashed rgba(214, 189, 152, 0.12);
+    flex-wrap: wrap;
+  }
+
+  .guide-note {
+    color: var(--ink-sub);
+  }
+
+  .guide-target {
+    color: var(--gold-warm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Main Interactive Tea Stage */
+  .stage-card {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 68% 60% at 50% 10%, rgba(230, 165, 86, 0.18) 0%, rgba(92, 58, 30, 0.16) 52%, rgba(22, 16, 12, 0.96) 100%);
+    border: 1px solid rgba(220, 190, 146, 0.2);
+    box-shadow: var(--shadow-soft);
+    aspect-ratio: 640 / 315;
+    min-height: 220px;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  #sceneCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  #teaStage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 2;
+  }
+
+  .stage-hud {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .hud-readout {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    color: var(--ink-main);
+    background: rgba(18, 13, 10, 0.62);
+    border: 1px solid rgba(228, 198, 152, 0.18);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(4px);
+  }
+
+  .temp-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #8a949a;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .temp-dot.warm {
+    background: #e59a3a;
+  }
+
+  .temp-dot.hot {
+    background: #d95232;
+    box-shadow: 0 0 8px rgba(217, 82, 50, 0.65);
+  }
+
+  .temp-dot.boiling {
+    background: #ff7b47;
+    box-shadow: 0 0 10px rgba(255, 123, 71, 0.88);
+    animation: emberPulse 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes emberPulse {
+    from { opacity: 0.72; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1.18); }
+  }
+
+  .stage-toast {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    z-index: 4;
+    background: rgba(24, 17, 13, 0.88);
+    border: 1px solid rgba(228, 186, 117, 0.34);
+    color: var(--ink-main);
+    font-size: 0.82rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.24s ease;
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stage-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* SVG animations */
+  #kettleGroup {
+    transform-origin: 138px 180px;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #kettleGroup.pouring {
+    transform: rotate(28deg) translate(22px, -38px);
+  }
+
+  #gaiwanLid {
+    transform-origin: 320px 158px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #gaiwanLid.lifted {
+    transform: translate(0px, -28px) rotate(-10deg);
+  }
+
+  #gaiwanLid.ajar {
+    transform: translate(12px, -11px) rotate(13deg);
+  }
+
+  #gaiwanBodyGroup {
+    transform-origin: 320px 212px;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #gaiwanBodyGroup.tilting {
+    transform: translate(34px, -24px) rotate(24deg);
+  }
+
+  .ember-ring {
+    opacity: 0.2;
+    transition: opacity 0.35s ease;
+  }
+
+  .ember-ring.on {
+    opacity: 1;
+    animation: ringGlow 1.1s ease-in-out infinite alternate;
+  }
+
+  @keyframes ringGlow {
+    from { opacity: 0.65; }
+    to { opacity: 1; }
+  }
+
+  .pour-stream {
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    pointer-events: none;
+  }
+
+  .pour-stream.active {
+    opacity: 1;
+  }
+
+  .ripple-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+
+  .ripple-ring.anim {
+    animation: rippleOut 1.1s ease-out infinite;
+  }
+
+  @keyframes rippleOut {
+    0% { opacity: 0.72; transform: scale(0.35); }
+    100% { opacity: 0; transform: scale(1.25); }
+  }
+
+  /* Control Dock */
+  .controls-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Meters */
+  .meter-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .meter-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meter-val {
+    color: var(--ink-main);
+    font-weight: 500;
+  }
+
+  .meter-track {
+    position: relative;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(10, 7, 5, 0.55);
+    border: 1px solid rgba(214, 189, 152, 0.14);
+    overflow: hidden;
+  }
+
+  .meter-sweet {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(228, 186, 117, 0.22);
+    border-left: 1px solid rgba(228, 186, 117, 0.55);
+    border-right: 1px solid rgba(228, 186, 117, 0.55);
+    pointer-events: none;
+  }
+
+  .meter-fill {
+    position: relative;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b88a54, #e4ba75);
+    transition: width 0.08s linear;
+  }
+
+  .meter-fill.steep {
+    background: linear-gradient(90deg, #e7a948 0%, #c96920 58%, #8f3112 100%);
+  }
+
+  .meter-fill.over {
+    background: linear-gradient(90deg, #c96920 0%, #9b2c1a 100%);
+  }
+
+  .meter-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  /* Action Buttons */
+  .action-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .aux-btn {
+    appearance: none;
+    border: 1px solid var(--panel-line-strong);
+    background: rgba(255, 244, 224, 0.05);
+    color: var(--ink-main);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    padding: 12px 15px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .aux-btn:hover:not(:disabled) {
+    background: rgba(255, 244, 224, 0.11);
+    border-color: rgba(228, 186, 117, 0.44);
+  }
+
+  .aux-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .aux-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .aux-btn.boiling {
+    background: rgba(185, 63, 46, 0.22);
+    border-color: rgba(217, 82, 50, 0.56);
+    color: #ffd5c2;
+  }
+
+  .aux-btn.done {
+    border-color: rgba(138, 163, 140, 0.42);
+    color: var(--jade-soft);
+  }
+
+  .hero-btn {
+    appearance: none;
+    border: 1px solid rgba(235, 198, 134, 0.48);
+    background: linear-gradient(180deg, #b85c28 0%, #8e3c18 100%);
+    color: #fff6e8;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 13px 20px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 232, 195, 0.3);
+    transition: transform 0.12s ease, filter 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+    touch-action: none;
+    min-height: 50px;
+  }
+
+  .hero-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .hero-btn:active:not(:disabled),
+  .hero-btn.pressed {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 232, 195, 0.22);
+  }
+
+  .hero-btn.phase-steep {
+    background: linear-gradient(180deg, #c2782e 0%, #94511a 100%);
+    border-color: rgba(244, 210, 142, 0.56);
+  }
+
+  .hero-btn.phase-tasted {
+    background: linear-gradient(180deg, #5a6f59 0%, #3d4f3d 100%);
+    border-color: rgba(173, 200, 174, 0.45);
+  }
+
+  .hero-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  .kbd-hint {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  /* Tasting Verdict Card */
+  .verdict-card {
+    background: linear-gradient(180deg, rgba(44, 34, 26, 0.94) 0%, rgba(28, 21, 16, 0.96) 100%);
+    border: 1px solid rgba(228, 186, 117, 0.26);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    animation: cardFadeIn 0.36s ease;
+  }
+
+  .verdict-card.show {
+    display: flex;
+  }
+
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .verdict-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .verdict-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .liquor-swatch {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid rgba(244, 232, 214, 0.52);
+    box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+
+  .verdict-headline {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-main);
+  }
+
+  .verdict-sub {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seal-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .score-num {
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    font-weight: 600;
+    color: var(--gold-warm);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-num span {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-left: 2px;
+  }
+
+  .seal-stamp {
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #f9ebe6;
+    background: var(--cinnabar);
+    border: 1.5px solid rgba(255, 215, 200, 0.35);
+    padding: 5px 10px;
+    border-radius: 4px;
+    box-shadow: 0 3px 10px rgba(185, 63, 46, 0.35);
+    transform: rotate(-3deg);
+    white-space: nowrap;
+  }
+
+  .verdict-bars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--ink-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(10, 7, 5, 0.5);
+    overflow: hidden;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b87b3c, #e6ba74);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .verdict-poem {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(214, 189, 152, 0.16);
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    color: #ede1cf;
+    letter-spacing: 0.03em;
+    line-height: 1.72;
+  }
+
+  .verdict-tip {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  /* Steep Strip History */
+  .history-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .history-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 245, 228, 0.04);
+    border: 1px solid rgba(214, 189, 152, 0.14);
+    font-size: 0.76rem;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .history-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 245, 228, 0.45);
+  }
+
+  /* Keepsake Summary Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(10, 7, 5, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-paper {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #f3eadb 0%, #e7dac4 100%);
+    color: #2b2017;
+    border-radius: 16px;
+    border: 1px solid rgba(120, 88, 56, 0.36);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+    padding: 24px 22px 20px;
+    position: relative;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid rgba(90, 64, 42, 0.22);
+    padding-bottom: 12px;
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.42rem;
+    letter-spacing: 0.1em;
+    color: #241910;
+  }
+
+  .modal-sub {
+    font-size: 0.8rem;
+    color: #6b5440;
+    margin-top: 3px;
+  }
+
+  .paper-seal {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.84rem;
+    letter-spacing: 0.1em;
+    color: #f9ebe6;
+    background: #b03a2a;
+    padding: 5px 9px;
+    border-radius: 3px;
+    transform: rotate(-4deg);
+    white-space: nowrap;
+  }
+
+  .paper-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .paper-stat {
+    background: rgba(255, 252, 245, 0.56);
+    border: 1px solid rgba(120, 88, 56, 0.18);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .paper-stat strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.26rem;
+    color: #6e3114;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper-stat span {
+    font-size: 0.74rem;
+    color: #6b5440;
+  }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 10px;
+    margin: 12px 0 14px;
+  }
+
+  .swatch-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    color: #5b4534;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .swatch-orb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 250, 240, 0.85);
+    box-shadow: 0 2px 6px rgba(45, 28, 16, 0.25);
+  }
+
+  .paper-poem {
+    margin: 10px 0 16px;
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: #3d2c1e;
+    background: rgba(255, 252, 245, 0.45);
+    border-left: 3px solid #b03a2a;
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .paper-btn {
+    appearance: none;
+    border: 1px solid rgba(90, 64, 42, 0.3);
+    background: transparent;
+    color: #3b2a1c;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .paper-btn:hover {
+    background: rgba(90, 64, 42, 0.09);
+  }
+
+  .paper-btn.primary {
+    background: #8f3918;
+    border-color: #772e12;
+    color: #fff5e8;
+  }
+
+  .paper-btn.primary:hover {
+    background: #a4431d;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body {
+      padding: 10px 10px 28px;
+    }
+
+    .tea-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      flex: 1 1 100%;
+    }
+
+    .dose-group {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .dose-btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .meter-row {
+      grid-template-columns: 1fr;
+    }
+
+    .action-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .hero-btn {
+      grid-column: 1 / -1;
+      order: -1;
+      min-height: 54px;
+    }
+
+    .verdict-bars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kbd-hint {
+      display: none;
+    }
+
+    .stage-card {
+      aspect-ratio: 640 / 360;
+      min-height: 205px;
+    }
+
+    .hud-readout {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .brand h1 {
+      font-size: 1.18rem;
+    }
+
+    .header-actions {
+      gap: 6px;
+    }
+
+    .ghost-btn, .steep-badge {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="site-header">
+    <div class="brand">
+      <h1>冬夜宿舍·岩茶工夫泡</h1>
+      <div class="brand-meta">冬至·一九 · 2026.12.26 · 窗外寒雪，灯下茶烟</div>
+    </div>
+    <div class="header-actions">
+      <div class="steep-badge" id="steepBadge">第 1 / 7 泡</div>
+      <button type="button" class="ghost-btn is-active" id="audioToggleBtn" aria-pressed="true">音效开</button>
+      <button type="button" class="ghost-btn" id="summaryBtn" disabled>茶笺</button>
+    </div>
+  </header>
+
+  <section class="selector-panel" aria-label="选茶与投茶量">
+    <div class="selector-top">
+      <div class="tea-tabs" id="teaTabs"></div>
+      <div class="dose-group" id="doseGroup" role="group" aria-label="投茶量">
+        <button type="button" class="dose-btn" data-dose="6">轻投 6g</button>
+        <button type="button" class="dose-btn active" data-dose="8">标准 8g</button>
+        <button type="button" class="dose-btn" data-dose="10">浓投 10g</button>
+      </div>
+    </div>
+    <div class="brew-guide">
+      <span class="guide-note" id="teaDescText"></span>
+      <span class="guide-target" id="teaGuideText"></span>
+    </div>
+  </section>
+
+  <section class="stage-card" id="stageCard" aria-label="工夫茶席舞台">
+    <canvas id="sceneCanvas"></canvas>
+
+    <div class="stage-hud">
+      <div class="hud-readout">
+        <span class="temp-dot" id="tempDot"></span>
+        <span>壶温 <strong id="hudTemp">84°C</strong></span>
+        <span id="hudKettleState">保温</span>
+      </div>
+      <div class="hud-readout" id="hudPhaseBadge">待注水</div>
+    </div>
+
+    <svg id="teaStage" viewBox="0 0 640 315" role="img" aria-label="电陶壶、白瓷盖碗与品茗杯交互茶席">
+      <defs>
+        <filter id="trayNoise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" stitchTiles="stitch"/>
+          <feColorMatrix type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.72  0 0 0 0 0.5  0 0 0 0.045 0"/>
+        </filter>
+        <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3c2d22"/>
+          <stop offset="100%" stop-color="#221912"/>
+        </linearGradient>
+        <linearGradient id="trayTopGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4e3928"/>
+          <stop offset="50%" stop-color="#39291d"/>
+          <stop offset="100%" stop-color="#2c1f16"/>
+        </linearGradient>
+        <linearGradient id="porcelainBody" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#cfc0aa"/>
+          <stop offset="28%" stop-color="#f8f2e8"/>
+          <stop offset="68%" stop-color="#efe6d7"/>
+          <stop offset="100%" stop-color="#bfaf99"/>
+        </linearGradient>
+        <linearGradient id="porcelainRim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#faf5ec"/>
+          <stop offset="100%" stop-color="#d8c8b3"/>
+        </linearGradient>
+        <linearGradient id="kettleMetal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#221f1c"/>
+          <stop offset="30%" stop-color="#49423c"/>
+          <stop offset="62%" stop-color="#2f2925"/>
+          <stop offset="100%" stop-color="#171412"/>
+        </linearGradient>
+        <radialGradient id="emberGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff8c42" stop-opacity="0.9"/>
+          <stop offset="55%" stop-color="#c93e1e" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#c93e1e" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="waterStreamGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff8ef" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#e9dfd0" stop-opacity="0.55"/>
+        </linearGradient>
+        <linearGradient id="teaStreamGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e28c30" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#aa4516" stop-opacity="0.88"/>
+        </linearGradient>
+        <clipPath id="gaiwanInnerClip">
+          <path d="M276 164 A44 10.5 0 0 1 364 164 Q362 218 320 220 Q278 218 276 164 Z"/>
+        </clipPath>
+        <clipPath id="cupInnerClip">
+          <path d="M468 205 Q470 236 498 238 Q526 236 528 205 Z"/>
+        </clipPath>
+      </defs>
+
+      <!-- Dorm Desk & Bamboo Tea Tray -->
+      <rect x="0" y="236" width="640" height="80" fill="url(#deskGrad)"/>
+      <line x1="0" y1="236" x2="640" y2="236" stroke="#6c523b" stroke-opacity="0.4" stroke-width="1"/>
+      <rect x="44" y="242" width="552" height="44" rx="10" fill="url(#trayTopGrad)" stroke="#684c35" stroke-opacity="0.45" stroke-width="1.2"/>
+      <rect x="44" y="242" width="552" height="44" rx="10" filter="url(#trayNoise)" opacity="0.9"/>
+      <!-- Drainage slats -->
+      <g stroke="#20160f" stroke-opacity="0.58" stroke-width="2" stroke-linecap="round">
+        <line x1="74" y1="254" x2="566" y2="254"/>
+        <line x1="68" y1="264" x2="572" y2="264"/>
+        <line x1="74" y1="274" x2="566" y2="274"/>
+      </g>
+      <rect x="46" y="286" width="548" height="14" rx="4" fill="#1d140e"/>
+
+      <!-- Electric Kettle Stove Base -->
+      <ellipse cx="132" cy="249" rx="58" ry="12" fill="#1a1410" stroke="#4f4034" stroke-width="1"/>
+      <ellipse cx="132" cy="246" rx="46" ry="8" fill="#120e0b"/>
+      <ellipse id="emberRing" class="ember-ring" cx="132" cy="246" rx="34" ry="5.5" fill="url(#emberGlow)"/>
+
+      <!-- Gooseneck Kettle Group -->
+      <g id="kettleGroup">
+        <!-- Handle -->
+        <path d="M98 158 C72 156 68 206 96 226" fill="none" stroke="#5b3d28" stroke-width="9" stroke-linecap="round"/>
+        <path d="M98 158 C74 156 70 205 96 224" fill="none" stroke="#7d5639" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+        <!-- Spout -->
+        <path d="M164 218 C184 212 198 184 205 154 C208 144 215 139 224 140" fill="none" stroke="#2c2622" stroke-width="11" stroke-linecap="round"/>
+        <path d="M164 216 C183 210 197 183 204 154 C207 144 214 139 223 140" fill="none" stroke="#625850" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+        <!-- Kettle Body -->
+        <path d="M97 154 L167 154 L175 232 Q175 241 132 242 Q89 241 89 232 Z" fill="url(#kettleMetal)" stroke="#14110f" stroke-width="1"/>
+        <!-- Specular vertical band -->
+        <path d="M114 158 L124 158 L121 236 L109 235 Z" fill="#fff4e0" opacity="0.09"/>
+        <!-- Lid -->
+        <ellipse cx="132" cy="154" rx="35" ry="7" fill="#3a332d" stroke="#1b1714" stroke-width="1"/>
+        <ellipse cx="132" cy="147" rx="9" ry="5" fill="#6b462c"/>
+        <!-- Built-in temp plate -->
+        <rect x="115" y="192" width="34" height="19" rx="5" fill="#171310" stroke="#66584a" stroke-width="0.9"/>
+        <text id="kettleTempSvg" x="132" y="205.5" text-anchor="middle" fill="#f0c784" font-size="10.5" font-family="sans-serif" font-variant-numeric="tabular-nums">84°C</text>
+      </g>
+
+      <!-- Water Pour Stream (Kettle -> Gaiwan) -->
+      <path id="waterStream" class="pour-stream" d="M241 116 Q284 120 302 186" fill="none" stroke="url(#waterStreamGrad)" stroke-width="4.2" stroke-linecap="round"/>
+
+      <!-- Gaiwan Saucer Shadow & Base -->
+      <ellipse cx="320" cy="249" rx="68" ry="12" fill="rgba(0,0,0,0.42)"/>
+      <path d="M262 232 Q320 250 378 232 Q368 248 320 250 Q272 248 262 232 Z" fill="url(#porcelainBody)" stroke="#aa9a84" stroke-width="0.8"/>
+      <ellipse cx="320" cy="232" rx="58" ry="9" fill="url(#porcelainRim)" stroke="#bfae96" stroke-width="0.7"/>
+
+      <!-- Gaiwan Bowl + Liquid + Leaves -->
+      <g id="gaiwanBodyGroup">
+        <!-- Bowl Back Rim -->
+        <ellipse cx="320" cy="164" rx="45" ry="10.5" fill="#c7b69f" stroke="#a6957e" stroke-width="0.8"/>
+        <!-- Interior cavity background -->
+        <path d="M276 164 Q278 218 320 220 Q362 218 364 164 Z" fill="#dfd3c0"/>
+
+        <!-- Interior Clipped Liquor & Leaves -->
+        <g clip-path="url(#gaiwanInnerClip)">
+          <rect id="gaiwanLiquid" x="270" y="224" width="100" height="68" fill="#d9933c" opacity="0.92"/>
+          <ellipse id="gaiwanSurface" cx="320" cy="224" rx="44" ry="8.5" fill="#efb863" opacity="0.9"/>
+          <!-- Dark roasted Wuyi leaves -->
+          <g id="teaLeavesGroup">
+            <path class="tea-leaf" d="M294 210 Q304 202 313 211 Q303 216 294 210 Z" fill="#3a2518"/>
+            <path class="tea-leaf" d="M316 213 Q328 204 339 212 Q328 219 316 213 Z" fill="#2f1c11"/>
+            <path class="tea-leaf" d="M303 217 Q315 210 325 218 Q313 223 303 217 Z" fill="#462d1d"/>
+            <path class="tea-leaf" d="M329 216 Q340 207 350 214 Q340 221 329 216 Z" fill="#352115"/>
+            <path class="tea-leaf" d="M286 215 Q297 209 306 216 Q296 221 286 215 Z" fill="#2b1a10"/>
+          </g>
+          <ellipse id="gaiwanRipple" class="ripple-ring" cx="314" cy="180" rx="18" ry="4" fill="none" stroke="#fff6e6" stroke-width="1.4"/>
+        </g>
+
+        <!-- Bowl Outer Porcelain Shell (opaque front belly matching front lip highlight) -->
+        <path d="M273 164 Q320 178 367 164 Q366 224 320 227 Q274 224 273 164 Z" fill="url(#porcelainBody)"/>
+        <path d="M289 173 Q293 214 316 225 L306 224 Q282 212 279 170 Z" fill="#fffaf2" opacity="0.22"/>
+        <ellipse cx="320" cy="229" rx="22" ry="5.5" fill="#d8c8b3" stroke="#b6a58f" stroke-width="0.7"/>
+        <!-- Front Lip Highlight -->
+        <path d="M273 164 Q320 178 367 164" fill="none" stroke="#fbf6ee" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Hand-painted cinnabar band -->
+        <path d="M282 190 Q320 202 358 190" fill="none" stroke="#a63f2e" stroke-width="1.3" stroke-opacity="0.65"/>
+
+        <!-- Movable Gaiwan Lid -->
+        <g id="gaiwanLid">
+          <path d="M275 162 Q320 140 365 162 Q320 174 275 162 Z" fill="url(#porcelainRim)" stroke="#bda991" stroke-width="0.9"/>
+          <path d="M291 157 Q320 148 349 157" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round" opacity="0.78"/>
+          <path d="M312 145 Q320 135 328 145 Q320 149 312 145 Z" fill="#efe6d7" stroke="#b6a58f" stroke-width="0.8"/>
+          <circle cx="320" cy="143" r="3" fill="none" stroke="#a63f2e" stroke-width="1.1" opacity="0.7"/>
+        </g>
+      </g>
+
+      <!-- Tea Decant Stream (Gaiwan -> Cup) -->
+      <path id="teaStream" class="pour-stream" d="M396 176 Q452 178 492 224" fill="none" stroke="url(#teaStreamGrad)" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Tasting Cup (品茗杯) -->
+      <g id="cupGroup">
+        <ellipse cx="498" cy="249" rx="34" ry="8" fill="rgba(0,0,0,0.38)"/>
+        <!-- Wooden coaster -->
+        <ellipse cx="498" cy="246" rx="33" ry="7.5" fill="#523724" stroke="#755238" stroke-width="0.8"/>
+        <!-- Interior cavity -->
+        <ellipse cx="498" cy="205" rx="31" ry="7.2" fill="#d5c6b0" stroke="#b8a78f" stroke-width="0.7"/>
+        <path d="M468 205 Q470 236 498 238 Q526 236 528 205 Z" fill="#e5d9c7"/>
+        <!-- Clipped tea liquor inside cup -->
+        <g clip-path="url(#cupInnerClip)">
+          <rect id="cupLiquid" x="464" y="242" width="68" height="44" fill="#c96d24"/>
+          <ellipse id="cupSurface" cx="498" cy="242" rx="30" ry="6.5" fill="#e59a3a"/>
+          <ellipse id="cupRipple" class="ripple-ring" cx="498" cy="215" rx="14" ry="3.2" fill="none" stroke="#fff4dd" stroke-width="1.2"/>
+        </g>
+        <!-- Outer porcelain bowl -->
+        <path d="M466 205 L468 205 Q470 236 498 238 Q526 236 528 205 L530 205 Q528 242 498 244 Q468 242 466 205 Z" fill="url(#porcelainBody)"/>
+        <path d="M468 214 Q474 240 498 242 Q522 240 528 214 Q520 233 498 234 Q476 233 468 214 Z" fill="url(#porcelainBody)" opacity="0.74"/>
+        <path d="M466 205 Q498 215 530 205" fill="none" stroke="#fffaf0" stroke-width="1.9" stroke-linecap="round"/>
+      </g>
+
+      <!-- Dry Tea Caddy (茶罐) subtle prop far right -->
+      <g opacity="0.88">
+        <ellipse cx="566" cy="245" rx="20" ry="5" fill="rgba(0,0,0,0.34)"/>
+        <rect x="549" y="198" width="34" height="45" rx="5" fill="#6b2e22" stroke="#421a12" stroke-width="0.9"/>
+        <rect x="556" y="199" width="7" height="43" fill="#fff3e0" opacity="0.1"/>
+        <rect x="547" y="193" width="38" height="9" rx="3" fill="#c7a063" stroke="#806233" stroke-width="0.8"/>
+        <rect x="557" y="209" width="18" height="23" rx="1.5" fill="#efe3ce"/>
+        <text x="566" y="220" text-anchor="middle" fill="#2c1d14" font-size="8.5" font-family="serif">岩</text>
+        <text x="566" y="229" text-anchor="middle" fill="#2c1d14" font-size="8.5" font-family="serif">茶</text>
+      </g>
+    </svg>
+
+    <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="controls-panel" aria-label="泡茶控制台">
+    <div class="meter-row">
+      <div class="meter-box">
+        <div class="meter-label">
+          <span>注水量（理想 78%–96%）</span>
+          <span class="meter-val" id="fillValText">0%</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-sweet" style="left: 78%; width: 18%;"></div>
+          <div class="meter-fill" id="fillMeterBar"></div>
+        </div>
+        <div class="meter-scale">
+          <span>空碗</span>
+          <span>七八分</span>
+          <span>满溢</span>
+        </div>
+      </div>
+
+      <div class="meter-box">
+        <div class="meter-label">
+          <span id="steepLabelText">坐杯时长</span>
+          <span class="meter-val" id="steepValText">0.0s</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-sweet" id="steepSweetZone"></div>
+          <div class="meter-fill steep" id="steepMeterBar"></div>
+        </div>
+        <div class="meter-scale">
+          <span>微淡</span>
+          <span>岩韵正好</span>
+          <span>醇浓</span>
+          <span>过闷</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="aux-btn" id="boilBtn">烧水升温</button>
+      <button type="button" class="hero-btn" id="heroBtn">按住·沿壁高冲</button>
+      <button type="button" class="aux-btn" id="rinseBtn">温杯洗茶</button>
+    </div>
+
+    <div class="kbd-hint">快捷键：空格键（按住注水 / 轻按出汤）· 1–4 选茶 · B 烧水 · M 静音</div>
+  </section>
+
+  <section class="verdict-card" id="verdictCard" aria-live="polite">
+    <div class="verdict-head">
+      <div class="verdict-title-wrap">
+        <div class="liquor-swatch" id="verdictSwatch"></div>
+        <div>
+          <h2 class="verdict-headline" id="verdictHeadline"></h2>
+          <div class="verdict-sub" id="verdictSub"></div>
+        </div>
+      </div>
+      <div class="seal-wrap">
+        <div class="score-num" id="verdictScore">0<span>分</span></div>
+        <div class="seal-stamp" id="verdictSeal">岩骨花香</div>
+      </div>
+    </div>
+
+    <div class="verdict-bars" id="verdictBars"></div>
+
+    <p class="verdict-poem" id="verdictPoem"></p>
+    <p class="verdict-tip" id="verdictTip"></p>
+  </section>
+
+  <div class="history-strip" id="historyStrip" aria-label="已泡茶汤记录"></div>
+</div>
+
+<!-- Keepsake Summary Modal -->
+<div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-paper">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">《冬夜茶笺》</h2>
+        <div class="modal-sub" id="modalMeta"></div>
+      </div>
+      <div class="paper-seal" id="modalHonorSeal">初入茶境</div>
+    </div>
+
+    <div class="paper-stats">
+      <div class="paper-stat">
+        <strong id="modalSteeps">0</strong>
+        <span>已泡道数</span>
+      </div>
+      <div class="paper-stat">
+        <strong id="modalAvg">0</strong>
+        <span>平均得分</span>
+      </div>
+      <div class="paper-stat">
+        <strong id="modalPeak">0</strong>
+        <span>巅峰一泡</span>
+      </div>
+    </div>
+
+    <div class="swatch-grid" id="modalSwatches"></div>
+    <p class="paper-poem" id="modalPoem"></p>
+
+    <div class="modal-actions">
+      <button type="button" class="paper-btn" id="closeModalBtn">继续观席</button>
+      <button type="button" class="paper-btn primary" id="resetSessionBtn">换茶再泡</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const MAX_STEEPS = 7;
+
+  const TEAS = [
+    {
+      id: 'rougui',
+      name: '正岩肉桂',
+      tag: '桂皮辛香 · 霸气',
+      desc: '焙火中足，桂皮辛香锐利透盖，汤水落喉生津如清泉过涧。',
+      tempMin: 97,
+      tempMax: 100,
+      baseSteepMin: 10,
+      baseSteepMax: 16,
+      stepGrowth: 5.5,
+      hueStart: 36,
+      hueEnd: 17,
+      sat: 84,
+      lightStart: 54,
+      lightEnd: 30,
+      profiles: [
+        '辛香破雾出盖碗，宿舍桌灯也染上一层暖橙。',
+        '桂皮韵渐深，窗外北风敲玻璃，杯里正热得刚好。',
+        '第三泡骨感尽显，咽下后舌底丝丝清凉回甘。',
+        '中段仍硬朗，像翻完一章笔记后重新提起精神。',
+        '火功褪去燥意，甜醇木香慢慢铺满整间寝室。',
+        '余韵清幽似旧书页间夹着的干桂花。',
+        '七泡收席，盏底犹存一缕冷香。'
+      ]
+    },
+    {
+      id: 'shuixian',
+      name: '老丛水仙',
+      tag: '木质丛味 · 醇厚',
+      desc: '汤质绵柔饱满，苔藓木质丛韵沉稳，最耐冬夜慢饮。',
+      tempMin: 96,
+      tempMax: 100,
+      baseSteepMin: 12,
+      baseSteepMax: 18,
+      stepGrowth: 6,
+      hueStart: 38,
+      hueEnd: 20,
+      sat: 79,
+      lightStart: 56,
+      lightEnd: 31,
+      profiles: [
+        '首泡清润见兰，木质气息轻叩冬夜寒窗。',
+        '丛味初醒，茶汤滑过喉间如温热绸缎。',
+        '第三泡厚实如米汤，室友闻香也凑过来看火候。',
+        '青苔与老树皮的清雅交叠，让人心绪彻底沉静。',
+        '甜感稳步上扬，窗外雪意愈深，杯中愈暖。',
+        '细水长流的温柔，适合写完一页字再抿一口。',
+        '七泡仍有甜韵绕齿，是冬至夜最忠实的陪伴。'
+      ]
+    },
+    {
+      id: 'dahongpao',
+      name: '传统大红袍',
+      tag: '岩骨花香 · 均衡',
+      desc: '焙香焦糖与幽兰交织，七泡均衡稳重，最显工夫茶章法。',
+      tempMin: 97,
+      tempMax: 100,
+      baseSteepMin: 10,
+      baseSteepMax: 15,
+      stepGrowth: 5.5,
+      hueStart: 35,
+      hueEnd: 15,
+      sat: 85,
+      lightStart: 52,
+      lightEnd: 28,
+      profiles: [
+        '焙火暖意随沸水升腾，焦糖花香瞬间填满书桌一角。',
+        '岩骨初立，汤色橙红明亮，恰似檐下的一盏琥珀灯。',
+        '花香与火功并肩而行，喝得眉眼都跟着松展开。',
+        '茶气悠长不烈，正好把一整天的疲惫轻轻化开。',
+        '回甘来得笃定，咽下数息仍觉喉头生甜。',
+        '汤质清澈柔滑，像深夜走廊尽头安静亮着的灯光。',
+        '七泡有余香，不负“岩茶之王”的从容收尾。'
+      ]
+    },
+    {
+      id: 'bantianyao',
+      name: '半天妖',
+      tag: '兰花蜜桃 · 清甜',
+      desc: '高崖奇香，兰花与蜜桃甜韵清扬，水温忌太焦躁。',
+      tempMin: 94,
+      tempMax: 98,
+      baseSteepMin: 8,
+      baseSteepMax: 14,
+      stepGrowth: 4.8,
+      hueStart: 42,
+      hueEnd: 23,
+      sat: 82,
+      lightStart: 60,
+      lightEnd: 36,
+      profiles: [
+        '一揭盖便见蜜桃幽兰，轻盈得仿佛山间薄雾落进瓷碗。',
+        '金黄橙亮，清甜在舌尖化开，冬夜一下明朗起来。',
+        '第三泡花蜜香最盛，窗外冷星也衬得格外温柔。',
+        '柔和中透着一丝岩韵筋骨，不张扬却久久难忘。',
+        '甜润愈显澄澈，像读完一首好诗后的安静停顿。',
+        '香落水中，饮尽仍想把空杯再闻上一遍。',
+        '七泡淡雅收梢，清欢如初见。'
+      ]
+    }
+  ];
+
+  const DOSE_FACTOR = { 6: 1.25, 8: 1.0, 10: 0.78 };
+
+  /* Pure Procedural Web Audio Engine */
+  class TeaAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.pourNode = null;
+      this.pourGain = null;
+      this.pourFilter = null;
+      this.noiseBuffer = null;
+    }
+
+    unlock() {
+      if (!this.enabled) return;
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.noiseBuffer = this._createNoiseBuffer();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    _createNoiseBuffer() {
+      const length = this.ctx.sampleRate * 2;
+      const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    setEnabled(val) {
+      this.enabled = val;
+      if (!val) this.stopPour();
+    }
+
+    startPour(fillRatio) {
+      if (!this.enabled || !this.ctx || !this.noiseBuffer) return;
+      try {
+        if (this.pourNode) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 2.4;
+        filter.frequency.value = 420 + fillRatio * 560;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.09, this.ctx.currentTime + 0.08);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start();
+
+        this.pourNode = src;
+        this.pourFilter = filter;
+        this.pourGain = gain;
+      } catch (_) {}
+    }
+
+    updatePour(fillRatio) {
+      if (!this.pourFilter || !this.ctx) return;
+      try {
+        this.pourFilter.frequency.setTargetAtTime(420 + fillRatio * 740, this.ctx.currentTime, 0.04);
+      } catch (_) {}
+    }
+
+    stopPour() {
+      if (!this.pourNode || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const node = this.pourNode;
+        const gain = this.pourGain;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.12);
+        node.stop(now + 0.14);
+      } catch (_) {}
+      this.pourNode = null;
+      this.pourFilter = null;
+      this.pourGain = null;
+    }
+
+    playLidClink() {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        [1840, 2920].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + 0.16);
+          gain.gain.setValueAtTime(idx === 0 ? 0.07 : 0.032, now);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.18 + idx * 0.04);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      } catch (_) {}
+    }
+
+    playDecant() {
+      if (!this.enabled || !this.ctx || !this.noiseBuffer) return;
+      try {
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(920, now);
+        filter.frequency.linearRampToValueAtTime(520, now + 0.78);
+        filter.Q.value = 3.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0006, now + 0.82);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 0.85);
+      } catch (_) {}
+    }
+
+    playChime(score) {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const notes = score >= 90 ? [523.25, 659.25, 783.99, 1046.5]
+          : score >= 78 ? [440, 523.25, 659.25]
+          : [392, 493.88];
+        notes.forEach((freq, i) => {
+          const t = now + i * 0.12;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.07, t + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0004, t + 0.95);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 1.0);
+        });
+      } catch (_) {}
+    }
+
+    playBoilClick() {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.05);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } catch (_) {}
+    }
+  }
+
+  const audio = new TeaAudio();
+
+  /* Game State */
+  const state = {
+    teaIndex: 0,
+    dose: 8,
+    steepNum: 1,
+    phase: 'ready', // ready | pouring | rinsing | steeping | decanting | tasted
+    waterTemp: 84,
+    boiling: false,
+    boilHoldTimer: 0,
+    fillPct: 0,
+    steepSec: 0,
+    rinsed: false,
+    rinseTimer: 0,
+    decantTimer: 0,
+    pouringWater: false,
+    cupFillPct: 0,
+    lastTempAtPour: 84,
+    lastFillPct: 0,
+    history: [],
+    toastTimer: 0
+  };
+
+  /* DOM References */
+  const el = {
+    teaTabs: document.getElementById('teaTabs'),
+    doseGroup: document.getElementById('doseGroup'),
+    teaDescText: document.getElementById('teaDescText'),
+    teaGuideText: document.getElementById('teaGuideText'),
+    steepBadge: document.getElementById('steepBadge'),
+    audioToggleBtn: document.getElementById('audioToggleBtn'),
+    summaryBtn: document.getElementById('summaryBtn'),
+    stageCard: document.getElementById('stageCard'),
+    sceneCanvas: document.getElementById('sceneCanvas'),
+    hudTemp: document.getElementById('hudTemp'),
+    hudKettleState: document.getElementById('hudKettleState'),
+    tempDot: document.getElementById('tempDot'),
+    hudPhaseBadge: document.getElementById('hudPhaseBadge'),
+    stageToast: document.getElementById('stageToast'),
+    emberRing: document.getElementById('emberRing'),
+    kettleGroup: document.getElementById('kettleGroup'),
+    kettleTempSvg: document.getElementById('kettleTempSvg'),
+    waterStream: document.getElementById('waterStream'),
+    teaStream: document.getElementById('teaStream'),
+    gaiwanBodyGroup: document.getElementById('gaiwanBodyGroup'),
+    gaiwanLid: document.getElementById('gaiwanLid'),
+    gaiwanLiquid: document.getElementById('gaiwanLiquid'),
+    gaiwanSurface: document.getElementById('gaiwanSurface'),
+    gaiwanRipple: document.getElementById('gaiwanRipple'),
+    teaLeavesGroup: document.getElementById('teaLeavesGroup'),
+    cupLiquid: document.getElementById('cupLiquid'),
+    cupSurface: document.getElementById('cupSurface'),
+    cupRipple: document.getElementById('cupRipple'),
+    fillValText: document.getElementById('fillValText'),
+    fillMeterBar: document.getElementById('fillMeterBar'),
+    steepLabelText: document.getElementById('steepLabelText'),
+    steepValText: document.getElementById('steepValText'),
+    steepSweetZone: document.getElementById('steepSweetZone'),
+    steepMeterBar: document.getElementById('steepMeterBar'),
+    boilBtn: document.getElementById('boilBtn'),
+    heroBtn: document.getElementById('heroBtn'),
+    rinseBtn: document.getElementById('rinseBtn'),
+    verdictCard: document.getElementById('verdictCard'),
+    verdictSwatch: document.getElementById('verdictSwatch'),
+    verdictHeadline: document.getElementById('verdictHeadline'),
+    verdictSub: document.getElementById('verdictSub'),
+    verdictScore: document.getElementById('verdictScore'),
+    verdictSeal: document.getElementById('verdictSeal'),
+    verdictBars: document.getElementById('verdictBars'),
+    verdictPoem: document.getElementById('verdictPoem'),
+    verdictTip: document.getElementById('verdictTip'),
+    historyStrip: document.getElementById('historyStrip'),
+    summaryModal: document.getElementById('summaryModal'),
+    modalMeta: document.getElementById('modalMeta'),
+    modalHonorSeal: document.getElementById('modalHonorSeal'),
+    modalSteeps: document.getElementById('modalSteeps'),
+    modalAvg: document.getElementById('modalAvg'),
+    modalPeak: document.getElementById('modalPeak'),
+    modalSwatches: document.getElementById('modalSwatches'),
+    modalPoem: document.getElementById('modalPoem'),
+    closeModalBtn: document.getElementById('closeModalBtn'),
+    resetSessionBtn: document.getElementById('resetSessionBtn')
+  };
+
+  /* Helpers */
+  const currentTea = () => TEAS[state.teaIndex];
+
+  function getIdealWindow(tea, steepNum, dose) {
+    const factor = DOSE_FACTOR[dose] || 1;
+    const growth = (steepNum - 1) * tea.stepGrowth;
+    const min = Math.round((tea.baseSteepMin + growth) * factor);
+    const max = Math.round((tea.baseSteepMax + growth) * factor);
+    return { min: Math.max(5, min), max: Math.max(9, max) };
+  }
+
+  function getLiquorColor(tea, steepSec, win, fillPct) {
+    const refMid = (win.min + win.max) / 2;
+    const progress = Math.min(1.55, Math.max(0.08, steepSec / Math.max(1, refMid)));
+    const densityBoost = fillPct > 10 ? Math.min(1.12, 84 / fillPct) : 1;
+    const t = Math.min(1, progress * 0.72 * densityBoost);
+    const h = Math.round(tea.hueStart + (tea.hueEnd - tea.hueStart) * t);
+    const s = Math.round(tea.sat - (progress > 1.2 ? 12 : 0));
+    const l = Math.round(tea.lightStart + (tea.lightEnd - tea.lightStart) * t);
+    return {
+      main: `hsl(${h}, ${s}%, ${l}%)`,
+      surface: `hsl(${Math.min(48, h + 6)}, ${Math.min(92, s + 4)}%, ${Math.min(72, l + 13)}%)`
+    };
+  }
+
+  function showToast(msg, duration = 2200) {
+    el.stageToast.textContent = msg;
+    el.stageToast.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      el.stageToast.classList.remove('show');
+    }, duration);
+  }
+
+  /* Render Tea Tabs & Guide */
+  function renderTeaTabs() {
+    el.teaTabs.innerHTML = '';
+    const locked = state.history.length > 0 || state.phase === 'steeping' || state.phase === 'pouring' || state.phase === 'rinsing' || state.phase === 'decanting';
+    TEAS.forEach((tea, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tea-tab' + (idx === state.teaIndex ? ' active' : '');
+      btn.disabled = locked && idx !== state.teaIndex;
+      btn.innerHTML = `<span class="tea-tab-name">${tea.name}</span><span class="tea-tab-tag">${tea.tag}</span>`;
+      btn.addEventListener('click', () => {
+        if (locked) return;
+        audio.unlock();
+        audio.playBoilClick();
+        state.teaIndex = idx;
+        updateControlsUI();
+        renderTeaTabs();
+      });
+      el.teaTabs.appendChild(btn);
+    });
+
+    const doseBtns = el.doseGroup.querySelectorAll('.dose-btn');
+    doseBtns.forEach(btn => {
+      const d = Number(btn.dataset.dose);
+      btn.classList.toggle('active', d === state.dose);
+      btn.disabled = locked;
+    });
+  }
+
+  /* Update SVG Ware Visuals */
+  function updateStageVisuals() {
+    const tea = currentTea();
+    const win = getIdealWindow(tea, state.steepNum, state.dose);
+    const tempDisplay = Math.round(state.waterTemp);
+
+    el.hudTemp.textContent = `${tempDisplay}°C`;
+    el.kettleTempSvg.textContent = `${tempDisplay}°C`;
+    el.hudKettleState.textContent = state.boiling ? '沸腾中' : (tempDisplay >= 95 ? '滚烫' : '保温');
+
+    el.tempDot.className = 'temp-dot';
+    if (state.boiling && tempDisplay >= 98) el.tempDot.classList.add('boiling');
+    else if (tempDisplay >= 95) el.tempDot.classList.add('hot');
+    else if (tempDisplay >= 89) el.tempDot.classList.add('warm');
+
+    el.emberRing.classList.toggle('on', state.boiling);
+    el.boilBtn.classList.toggle('boiling', state.boiling);
+    el.boilBtn.textContent = state.boiling ? '暂停烧水' : '烧水升温';
+
+    // Kettle & stream
+    const kettlePouring = state.pouringWater || state.phase === 'rinsing';
+    el.kettleGroup.classList.toggle('pouring', kettlePouring);
+    el.waterStream.classList.toggle('active', kettlePouring);
+
+    // Gaiwan tilt & tea stream
+    const decanting = state.phase === 'decanting';
+    el.gaiwanBodyGroup.classList.toggle('tilting', decanting);
+    el.teaStream.classList.toggle('active', decanting);
+
+    // Lid position
+    el.gaiwanLid.classList.remove('lifted', 'ajar');
+    if (state.phase === 'ready' || state.phase === 'pouring' || state.phase === 'rinsing') {
+      el.gaiwanLid.classList.add('lifted');
+    } else if (state.phase === 'decanting' || state.phase === 'tasted') {
+      el.gaiwanLid.classList.add('ajar');
+    }
+
+    // Gaiwan liquid height (y rises from 176 empty behind front lip to 159 near oval back rim)
+    const gY = 176 - (state.fillPct / 100) * 17;
+    const gColor = state.steepSec > 0.1
+      ? getLiquorColor(tea, state.steepSec, win, state.fillPct)
+      : { main: 'rgba(235, 224, 206, 0.78)', surface: 'rgba(255, 248, 236, 0.88)' };
+
+    el.gaiwanLiquid.setAttribute('y', gY.toFixed(1));
+    el.gaiwanLiquid.setAttribute('fill', gColor.main);
+    el.gaiwanSurface.setAttribute('cy', gY.toFixed(1));
+    el.gaiwanSurface.setAttribute('fill', gColor.surface);
+    el.gaiwanSurface.style.opacity = state.fillPct > 4 ? '0.94' : '0';
+    el.gaiwanRipple.setAttribute('cy', gY.toFixed(1));
+
+    // Leaves unfurl subtly across steeps
+    const unfurl = Math.min(1, (state.steepNum - 1) * 0.14 + (state.rinsed ? 0.25 : 0) + (state.steepSec > 4 ? 0.25 : 0));
+    const leafScale = 0.85 + unfurl * 0.42;
+    el.teaLeavesGroup.setAttribute('transform', `translate(320, 214) scale(${leafScale.toFixed(2)}, ${(0.82 + unfurl * 0.35).toFixed(2)}) translate(-320, -214)`);
+
+    // Cup liquid height (y goes 240 empty -> 211 full)
+    const cY = 240 - (state.cupFillPct / 100) * 29;
+    const lastEntry = state.history[state.history.length - 1];
+    const cupColor = lastEntry && (state.phase === 'tasted' || state.phase === 'decanting')
+      ? { main: lastEntry.colorMain, surface: lastEntry.colorSurface }
+      : gColor;
+
+    el.cupLiquid.setAttribute('y', cY.toFixed(1));
+    el.cupLiquid.setAttribute('fill', cupColor.main);
+    el.cupSurface.setAttribute('cy', cY.toFixed(1));
+    el.cupSurface.setAttribute('fill', cupColor.surface);
+    el.cupSurface.style.opacity = state.cupFillPct > 4 ? '0.95' : '0';
+
+    // Ripples
+    el.gaiwanRipple.classList.toggle('anim', kettlePouring);
+    el.cupRipple.classList.toggle('anim', decanting);
+  }
+
+  /* Update Meters & Buttons */
+  function updateControlsUI() {
+    const tea = currentTea();
+    const win = getIdealWindow(tea, state.steepNum, state.dose);
+    const barMax = Math.max(win.max * 1.48, 22);
+
+    el.steepBadge.textContent = `第 ${state.steepNum} / ${MAX_STEEPS} 泡`;
+    el.teaDescText.textContent = tea.desc;
+    el.teaGuideText.textContent = `建议：${tea.tempMin}–${tea.tempMax}°C · 第${state.steepNum}泡约 ${win.min}–${win.max}s`;
+
+    el.summaryBtn.disabled = state.history.length === 0;
+
+    // Fill meter
+    el.fillValText.textContent = `${Math.round(state.fillPct)}%`;
+    el.fillMeterBar.style.width = `${Math.min(100, state.fillPct)}%`;
+
+    // Steep meter sweet zone
+    const leftPct = Math.min(88, (win.min / barMax) * 100);
+    const widthPct = Math.max(10, Math.min(100 - leftPct, ((win.max - win.min) / barMax) * 100));
+    el.steepSweetZone.style.left = `${leftPct.toFixed(1)}%`;
+    el.steepSweetZone.style.width = `${widthPct.toFixed(1)}%`;
+
+    el.steepValText.textContent = `${state.steepSec.toFixed(1)}s`;
+    el.steepMeterBar.style.width = `${Math.min(100, (state.steepSec / barMax) * 100)}%`;
+    el.steepMeterBar.classList.toggle('over', state.steepSec > win.max + 2);
+
+    // Phase labels & buttons
+    const phaseMap = {
+      ready: '待注水',
+      pouring: '高冲注水中',
+      rinsing: '温杯洗茶中',
+      steeping: '坐杯闷泡中',
+      decanting: '出汤入杯',
+      tasted: state.steepNum >= MAX_STEEPS ? '七泡圆满' : '品茗评鉴'
+    };
+    el.hudPhaseBadge.textContent = phaseMap[state.phase] || '茶席';
+
+    el.heroBtn.classList.remove('phase-steep', 'phase-tasted');
+    if (state.phase === 'ready' || state.phase === 'pouring') {
+      el.heroBtn.disabled = false;
+      el.heroBtn.textContent = state.phase === 'pouring' ? '正在高冲… 松手闷泡' : '按住·沿壁高冲';
+    } else if (state.phase === 'rinsing') {
+      el.heroBtn.disabled = true;
+      el.heroBtn.textContent = '醒茶润叶中…';
+    } else if (state.phase === 'steeping') {
+      el.heroBtn.disabled = false;
+      el.heroBtn.classList.add('phase-steep');
+      el.heroBtn.textContent = '出汤入杯';
+    } else if (state.phase === 'decanting') {
+      el.heroBtn.disabled = true;
+      el.heroBtn.classList.add('phase-steep');
+      el.heroBtn.textContent = '琥珀入盏…';
+    } else if (state.phase === 'tasted') {
+      el.heroBtn.disabled = false;
+      el.heroBtn.classList.add('phase-tasted');
+      el.heroBtn.textContent = state.steepNum >= MAX_STEEPS ? '收席展茶笺' : `续泡第 ${state.steepNum + 1} 泡`;
+    }
+
+    // Rinse button (only before steep 1)
+    const canRinse = state.steepNum === 1 && state.phase === 'ready' && !state.rinsed && state.history.length === 0;
+    el.rinseBtn.disabled = !canRinse;
+    el.rinseBtn.classList.toggle('done', state.rinsed);
+    el.rinseBtn.textContent = state.rinsed ? '已醒茶 +5' : '温杯洗茶';
+
+    updateStageVisuals();
+  }
+
+  /* Evaluation Engine */
+  function evaluateSteep() {
+    const tea = currentTea();
+    const win = getIdealWindow(tea, state.steepNum, state.dose);
+    const temp = state.lastTempAtPour;
+    const fill = state.lastFillPct;
+    const sec = state.steepSec;
+
+    // 1. Water temp accuracy (25 pts)
+    let tempScore = 25;
+    let tempNote = '';
+    if (temp < tea.tempMin) {
+      const diff = tea.tempMin - temp;
+      tempScore = Math.max(4, Math.round(25 - diff * 2.2));
+      tempNote = `水温偏低（${Math.round(temp)}°C），岩韵未能完全激发。`;
+    } else if (temp > tea.tempMax) {
+      const diff = temp - tea.tempMax;
+      tempScore = Math.max(15, Math.round(25 - diff * 2.5));
+      tempNote = `水温略滚（${Math.round(temp)}°C），花香稍被热气逼散。`;
+    } else {
+      tempNote = `水温恰好（${Math.round(temp)}°C），沸而不老。`;
+    }
+
+    // 2. Fill level accuracy (20 pts)
+    let fillScore = 20;
+    let fillNote = '';
+    if (fill < 78) {
+      fillScore = Math.max(5, Math.round(20 - (78 - fill) * 0.42));
+      fillNote = `注水偏少（${Math.round(fill)}%），茶水比略重。`;
+    } else if (fill > 96) {
+      fillScore = Math.max(12, Math.round(20 - (fill - 96) * 1.4));
+      fillNote = `注水略满（${Math.round(fill)}%），盖沿易烫手。`;
+    } else {
+      fillNote = `注水七八分满（${Math.round(fill)}%），空间恰容茶香舒展。`;
+    }
+
+    // 3. Steep timing accuracy (45 pts)
+    let timeScore = 45;
+    let timeNote = '';
+    if (sec < win.min) {
+      const diff = win.min - sec;
+      timeScore = Math.max(6, Math.round(45 - diff * 4.5));
+      timeNote = `出汤略早（${sec.toFixed(1)}s），汤色稍浅，下泡可多坐几秒。`;
+    } else if (sec > win.max) {
+      const diff = sec - win.max;
+      timeScore = Math.max(6, Math.round(45 - diff * 3.8));
+      timeNote = `坐杯偏久（${sec.toFixed(1)}s），微带焙火苦涩，下次留意快出汤。`;
+    } else {
+      timeNote = `坐杯时机极准（${sec.toFixed(1)}s），不急不躁。`;
+    }
+
+    // 4. Craft/rinse bonus (10 pts)
+    const craftScore = Math.min(10, (state.rinsed ? 10 : 5) + (temp >= tea.tempMin && temp <= tea.tempMax && sec >= win.min && sec <= win.max ? 2 : 0));
+
+    const total = Math.max(35, Math.min(100, tempScore + fillScore + timeScore + craftScore));
+
+    let seal = '火候欠候';
+    if (total >= 90) seal = '岩骨花香';
+    else if (total >= 78) seal = '汤醇气清';
+    else if (total >= 62) seal = '清饮尚可';
+
+    const attrs = [
+      { label: '岩韵', value: Math.max(40, Math.min(100, Math.round(tempScore * 3.2 + (state.rinsed ? 16 : 6)))) },
+      { label: '香气', value: Math.max(40, Math.min(100, Math.round(tempScore * 2.3 + fillScore * 1.6 + (state.rinsed ? 12 : 4)))) },
+      { label: '醇厚', value: Math.max(40, Math.min(100, Math.round(timeScore * 1.9 + (sec > win.max ? 12 : 4)))) },
+      { label: '回甘', value: Math.max(40, Math.min(100, Math.round(total * 0.96 + (sec <= win.max ? 4 : -8)))) }
+    ];
+
+    const colors = getLiquorColor(tea, sec, win, fill);
+    const poem = tea.profiles[Math.min(tea.profiles.length - 1, state.steepNum - 1)];
+
+    return {
+      steepNum: state.steepNum,
+      temp: Math.round(temp),
+      fill: Math.round(fill),
+      sec: Number(sec.toFixed(1)),
+      score: total,
+      seal,
+      attrs,
+      colorMain: colors.main,
+      colorSurface: colors.surface,
+      poem,
+      tip: `${tempNote} ${fillNote} ${timeNote}`
+    };
+  }
+
+  function renderVerdict(entry) {
+    const tea = currentTea();
+    el.verdictSwatch.style.background = `radial-gradient(circle at 35% 30%, ${entry.colorSurface}, ${entry.colorMain})`;
+    el.verdictHeadline.textContent = `${tea.name} · 第 ${entry.steepNum} 泡`;
+    el.verdictSub.textContent = `${entry.temp}°C 高冲 · 水位 ${entry.fill}% · 坐杯 ${entry.sec.toFixed(1)}s`;
+    el.verdictScore.innerHTML = `${entry.score}<span>分</span>`;
+    el.verdictSeal.textContent = entry.seal;
+    el.verdictPoem.textContent = entry.poem;
+    el.verdictTip.textContent = entry.tip;
+
+    el.verdictBars.innerHTML = entry.attrs.map(a => `
+      <div class="stat-item">
+        <div class="stat-head"><span>${a.label}</span><span>${a.value}</span></div>
+        <div class="stat-track"><div class="stat-fill" style="width:${a.value}%"></div></div>
+      </div>
+    `).join('');
+
+    el.verdictCard.classList.add('show');
+  }
+
+  function renderHistoryStrip() {
+    el.historyStrip.innerHTML = state.history.map(item => `
+      <div class="history-chip">
+        <span class="history-dot" style="background:${item.colorMain}"></span>
+        <span>第${item.steepNum}泡 · ${item.score}分 · ${item.seal}</span>
+      </div>
+    `).join('');
+  }
+
+  function openSummaryModal() {
+    if (state.history.length === 0) return;
+    const tea = currentTea();
+    const count = state.history.length;
+    const avg = Math.round(state.history.reduce((s, r) => s + r.score, 0) / count);
+    const peak = Math.max(...state.history.map(r => r.score));
+
+    let honor = '初入茶境';
+    if (avg >= 90) honor = '武夷老茶客';
+    else if (avg >= 80) honor = '工夫好手';
+    else if (avg >= 68) honor = '夜读茶友';
+
+    el.modalMeta.textContent = `2026.12.26 · ${tea.name} · 投茶 ${state.dose}g`;
+    el.modalHonorSeal.textContent = honor;
+    el.modalSteeps.textContent = `${count} / ${MAX_STEEPS}`;
+    el.modalAvg.textContent = `${avg} 分`;
+    el.modalPeak.textContent = `${peak} 分`;
+
+    el.modalSwatches.innerHTML = state.history.map(item => `
+      <div class="swatch-cell">
+        <div class="swatch-orb" style="background: radial-gradient(circle at 35% 30%, ${item.colorSurface}, ${item.colorMain})"></div>
+        <span>第${item.steepNum}泡</span>
+        <strong>${item.score}</strong>
+      </div>
+    `).join('');
+
+    const closing = count >= MAX_STEEPS
+      ? `七泡毕，窗外冬雪未歇，桌上白瓷余温犹在。从第一道破雾辛香到第七道冷韵收尾，这一夜的工夫已尽数收进茶笺。`
+      : `今夜已冲至第 ${count} 泡，${tea.name}余韵未央。若还有兴致，不妨合上茶笺继续把这一泡茶慢慢饮完。`;
+    el.modalPoem.textContent = closing;
+
+    el.summaryModal.classList.add('open');
+  }
+
+  function resetSession() {
+    audio.stopPour();
+    state.steepNum = 1;
+    state.phase = 'ready';
+    state.boiling = false;
+    state.boilHoldTimer = 0;
+    state.fillPct = 0;
+    state.steepSec = 0;
+    state.rinsed = false;
+    state.rinseTimer = 0;
+    state.decantTimer = 0;
+    state.pouringWater = false;
+    state.cupFillPct = 0;
+    state.history = [];
+    el.verdictCard.classList.remove('show');
+    el.summaryModal.classList.remove('open');
+    renderTeaTabs();
+    renderHistoryStrip();
+    updateControlsUI();
+    showToast('新铺茶席，可重新选茶烧水');
+  }
+
+  /* Interactions */
+  function startPouring() {
+    if (state.phase !== 'ready') return;
+    audio.unlock();
+    state.phase = 'pouring';
+    state.pouringWater = true;
+    state.lastTempAtPour = state.waterTemp;
+    el.heroBtn.classList.add('pressed');
+    audio.startPour(state.fillPct / 100);
+    updateControlsUI();
+    renderTeaTabs();
+  }
+
+  function stopPouring() {
+    if (state.phase !== 'pouring') return;
+    el.heroBtn.classList.remove('pressed');
+    state.pouringWater = false;
+    audio.stopPour();
+
+    if (state.fillPct < 20) {
+      state.phase = 'ready';
+      state.fillPct = 0;
+      showToast('长按按钮沿碗壁注水至七八分满');
+      updateControlsUI();
+      renderTeaTabs();
+      return;
+    }
+
+    state.lastFillPct = state.fillPct;
+    state.phase = 'steeping';
+    state.steepSec = 0;
+    audio.playLidClink();
+    showToast(`盖碗合盖坐杯 · ${Math.round(state.lastTempAtPour)}°C`);
+    updateControlsUI();
+  }
+
+  function triggerDecant() {
+    if (state.phase !== 'steeping') return;
+    audio.unlock();
+    const result = evaluateSteep();
+    state.history.push(result);
+    state.phase = 'decanting';
+    state.decantTimer = 0.88;
+    state.cupFillPct = 0;
+    audio.playDecant();
+    updateControlsUI();
+  }
+
+  function nextSteepOrSummary() {
+    if (state.phase !== 'tasted') return;
+    if (state.steepNum >= MAX_STEEPS) {
+      openSummaryModal();
+      return;
+    }
+    state.steepNum += 1;
+    state.phase = 'ready';
+    state.fillPct = 0;
+    state.steepSec = 0;
+    el.verdictCard.classList.remove('show');
+    showToast(`续水再冲第 ${state.steepNum} 泡，留意延长坐杯时长`);
+    updateControlsUI();
+    renderTeaTabs();
+  }
+
+  function startRinse() {
+    if (state.steepNum !== 1 || state.phase !== 'ready' || state.rinsed) return;
+    audio.unlock();
+    state.phase = 'rinsing';
+    state.rinseTimer = 2.0;
+    state.rinsed = true;
+    audio.startPour(0.5);
+    showToast('沸水润叶醒茶 · 首泡香气更显');
+    updateControlsUI();
+    renderTeaTabs();
+  }
+
+  /* Pointer & Button Bindings */
+  el.heroBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    audio.unlock();
+    if (state.phase === 'ready') {
+      try { el.heroBtn.setPointerCapture(e.pointerId); } catch (_) {}
+      startPouring();
+    } else if (state.phase === 'steeping') {
+      triggerDecant();
+    } else if (state.phase === 'tasted') {
+      nextSteepOrSummary();
+    }
+  });
+
+  el.heroBtn.addEventListener('pointerup', () => {
+    if (state.phase === 'pouring') stopPouring();
+  });
+  el.heroBtn.addEventListener('pointercancel', () => {
+    if (state.phase === 'pouring') stopPouring();
+  });
+  window.addEventListener('pointerup', () => {
+    if (state.phase === 'pouring') stopPouring();
+  });
+
+  el.boilBtn.addEventListener('click', () => {
+    audio.unlock();
+    audio.playBoilClick();
+    state.boiling = !state.boiling;
+    if (state.boiling && state.waterTemp >= 100) {
+      state.boilHoldTimer = 4.5;
+    }
+    updateControlsUI();
+  });
+
+  el.rinseBtn.addEventListener('click', startRinse);
+
+  el.doseGroup.querySelectorAll('.dose-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.history.length > 0 || state.phase !== 'ready') return;
+      audio.unlock();
+      audio.playBoilClick();
+      state.dose = Number(btn.dataset.dose);
+      renderTeaTabs();
+      updateControlsUI();
+    });
+  });
+
+  el.audioToggleBtn.addEventListener('click', () => {
+    const next = !audio.enabled;
+    audio.setEnabled(next);
+    if (next) audio.unlock();
+    el.audioToggleBtn.textContent = next ? '音效开' : '已静音';
+    el.audioToggleBtn.classList.toggle('is-active', next);
+    el.audioToggleBtn.setAttribute('aria-pressed', String(next));
+  });
+
+  el.summaryBtn.addEventListener('click', openSummaryModal);
+  el.closeModalBtn.addEventListener('click', () => el.summaryModal.classList.remove('open'));
+  el.resetSessionBtn.addEventListener('click', resetSession);
+  el.summaryModal.addEventListener('click', (e) => {
+    if (e.target === el.summaryModal) el.summaryModal.classList.remove('open');
+  });
+
+  /* Keyboard Shortcuts */
+  let spaceHeld = false;
+  window.addEventListener('keydown', (e) => {
+    if (el.summaryModal.classList.contains('open')) {
+      if (e.key === 'Escape') el.summaryModal.classList.remove('open');
+      return;
+    }
+    if (e.repeat && e.code === 'Space') return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      audio.unlock();
+      if (state.phase === 'ready') {
+        spaceHeld = true;
+        startPouring();
+      } else if (state.phase === 'steeping') {
+        triggerDecant();
+      } else if (state.phase === 'tasted') {
+        nextSteepOrSummary();
+      }
+    } else if (e.key === 'b' || e.key === 'B') {
+      el.boilBtn.click();
+    } else if (e.key === 'm' || e.key === 'M') {
+      el.audioToggleBtn.click();
+    } else if (['1', '2', '3', '4'].includes(e.key) && state.history.length === 0 && state.phase === 'ready') {
+      const idx = Number(e.key) - 1;
+      state.teaIndex = idx;
+      audio.unlock();
+      audio.playBoilClick();
+      renderTeaTabs();
+      updateControlsUI();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && spaceHeld) {
+      spaceHeld = false;
+      if (state.phase === 'pouring') stopPouring();
+    }
+  });
+
+  /* Canvas Atmosphere: Snow Outside Dorm Window + Warm Desk Lamp + Steam Wisps */
+  const ctx = el.sceneCanvas.getContext('2d');
+  let canvasW = 640;
+  let canvasH = 315;
+  const snowflakes = [];
+  const steamWisps = [];
+
+  function resizeCanvas() {
+    const rect = el.stageCard.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvasW = Math.max(300, Math.round(rect.width));
+    canvasH = Math.max(180, Math.round(rect.height));
+    el.sceneCanvas.width = Math.round(canvasW * dpr);
+    el.sceneCanvas.height = Math.round(canvasH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  for (let i = 0; i < 42; i++) {
+    snowflakes.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.7 + Math.random() * 1.9,
+      vy: 0.03 + Math.random() * 0.055,
+      vx: -0.008 + Math.random() * 0.016,
+      alpha: 0.25 + Math.random() * 0.45,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function spawnSteam(normX, normY, strength) {
+    if (steamWisps.length > 52) return;
+    steamWisps.push({
+      x: normX + (Math.random() - 0.5) * 0.028,
+      y: normY,
+      vx: (Math.random() - 0.5) * 0.014,
+      vy: -(0.045 + Math.random() * 0.055) * strength,
+      r: 6 + Math.random() * 9,
+      life: 0,
+      maxLife: 1.9 + Math.random() * 1.5,
+      alpha: (0.07 + Math.random() * 0.07) * strength
+    });
+  }
+
+  function drawAtmosphere(dt, nowSec) {
+    ctx.clearRect(0, 0, canvasW, canvasH);
+
+    // Subtle arched dorm window silhouette with wintry dusk sky
+    const winW = canvasW * 0.34;
+    const winH = canvasH * 0.62;
+    const winX = (canvasW - winW) * 0.5;
+    const winY = canvasH * 0.06;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(winX, winY + winH);
+    ctx.lineTo(winX, winY + winW * 0.26);
+    ctx.quadraticCurveTo(winX + winW * 0.5, winY - winH * 0.06, winX + winW, winY + winW * 0.26);
+    ctx.lineTo(winX + winW, winY + winH);
+    ctx.closePath();
+
+    const skyGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
+    skyGrad.addColorStop(0, 'rgba(30, 38, 52, 0.78)');
+    skyGrad.addColorStop(0.65, 'rgba(42, 46, 58, 0.58)');
+    skyGrad.addColorStop(1, 'rgba(58, 42, 32, 0.38)');
+    ctx.fillStyle = skyGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(204, 174, 134, 0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Clip falling snow inside the dorm window
+    ctx.clip();
+    snowflakes.forEach(s => {
+      s.y += s.vy * dt;
+      s.x += (s.vx + Math.sin(nowSec * 0.9 + s.phase) * 0.008) * dt;
+      if (s.y > 1.05) { s.y = -0.04; s.x = Math.random(); }
+      if (s.x < -0.05) s.x = 1.05;
+      if (s.x > 1.05) s.x = -0.05;
+      const sx = winX + s.x * winW;
+      const sy = winY + s.y * winH;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(244, 240, 234, ${s.alpha.toFixed(2)})`;
+      ctx.fill();
+    });
+
+    // Window mullions
+    ctx.strokeStyle = 'rgba(24, 18, 14, 0.65)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(winX + winW * 0.5, winY);
+    ctx.lineTo(winX + winW * 0.5, winY + winH);
+    ctx.moveTo(winX, winY + winH * 0.54);
+    ctx.lineTo(winX + winW, winY + winH * 0.54);
+    ctx.stroke();
+    ctx.restore();
+
+    // Warm desk lamp cone over tea wares
+    const lampGrad = ctx.createRadialGradient(
+      canvasW * 0.5, canvasH * 0.02, 8,
+      canvasW * 0.5, canvasH * 0.45, canvasW * 0.46
+    );
+    lampGrad.addColorStop(0, 'rgba(255, 206, 128, 0.2)');
+    lampGrad.addColorStop(0.55, 'rgba(220, 145, 68, 0.06)');
+    lampGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = lampGrad;
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    // Emit live steam wisps scaled by kettle temperature and brewing state
+    const kettleStrength = state.boiling ? 1.25 : Math.max(0.25, (state.waterTemp - 80) / 22);
+    if (Math.random() < dt * (state.boiling ? 10 : 3.2)) {
+      spawnSteam(0.35, 0.42, kettleStrength);
+    }
+    if (state.fillPct > 15 && Math.random() < dt * (state.phase === 'pouring' ? 11 : 4.5)) {
+      spawnSteam(0.5, 0.50, state.phase === 'steeping' ? 0.65 : 1.05);
+    }
+    if (state.cupFillPct > 20 && Math.random() < dt * 3.8) {
+      spawnSteam(0.78, 0.64, 0.72);
+    }
+
+    for (let i = steamWisps.length - 1; i >= 0; i--) {
+      const p = steamWisps[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        steamWisps.splice(i, 1);
+        continue;
+      }
+      p.x += (p.vx + Math.sin(nowSec * 1.4 + i) * 0.006) * dt;
+      p.y += p.vy * dt;
+      p.r += dt * 11;
+      const fade = Math.sin((p.life / p.maxLife) * Math.PI);
+      const px = p.x * canvasW;
+      const py = p.y * canvasH;
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, p.r);
+      grad.addColorStop(0, `rgba(246, 236, 222, ${(p.alpha * fade).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(246, 236, 222, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* Main Simulation Loop */
+  let lastTime = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // Water temperature physics
+    if (state.boiling) {
+      if (state.waterTemp < 100) {
+        state.waterTemp = Math.min(100, state.waterTemp + dt * 4.5);
+        if (state.waterTemp >= 100) {
+          state.boilHoldTimer = 6.0;
+          showToast('水已滚沸 100°C，可按需沿壁高冲');
+        }
+      } else {
+        state.boilHoldTimer -= dt;
+        if (state.boilHoldTimer <= 0) {
+          state.boiling = false;
+        }
+      }
+    } else if (state.waterTemp > 82) {
+      state.waterTemp = Math.max(82, state.waterTemp - dt * 0.22);
+    }
+
+    // Phase updates
+    if (state.phase === 'pouring') {
+      state.fillPct = Math.min(100, state.fillPct + dt * 55);
+      audio.updatePour(state.fillPct / 100);
+      if (state.fillPct >= 100) {
+        stopPouring();
+      }
+    } else if (state.phase === 'rinsing') {
+      state.rinseTimer -= dt;
+      const p = 1 - Math.max(0, state.rinseTimer / 2.0);
+      state.fillPct = p < 0.55 ? (p / 0.55) * 78 : (1 - (p - 0.55) / 0.45) * 78;
+      audio.updatePour(state.fillPct / 100);
+      if (state.rinseTimer <= 0) {
+        audio.stopPour();
+        state.fillPct = 0;
+        state.phase = 'ready';
+        showToast('洗茶毕，干茶舒展，请按住高冲注水');
+      }
+    } else if (state.phase === 'steeping') {
+      state.steepSec += dt;
+    } else if (state.phase === 'decanting') {
+      state.decantTimer -= dt;
+      const progress = 1 - Math.max(0, state.decantTimer / 0.88);
+      state.cupFillPct = Math.min(92, progress * 92);
+      state.fillPct = Math.max(0, state.lastFillPct * (1 - progress));
+      if (state.decantTimer <= 0) {
+        state.phase = 'tasted';
+        state.fillPct = 0;
+        state.cupFillPct = 90;
+        const latest = state.history[state.history.length - 1];
+        renderVerdict(latest);
+        renderHistoryStrip();
+        audio.playChime(latest.score);
+        if (state.steepNum >= MAX_STEEPS) {
+          showToast('七泡圆满，点击「收席展茶笺」收藏今夜茶录');
+        }
+      }
+    }
+
+    updateControlsUI();
+    drawAtmosphere(dt, now / 1000);
+    requestAnimationFrame(tick);
+  }
+
+  /* Init */
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  renderTeaTabs();
+  updateControlsUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
