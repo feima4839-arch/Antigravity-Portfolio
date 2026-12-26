@@ -103,6 +103,7 @@ Antigravity-Portfolio/
     C:\Users\86183\.config\feishu-gift-bot\.venv\Scripts\python.exe D:\feishu\scripts\feishu_notify.py --status failed --date YYYY-MM-DD --reason "<失败原因>"
     ```
   （如果是手动触发或 `@机器人 做礼物` 触发，可追加 `--source manual`。）
+- **通用派活与安全确认**：群主在飞书群 `@反重力礼物员` 下达的任意任务指令，均需遵守本仓库安全规范；涉及删除文件、付款、发送消息给第三方、修改系统设置等高风险操作时，须先通过 `feishu_notify.py --wait-confirm` 等待群主回复「确认」后方可执行，结束后通过 `--task-report` 汇报成品路径、链接及截图（管理命令见 `scripts/README_FEISHU.md`）。
 - **凭证安全红线**：飞书应用的 `App ID`、`App Secret` 等敏感凭证**只能保存在仓库外**的本机配置（`C:\Users\86183\.config\feishu-gift-bot\config.json`）或环境变量中，**严禁写入本仓库任何文件或提交至 GitHub**。
 
 ---

@@ -1,9 +1,10 @@
-"""Configuration, official lark-oapi client, and state helpers for the Feishu gift bot."""
+"""Configuration, official lark-oapi client, media, quota, and state helpers."""
 
 from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -17,6 +18,8 @@ for _env_key in ("NO_PROXY", "no_proxy"):
 
 import lark_oapi as lark
 from lark_oapi.api.im.v1 import (
+    CreateImageRequest,
+    CreateImageRequestBody,
     CreateMessageRequest,
     CreateMessageRequestBody,
     ListChatRequest,
@@ -49,13 +52,35 @@ def get_config_path() -> Path:
     return Path(override) if override else DEFAULT_CONFIG_PATH
 
 
+def read_json_file(path: str | Path) -> Optional[Dict[str, Any]]:
+    """Read a JSON object from disk, returning None on missing or invalid data."""
+    p = Path(path)
+    if not p.is_file():
+        return None
+    try:
+        with p.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def write_json_atomic(path: str | Path, data: Dict[str, Any]) -> Path:
+    """Atomically write a JSON object to disk using a temporary file."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.with_name(target.name + f".{os.getpid()}.tmp")
+    with tmp_path.open("w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    os.replace(tmp_path, target)
+    return target
+
+
 def load_config() -> Dict[str, Any]:
     """Load Feishu bot configuration from out-of-repo JSON and environment variables."""
     cfg_path = get_config_path()
-    data: Dict[str, Any] = {}
-    if cfg_path.is_file():
-        with cfg_path.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
+    data: Dict[str, Any] = read_json_file(cfg_path) or {}
 
     env_overrides = {
         "app_id": os.environ.get("FEISHU_APP_ID", "").strip(),
@@ -64,6 +89,7 @@ def load_config() -> Dict[str, Any]:
         "owner_open_id": os.environ.get("FEISHU_OWNER_OPEN_ID", "").strip(),
         "repo_dir": os.environ.get("FEISHU_GIFT_REPO_DIR", "").strip(),
         "project_id": os.environ.get("FEISHU_PROJECT_ID", "").strip(),
+        "github_repo_url": os.environ.get("FEISHU_GITHUB_REPO_URL", "").strip(),
     }
     for key, val in env_overrides.items():
         if val:
@@ -72,9 +98,18 @@ def load_config() -> Dict[str, Any]:
     base_dir = cfg_path.parent if cfg_path.parent else DEFAULT_CONFIG_PATH.parent
     data.setdefault("repo_dir", str(Path(__file__).resolve().parent.parent))
     data.setdefault("chat_name", "电子礼物")
+    data.setdefault("github_repo_url", "https://github.com/feima4839-arch/Antigravity-Portfolio")
     data.setdefault("state_file", str(base_dir / "last_task_state.json"))
     data.setdefault("log_file", str(base_dir / "bot.log"))
     data.setdefault("pid_file", str(base_dir / "bot.pid"))
+    data.setdefault("ws_pid_file", str(base_dir / "ws.pid"))
+    data.setdefault("worker_pid_file", str(base_dir / "worker.pid"))
+    data.setdefault("pending_confirm_file", str(base_dir / "pending_confirm.json"))
+    data.setdefault("active_confirm_file", str(base_dir / "confirmations" / "active.json"))
+    data.setdefault("confirm_response_file", str(base_dir / "confirmations" / "response.json"))
+    data.setdefault("jobs_dir", str(base_dir / "jobs"))
+    data.setdefault("heartbeat_file", str(base_dir / "worker_heartbeat.json"))
+    data.setdefault("quota_file", str(base_dir / "quota_snapshot.json"))
 
     if not data.get("app_id") or not data.get("app_secret"):
         raise RuntimeError(
@@ -86,18 +121,9 @@ def load_config() -> Dict[str, Any]:
 def save_config_updates(updates: Dict[str, Any]) -> Path:
     """Persist non-secret updates back to the out-of-repo config file."""
     cfg_path = get_config_path()
-    cfg_path.parent.mkdir(parents=True, exist_ok=True)
-    current: Dict[str, Any] = {}
-    if cfg_path.is_file():
-        with cfg_path.open("r", encoding="utf-8") as fh:
-            current = json.load(fh)
+    current = read_json_file(cfg_path) or {}
     current.update(updates)
-    tmp_path = cfg_path.with_suffix(".json.tmp")
-    with tmp_path.open("w", encoding="utf-8") as fh:
-        json.dump(current, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
-    os.replace(tmp_path, cfg_path)
-    return cfg_path
+    return write_json_atomic(cfg_path, current)
 
 
 def build_lark_client(cfg: Dict[str, Any]) -> lark.Client:
@@ -158,6 +184,55 @@ def send_group_text(client: lark.Client, chat_id: str, text: str) -> str:
     return resp.data.message_id if resp.data else ""
 
 
+def upload_image(client: lark.Client, image_path: str | Path) -> str:
+    """Upload a local image via official im.v1.image.create and return image_key."""
+    p = Path(image_path)
+    if not p.is_file():
+        raise FileNotFoundError(f"Image file not found: {p}")
+    with p.open("rb") as fh:
+        req = (
+            CreateImageRequest.builder()
+            .request_body(
+                CreateImageRequestBody.builder()
+                .image_type("message")
+                .image(fh)
+                .build()
+            )
+            .build()
+        )
+        resp = client.im.v1.image.create(req)
+    if not resp.success():
+        if resp.code == 99991672 or "im:resource" in (resp.msg or ""):
+            raise PermissionError(
+                f"Missing Feishu permission 'im:resource' to upload image (code={resp.code}, msg={resp.msg})"
+            )
+        raise RuntimeError(f"im.v1.image.create failed: code={resp.code}, msg={resp.msg}")
+    if not resp.data or not resp.data.image_key:
+        raise RuntimeError("im.v1.image.create succeeded without image_key")
+    return resp.data.image_key
+
+
+def send_group_image(client: lark.Client, chat_id: str, image_path: str | Path) -> str:
+    """Upload an image and send it directly as an image message to the group."""
+    image_key = upload_image(client, image_path)
+    req = (
+        CreateMessageRequest.builder()
+        .receive_id_type("chat_id")
+        .request_body(
+            CreateMessageRequestBody.builder()
+            .receive_id(chat_id)
+            .msg_type("image")
+            .content(json.dumps({"image_key": image_key}, ensure_ascii=False))
+            .build()
+        )
+        .build()
+    )
+    resp = client.im.v1.message.create(req)
+    if not resp.success():
+        raise RuntimeError(f"im.v1.message.create (image) failed: code={resp.code}, msg={resp.msg}")
+    return resp.data.message_id if resp.data else ""
+
+
 def reply_message_text(
     client: lark.Client,
     message_id: str,
@@ -197,26 +272,38 @@ def read_gift_manifest(repo_dir: str | Path) -> Tuple[int, Optional[Dict[str, An
     return len(items), latest
 
 
+def check_five_hour_quota(cfg: Dict[str, Any], max_age_seconds: int = 1800) -> Optional[float]:
+    """Return remaining 5-hour quota percentage (0-100) if reliably known, else None."""
+    env_val = os.environ.get("ANTIGRAVITY_5H_QUOTA_PCT", "").strip()
+    if env_val:
+        try:
+            pct = float(env_val)
+            if 0.0 <= pct <= 100.0:
+                return pct
+        except ValueError:
+            pass
+
+    quota_path = Path(cfg.get("quota_file", ""))
+    if quota_path.is_file():
+        try:
+            age = time.time() - quota_path.stat().st_mtime
+            if age <= max_age_seconds:
+                data = read_json_file(quota_path) or {}
+                for key in ("five_hour_remaining_pct", "remaining_pct", "quota_5h_pct"):
+                    if key in data and data[key] is not None:
+                        pct = float(data[key])
+                        if 0.0 <= pct <= 100.0:
+                            return pct
+        except Exception:
+            pass
+    return None
+
+
 def load_last_state(cfg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Load the latest task state JSON from disk."""
-    state_path = Path(cfg["state_file"])
-    if not state_path.is_file():
-        return None
-    try:
-        with state_path.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        return data if isinstance(data, dict) else None
-    except Exception:
-        return None
+    return read_json_file(cfg["state_file"])
 
 
 def save_last_state(cfg: Dict[str, Any], state: Dict[str, Any]) -> Path:
     """Atomically write the latest task state JSON to disk."""
-    state_path = Path(cfg["state_file"])
-    state_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = state_path.with_suffix(".json.tmp")
-    with tmp_path.open("w", encoding="utf-8") as fh:
-        json.dump(state, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
-    os.replace(tmp_path, state_path)
-    return state_path
+    return write_json_atomic(cfg["state_file"], state)

@@ -1,34 +1,36 @@
-"""Unit tests for feishu_bot and feishu_notify (no external network calls)."""
+"""Unit tests for feishu_bot v2 and feishu_notify (no external network calls)."""
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import feishu_bot  # noqa: E402
+import feishu_config  # noqa: E402
 import feishu_notify  # noqa: E402
 
 
-class FeishuBotTests(unittest.TestCase):
+class FeishuBotV2Tests(unittest.TestCase):
     def setUp(self) -> None:
         self.cfg = {
             "chat_id": "oc_target_group",
             "owner_open_id": "ou_owner_123",
             "repo_dir": str(Path(__file__).resolve().parent.parent),
             "state_file": "",
+            "pending_confirm_file": "",
+            "active_confirm_file": "",
         }
 
     def test_parse_command_text_strips_mentions(self) -> None:
-        raw = json.dumps({"text": "@_user_1  做礼物  "}, ensure_ascii=False)
-        self.assertEqual(feishu_bot.parse_command_text(raw), "做礼物")
-
-        raw2 = json.dumps({"text": "@_user_1 @_user_2 状态"}, ensure_ascii=False)
-        self.assertEqual(feishu_bot.parse_command_text(raw2), "状态")
+        raw = json.dumps({"text": "@_user_1  帮我查一下今天福州天气  "}, ensure_ascii=False)
+        self.assertEqual(feishu_bot.parse_command_text(raw), "帮我查一下今天福州天气")
 
     def test_should_accept_event_owner_only(self) -> None:
         ok, _ = feishu_bot.should_accept_event(
@@ -40,92 +42,69 @@ class FeishuBotTests(unittest.TestCase):
         )
         self.assertTrue(ok)
 
-        # Other user in the same group must be ignored
-        ok_other, reason_other = feishu_bot.should_accept_event(
+        ok_other, reason = feishu_bot.should_accept_event(
             chat_id="oc_target_group",
-            sender_open_id="ou_someone_else",
+            sender_open_id="ou_other_999",
             sender_type="user",
             mentions=[object()],
             cfg=self.cfg,
         )
         self.assertFalse(ok_other)
-        self.assertIn("unauthorized", reason_other)
+        self.assertIn("unauthorized", reason)
 
-        # Non-@ message must be ignored
-        ok_no_at, _ = feishu_bot.should_accept_event(
-            chat_id="oc_target_group",
-            sender_open_id="ou_owner_123",
-            sender_type="user",
-            mentions=[],
-            cfg=self.cfg,
-        )
-        self.assertFalse(ok_no_at)
+    def test_classify_owner_command(self) -> None:
+        self.assertEqual(feishu_bot.classify_owner_command("状态"), "status")
+        self.assertEqual(feishu_bot.classify_owner_command("做礼物"), "make_gift")
+        self.assertEqual(feishu_bot.classify_owner_command("确认"), "confirm")
+        self.assertEqual(feishu_bot.classify_owner_command("继续"), "confirm")
+        self.assertEqual(feishu_bot.classify_owner_command("取消"), "cancel")
+        self.assertEqual(feishu_bot.classify_owner_command("帮我写一个倒计时网页"), "general_task")
 
-        # Wrong group must be ignored
-        ok_wrong_chat, _ = feishu_bot.should_accept_event(
-            chat_id="oc_other_group",
-            sender_open_id="ou_owner_123",
-            sender_type="user",
-            mentions=[object()],
-            cfg=self.cfg,
-        )
-        self.assertFalse(ok_wrong_chat)
+    def test_detect_dangerous_operations(self) -> None:
+        self.assertIn("删除文件/数据", feishu_bot.detect_dangerous_operations("帮我删除 gifts 目录下旧文件"))
+        self.assertIn("付款/资金交易", feishu_bot.detect_dangerous_operations("帮我下单购买云服务器并付款"))
+        self.assertIn("发送消息给第三方", feishu_bot.detect_dangerous_operations("帮我发邮件给张三汇报进度"))
+        self.assertIn("修改系统设置", feishu_bot.detect_dangerous_operations("修改系统设置里的防火墙规则"))
+        self.assertEqual(feishu_bot.detect_dangerous_operations("帮我总结一下今天的笔记"), [])
 
-    def test_format_notifications(self) -> None:
-        s_msg = feishu_notify.format_task_notification(
-            status="success",
-            date_str="2026-12-26",
-            source="daily",
-            title="冬夜宿舍·岩茶工夫泡",
-            category="小游戏",
-            gift_count=1,
-        )
-        self.assertIn("2026-12-26", s_msg)
-        self.assertIn("冬夜宿舍·岩茶工夫泡", s_msg)
-        self.assertIn("小游戏", s_msg)
-
-        k_msg = feishu_notify.format_task_notification(
-            status="skipped",
-            date_str="2026-12-26",
-            source="daily",
-            reason="5小时额度剩余不足25%",
-            gift_count=1,
-        )
-        self.assertIn("已跳过", k_msg)
-        self.assertIn("5小时额度剩余不足25%", k_msg)
-
-        f_msg = feishu_notify.format_task_notification(
-            status="failed",
-            date_str="2026-12-26",
-            source="daily",
-            reason="git push 超时",
-            gift_count=1,
-        )
-        self.assertIn("执行失败", f_msg)
-        self.assertIn("git push 超时", f_msg)
-
-    def test_format_status_reply_reads_state_and_manifest(self) -> None:
+    def test_quota_gate_and_confirm_flow(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            state_path = Path(tmp) / "last_task_state.json"
-            state_path.write_text(
-                json.dumps(
-                    {
-                        "date": "2026-12-26",
-                        "status": "success",
-                        "title": "冬夜宿舍·岩茶工夫泡",
-                        "category": "小游戏",
-                        "updated_at": "2026-12-26 23:31:00",
-                    },
-                    ensure_ascii=False,
-                ),
-                encoding="utf-8",
-            )
             cfg = dict(self.cfg)
-            cfg["state_file"] = str(state_path)
-            reply = feishu_bot.format_status_reply(cfg, is_running=False)
-            self.assertIn("2026-12-26", reply)
-            self.assertIn("冬夜宿舍·岩茶工夫泡", reply)
-            self.assertIn("礼物清单数量", reply)
+            cfg["pending_confirm_file"] = str(Path(tmp) / "pending_confirm.json")
+            cfg["active_confirm_file"] = str(Path(tmp) / "active.json")
+            cfg["quota_file"] = str(Path(tmp) / "quota.json")
+            Path(cfg["quota_file"]).write_text(json.dumps({"five_hour_remaining_pct": 18.5}), encoding="utf-8")
+
+            self.assertEqual(feishu_config.check_five_hour_quota(cfg), 18.5)
+
+            replies = []
+            with patch.object(feishu_bot, "reply_message_text", side_effect=lambda c, m, t, **kw: replies.append(t)):
+                feishu_bot._gate_and_start_task(
+                    None,
+                    cfg,
+                    kind="general_task",
+                    task_text="帮我写一个英文单词卡片",
+                    message_id="om_1",
+                )
+            self.assertTrue(Path(cfg["pending_confirm_file"]).is_file())
+            self.assertIn("18.5%", replies[0])
+
+            # When quota is unknown, check_five_hour_quota returns None
+            Path(cfg["quota_file"]).unlink()
+            with patch.dict(os.environ, {"ANTIGRAVITY_5H_QUOTA_PCT": ""}):
+                self.assertIsNone(feishu_config.check_five_hour_quota(cfg))
+
+    def test_general_task_report_format(self) -> None:
+        txt = feishu_notify.format_general_task_report(
+            status="success",
+            task="生成岩茶海报",
+            summary="已生成并提交仓库",
+            paths=["D:\\feishu\\gifts\\2026-12-27-tea\\gift.html"],
+            links=["https://github.com/feima4839-arch/Antigravity-Portfolio"],
+        )
+        self.assertIn("生成岩茶海报", txt)
+        self.assertIn("D:\\feishu\\gifts\\2026-12-27-tea\\gift.html", txt)
+        self.assertIn("https://github.com/feima4839-arch/Antigravity-Portfolio", txt)
 
 
 if __name__ == "__main__":

@@ -1,32 +1,27 @@
-# 飞书电子礼物机器人说明
+# 飞书电子礼物与通用派活机器人说明
 
 本目录脚本均使用飞书开放平台官方 Python SDK（`lark-oapi`）接入，不包含任何应用凭证。
 
-## 1. 仓库外凭证配置
-- 配置文件路径：`C:\Users\86183\.config\feishu-gift-bot\config.json`（可通过环境变量 `FEISHU_BOT_CONFIG` 覆盖）
-- 支持环境变量覆盖：`FEISHU_APP_ID`、`FEISHU_APP_SECRET`、`FEISHU_CHAT_ID`、`FEISHU_OWNER_OPEN_ID`、`FEISHU_GIFT_REPO_DIR`、`FEISHU_PROJECT_ID`
+## 1. 仓库外凭证与运行时文件
+- 配置文件：`C:\Users\86183\.config\feishu-gift-bot\config.json`（可通过 `FEISHU_BOT_CONFIG` 覆盖）
+- 环境变量覆盖：`FEISHU_APP_ID`、`FEISHU_APP_SECRET`、`FEISHU_CHAT_ID`、`FEISHU_OWNER_OPEN_ID`、`FEISHU_GIFT_REPO_DIR`、`FEISHU_PROJECT_ID`
 - 运行日志：`C:\Users\86183\.config\feishu-gift-bot\bot.log`
-- 最近任务状态：`C:\Users\86183\.config\feishu-gift-bot\last_task_state.json`
+- 任务状态：`C:\Users\86183\.config\feishu-gift-bot\last_task_state.json`
 
-## 2. 常用命令
-- 查询群 `chat_id`：
-  ```powershell
-  C:\Users\86183\.config\feishu-gift-bot\.venv\Scripts\python.exe D:\feishu\scripts\feishu_notify.py --find-chat "电子礼物"
-  ```
-- 发送测试消息：
-  ```powershell
-  C:\Users\86183\.config\feishu-gift-bot\.venv\Scripts\python.exe D:\feishu\scripts\feishu_notify.py --text "反重力礼物员已上线"
-  ```
-- 发送每日任务结果通知：
-  ```powershell
-  C:\Users\86183\.config\feishu-gift-bot\.venv\Scripts\python.exe D:\feishu\scripts\feishu_notify.py --status success --date 2026-12-26 --title "礼物标题" --category "礼物类型"
-  ```
+## 2. 群内指令（仅响应群主本人）
+- **`@反重力礼物员 任意任务描述`**：立即回复「已收到，正在处理：<任务摘要>」，完成后汇报结果并附文件路径/链接/图片。
+- **`@反重力礼物员 做礼物`**：按 `AGENTS.md` 规范制作新礼物并推送到 GitHub。
+- **`@反重力礼物员 状态`**：查看最近一次任务结果与礼物清单数量。
+- **高风险 / 低额度确认**：涉及删除文件、付款、第三方发消息、修改系统设置，或 5 小时额度 ≤ 25% 时，会暂停并等待你回复 **`确认`**（或 **`取消`**）。
 
-## 3. 长连接保活方案（二选一，勿双开）
-1. **随 Antigravity 自动启动（推荐）**：
-   - 在 Antigravity Automations 面板启用 `Feishu Gift Bot (长连接)`（Sidecar ID: `feishu-gift-bot`）。
-   - 该方式会自动注入 `ANTIGRAVITY_LS_ADDRESS` 与 `ANTIGRAVITY_CSRF_TOKEN`，支持在群里 `@机器人 做礼物` 直接拉起 Antigravity 会话制作并推送礼物。
-2. **Windows 登录开机自启（仅查状态/保活）**：
-   - 运行 `powershell -ExecutionPolicy Bypass -File D:\feishu\scripts\install_windows_autostart.ps1` 注册计划任务 `FeishuGiftBot`。
-   - 卸载：`powershell -ExecutionPolicy Bypass -File D:\feishu\scripts\uninstall_windows_autostart.ps1`。
-   - 注意：纯开机自启进程若未在 Antigravity 进程环境中运行，`@机器人 状态` 可正常回复，但 `@机器人 做礼物` 需先开启 Antigravity 并采用方案 1。
+## 3. 常驻运行与手动管理
+- **Windows 开机自启（长连接接收端 `--mode ws`）**：
+  - 安装并立即启动：`powershell -ExecutionPolicy Bypass -File D:\feishu\scripts\install_windows_autostart.ps1`
+  - 崩溃自动重启：内置断线指数退避重连 + 任务计划程序 `RestartCount=999` 双重保障。
+  - 手动停止：`powershell -ExecutionPolicy Bypass -File D:\feishu\scripts\stop_bot.ps1`
+  - 卸载自启：`powershell -ExecutionPolicy Bypass -File D:\feishu\scripts\uninstall_windows_autostart.ps1`
+- **Antigravity 执行器（`--mode worker`）**：
+  - 由 Antigravity Automations 中的 `Feishu Gift Bot (执行器)`（Sidecar ID: `feishu-gift-bot`）托管，负责拉起 Antigravity 会话执行通用任务。
+- **查看实时日志**：
+  - 最近 50 行：`powershell -ExecutionPolicy Bypass -File D:\feishu\scripts\view_bot_logs.ps1`
+  - 实时跟踪：`powershell -ExecutionPolicy Bypass -File D:\feishu\scripts\view_bot_logs.ps1 -Follow`
