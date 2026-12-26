@@ -6,5 +6,29 @@
     "description": "在冬至寒夜的宿舍茶席上，选茶控温、环壁高冲、坐杯出汤，体验七泡有余香的武夷岩茶工夫泡。",
     "quota_tier": "heavy",
     "path": "gifts/2026-12-26-wuyi-gongfu-tea/gift.html"
+  },
+  {
+    "title": "三坊七巷·冬夜纸灯行",
+    "date": "2026-12-26",
+    "category": "生成艺术",
+    "description": "在福州三坊七巷的青石板夜雨中，定制马鞍墙剪影与非遗油纸灯笼，看暖光涟漪与诗意雨丝随指尖流转。",
+    "quota_tier": "heavy",
+    "path": "gifts/2026-12-26-fuzhou-sanfang-lanterns/gift.html"
+  },
+  {
+    "title": "宿舍夜读·词韵番茄钟",
+    "date": "2026-12-26",
+    "category": "小工具",
+    "description": "融合英语高频词闪卡与暖灯白噪音的宿舍专注番茄钟，一屏掌控计时、记词与桌面印章成就。",
+    "quota_tier": "medium",
+    "path": "gifts/2026-12-26-dorm-vocab-pomodoro/gift.html"
+  },
+  {
+    "title": "闽江夜潮·五声音律盒",
+    "date": "2026-12-26",
+    "category": "音乐可视化",
+    "description": "以福州闽江冬夜潮汐为幕的五声弦音可视化盒，拨动波弦或开启夜潮自动谱曲，看星辉声浪随江水共鸣。",
+    "quota_tier": "medium",
+    "path": "gifts/2026-12-26-minjiang-night-synth/gift.html"
   }
 ]

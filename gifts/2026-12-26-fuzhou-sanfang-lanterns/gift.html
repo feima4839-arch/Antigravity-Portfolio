@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="在福州三坊七巷的青石板夜雨中，定制马鞍墙剪影与非遗油纸灯笼，看暖光涟漪与诗意雨丝随指尖流转。">
+<title>三坊七巷·冬夜纸灯行</title>
+<style>
+  :root {
+    --bg-night: #0d121c;
+    --bg-panel: rgba(18, 24, 36, 0.86);
+    --line-soft: rgba(235, 214, 178, 0.16);
+    --line-strong: rgba(235, 214, 178, 0.36);
+    --ink-main: #f5ecdc;
+    --ink-sub: #c6bba7;
+    --ink-muted: #8b8275;
+    --cinnabar: #c84232;
+    --amber: #e69d3b;
+    --celadon: #7ea893;
+    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    background: var(--bg-night);
+    color: var(--ink-main);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: radial-gradient(circle at 50% 0%, #1d2638 0%, #0d121c 70%);
+    min-height: 100dvh;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1040px;
+    height: 100dvh;
+    max-height: 980px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px 12px;
+    gap: 8px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 2px 4px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .title-main {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(17px, 2.5vw, 22px);
+    letter-spacing: 0.08em;
+    color: var(--ink-main);
+    white-space: nowrap;
+  }
+
+  .title-sub {
+    font-size: 12px;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .poem-badge {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    color: var(--amber);
+    background: rgba(230, 157, 59, 0.12);
+    border: 1px solid rgba(230, 157, 59, 0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .stage-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+    background: #0a0f18;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  #artCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: crosshair;
+  }
+
+  .stage-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    font-size: 11px;
+    color: rgba(245, 236, 220, 0.72);
+    background: rgba(10, 15, 24, 0.56);
+    border: 1px solid rgba(235, 214, 178, 0.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+  }
+
+  .lantern-counter {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    font-size: 11px;
+    color: var(--ink-main);
+    background: rgba(10, 15, 24, 0.62);
+    border: 1px solid rgba(235, 214, 178, 0.2);
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls-dock {
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    backdrop-filter: blur(10px);
+  }
+
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .group-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink-sub);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    line-height: 1.25;
+    transition: all 0.16s ease;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:hover {
+    border-color: var(--line-strong);
+    color: var(--ink-main);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  button.active {
+    background: rgba(230, 157, 59, 0.2);
+    border-color: var(--amber);
+    color: #fff3dc;
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #c84232 0%, #df7a32 100%);
+    border-color: rgba(255, 214, 160, 0.45);
+    color: #fffaf0;
+    font-weight: 600;
+    padding: 6px 13px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.08);
+    border-color: #ffd79e;
+    color: #fff;
+  }
+
+  .swatch {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .swatch.active::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid #fff3dc;
+  }
+
+  .swatch-red { background: #c84232; }
+  .swatch-gold { background: #e39b38; }
+  .swatch-jade { background: #62947f; }
+
+  @media (max-width: 640px) {
+    .app {
+      padding: 8px 8px 10px;
+      gap: 6px;
+    }
+    .title-sub {
+      display: none;
+    }
+    .poem-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+    .controls-dock {
+      padding: 8px 9px;
+      gap: 6px;
+    }
+    button {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+    .btn-primary {
+      padding: 6px 10px;
+    }
+    .stage-hint {
+      font-size: 10.5px;
+      padding: 3px 8px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-group">
+      <h1 class="title-main">三坊七巷·冬夜纸灯行</h1>
+      <span class="title-sub">马鞍墙外青石雨，一盏纸灯照坊深</span>
+    </div>
+    <span class="poem-badge" id="scenePoem">衣锦坊 · 水榭戏台</span>
+  </header>
+
+  <main class="stage-wrap">
+    <canvas id="artCanvas" aria-label="三坊七巷冬夜油纸灯笼生成艺术画布"></canvas>
+    <div class="lantern-counter" id="lanternCounter">已放飞 0 盏纸灯</div>
+    <div class="stage-hint">轻触路面荡起雨光涟漪 · 长按夜空蓄力放飞许愿灯</div>
+  </main>
+
+  <section class="controls-dock" aria-label="画境控制面板">
+    <div class="control-row">
+      <div class="group" role="group" aria-label="坊巷选景">
+        <span class="group-label">坊巷</span>
+        <button type="button" class="scene-btn active" data-scene="yijin">衣锦坊</button>
+        <button type="button" class="scene-btn" data-scene="wenru">文儒坊</button>
+        <button type="button" class="scene-btn" data-scene="guanglu">光禄吟台</button>
+      </div>
+      <div class="group" role="group" aria-label="纸灯题字">
+        <span class="group-label">灯铭</span>
+        <button type="button" class="char-btn active" data-char="福">福</button>
+        <button type="button" class="char-btn" data-char="安">安</button>
+        <button type="button" class="char-btn" data-char="茶">茶</button>
+        <button type="button" class="char-btn" data-char="晴">晴</button>
+      </div>
+      <div class="group" role="group" aria-label="灯纸釉色">
+        <span class="group-label">纸色</span>
+        <button type="button" class="swatch swatch-red active" data-color="red" title="朱砂红" aria-label="朱砂红"></button>
+        <button type="button" class="swatch swatch-gold" data-color="gold" title="琥珀金" aria-label="琥珀金"></button>
+        <button type="button" class="swatch swatch-jade" data-color="jade" title="青瓷绿" aria-label="青瓷绿"></button>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="group" role="group" aria-label="雨雪氛围">
+        <span class="group-label">夜雨</span>
+        <button type="button" class="rain-btn" data-rain="0">停雨</button>
+        <button type="button" class="rain-btn active" data-rain="1">微雨</button>
+        <button type="button" class="rain-btn" data-rain="2">疏雨</button>
+      </div>
+      <div class="group">
+        <button type="button" id="audioBtn">夜雨声：关</button>
+        <button type="button" id="saveBtn">留念存图</button>
+        <button type="button" class="btn-primary" id="releaseBtn">放飞一盏灯</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("artCanvas");
+  const ctx = canvas.getContext("2d");
+  const scenePoemEl = document.getElementById("scenePoem");
+  const counterEl = document.getElementById("lanternCounter");
+  const audioBtn = document.getElementById("audioBtn");
+  const releaseBtn = document.getElementById("releaseBtn");
+  const saveBtn = document.getElementById("saveBtn");
+
+  const SCENES = {
+    yijin: {
+      name: "衣锦坊 · 水榭戏台",
+      skyTop: "#0a101b",
+      skyBot: "#1b2438",
+      hasWater: true,
+      banyanDensity: 0.55,
+      roofSeed: 1.2
+    },
+    wenru: {
+      name: "文儒坊 · 书院飞檐",
+      skyTop: "#0c0f18",
+      skyBot: "#201e30",
+      hasWater: false,
+      banyanDensity: 0.4,
+      roofSeed: 2.7
+    },
+    guanglu: {
+      name: "光禄吟台 · 古榕石阶",
+      skyTop: "#091318",
+      skyBot: "#172930",
+      hasWater: false,
+      banyanDensity: 0.95,
+      roofSeed: 4.1
+    }
+  };
+
+  const PALETTES = {
+    red: { body: "#d64532", glow: "rgba(235, 92, 54, 0.55)", core: "#ffe2b8", rim: "#7a2016" },
+    gold: { body: "#e69c35", glow: "rgba(244, 178, 72, 0.58)", core: "#fff2c9", rim: "#8a5214" },
+    jade: { body: "#629b83", glow: "rgba(118, 198, 165, 0.5)", core: "#e8fff3", rim: "#2c5443" }
+  };
+
+  const state = {
+    scene: "yijin",
+    char: "福",
+    color: "red",
+    rainLevel: 1,
+    width: 800,
+    height: 500,
+    dpr: 1,
+    time: 0,
+    releasedCount: 0,
+    wind: 0.35,
+    targetWind: 0.35,
+    stars: [],
+    raindrops: [],
+    ripples: [],
+    skyLanterns: [],
+    hangingLanterns: [],
+    sparks: [],
+    holdActive: false,
+    holdX: 0,
+    holdY: 0,
+    holdStart: 0,
+    audioOn: false
+  };
+
+  // --- Web Audio API Procedural Night Rain & Pentatonic Chime ---
+  let audioCtx = null;
+  let rainGain = null;
+  let rainFilter = null;
+  const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.04 * white) / 1.04;
+        lastOut = data[i];
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      rainFilter = audioCtx.createBiquadFilter();
+      rainFilter.type = "bandpass";
+      rainFilter.frequency.value = 1100;
+      rainFilter.Q.value = 0.7;
+
+      rainGain = audioCtx.createGain();
+      rainGain.gain.value = 0;
+
+      src.connect(rainFilter);
+      rainFilter.connect(rainGain);
+      rainGain.connect(audioCtx.destination);
+      src.start();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function updateRainSound() {
+    if (!audioCtx || !rainGain) return;
+    const target = state.audioOn ? (state.rainLevel === 0 ? 0.015 : state.rainLevel === 1 ? 0.075 : 0.14) : 0;
+    rainGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.25);
+    if (rainFilter) {
+      rainFilter.frequency.setTargetAtTime(state.rainLevel === 2 ? 1450 : 980, audioCtx.currentTime, 0.3);
+    }
+  }
+
+  function playChime(freqIndex) {
+    if (!state.audioOn) return;
+    const ctxA = ensureAudio();
+    if (!ctxA) return;
+    const now = ctxA.currentTime;
+    const osc = ctxA.createOscillator();
+    const g = ctxA.createGain();
+    osc.type = "sine";
+    const f = PENTATONIC[freqIndex % PENTATONIC.length];
+    osc.frequency.setValueAtTime(f, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+    osc.connect(g);
+    g.connect(ctxA.destination);
+    osc.start(now);
+    osc.stop(now + 1.45);
+  }
+
+  // --- Scene Geometry & Particle Initialization ---
+  function initSceneElements() {
+    const w = state.width;
+    const h = state.height;
+    state.stars = Array.from({ length: 58 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h * 0.52,
+      r: 0.6 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.8 + Math.random() * 1.6
+    }));
+
+    const eaveY = h * 0.54;
+    const count = w < 520 ? 5 : 7;
+    state.hangingLanterns = [];
+    for (let i = 0; i < count; i++) {
+      const ratio = (i + 0.65) / (count + 0.3);
+      const colors = ["red", "gold", "red", "jade", "red", "gold", "red"];
+      const chars = ["福", "安", "茶", "晴", "福", "安", "茶"];
+      state.hangingLanterns.push({
+        x: w * ratio,
+        y: eaveY + (i % 2 === 0 ? 18 : 28) + Math.sin(i * 1.7) * 8,
+        scale: w < 520 ? 0.78 : 0.96,
+        angle: (Math.random() - 0.5) * 0.08,
+        vel: 0,
+        color: colors[i % colors.length],
+        char: chars[i % chars.length],
+        cordLen: 18 + (i % 3) * 8
+      });
+    }
+
+    state.raindrops = Array.from({ length: 130 }, () => createRaindrop(true));
+  }
+
+  function createRaindrop(randomY) {
+    return {
+      x: Math.random() * (state.width + 120) - 60,
+      y: randomY ? Math.random() * state.height : -20,
+      len: 10 + Math.random() * 14,
+      speed: 7 + Math.random() * 5,
+      alpha: 0.14 + Math.random() * 0.24
+    };
+  }
+
+  function spawnRipple(x, y, colorKey) {
+    const pal = PALETTES[colorKey || state.color];
+    state.ripples.push({
+      x,
+      y,
+      r: 3,
+      maxR: 32 + Math.random() * 34,
+      alpha: 0.82,
+      color: pal.core
+    });
+    if (state.ripples.length > 48) state.ripples.shift();
+  }
+
+  function releaseSkyLantern(x, y) {
+    const startX = typeof x === "number" ? x : state.width * (0.22 + Math.random() * 0.56);
+    const startY = typeof y === "number" ? Math.min(y, state.height * 0.74) : state.height * 0.66;
+    state.skyLanterns.push({
+      x: startX,
+      y: startY,
+      vy: 0.62 + Math.random() * 0.42,
+      swayPhase: Math.random() * Math.PI * 2,
+      scale: 0.78 + Math.random() * 0.34,
+      color: state.color,
+      char: state.char,
+      alpha: 1
+    });
+    for (let i = 0; i < 10; i++) {
+      state.sparks.push({
+        x: startX,
+        y: startY + 8,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -0.6 - Math.random() * 1.4,
+        life: 1,
+        color: PALETTES[state.color].core
+      });
+    }
+    state.releasedCount += 1;
+    counterEl.textContent = `已放飞 ${state.releasedCount} 盏纸灯`;
+    playChime(Math.floor(Math.random() * PENTATONIC.length));
+  }
+
+  // --- Resize Handler ---
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.width = Math.max(300, Math.floor(rect.width));
+    state.height = Math.max(220, Math.floor(rect.height));
+    canvas.width = state.width * state.dpr;
+    canvas.height = state.height * state.dpr;
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    initSceneElements();
+  }
+
+  // --- Drawing Helpers ---
+  function drawSaddleWall(x, y, w, h, roofColor, wallColor) {
+    // Classic Fuzhou Ma'anqiang (saddle-shaped fire wall)
+    ctx.save();
+    ctx.fillStyle = wallColor;
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + 18);
+    ctx.quadraticCurveTo(x + w * 0.25, y - 6, x + w * 0.5, y + 8);
+    ctx.quadraticCurveTo(x + w * 0.75, y - 6, x + w, y + 18);
+    ctx.lineTo(x + w, y + h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Terracotta / dark tile coping along saddle curve
+    ctx.strokeStyle = roofColor;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y + 19);
+    ctx.quadraticCurveTo(x + w * 0.25, y - 8, x + w * 0.5, y + 7);
+    ctx.quadraticCurveTo(x + w * 0.75, y - 8, x + w + 3, y + 19);
+    ctx.stroke();
+
+    // Subtle timber lintel & lattice window
+    if (w > 70) {
+      ctx.fillStyle = "rgba(235, 168, 76, 0.22)";
+      const winW = Math.min(26, w * 0.26);
+      const winH = Math.min(28, h * 0.26);
+      const wx = x + (w - winW) / 2;
+      const wy = y + h * 0.36;
+      ctx.fillRect(wx, wy, winW, winH);
+      ctx.strokeStyle = "rgba(42, 28, 22, 0.7)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(wx, wy, winW, winH);
+      ctx.beginPath();
+      ctx.moveTo(wx + winW / 2, wy);
+      ctx.lineTo(wx + winW / 2, wy + winH);
+      ctx.moveTo(wx, wy + winH / 2);
+      ctx.lineTo(wx + winW, wy + winH / 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBanyan(x, y, scale, sway) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = "#121a1d";
+    ctx.fillStyle = "#11191b";
+    // Trunk
+    ctx.lineWidth = 10 * scale;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-8 * scale, -44 * scale, 4 * scale, -88 * scale);
+    ctx.stroke();
+    // Canopy silhouette
+    ctx.beginPath();
+    ctx.arc(-28 * scale + sway * 4, -92 * scale, 34 * scale, 0, Math.PI * 2);
+    ctx.arc(10 * scale + sway * 5, -104 * scale, 40 * scale, 0, Math.PI * 2);
+    ctx.arc(44 * scale + sway * 4, -88 * scale, 30 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    // Hanging aerial roots
+    ctx.strokeStyle = "rgba(24, 34, 36, 0.85)";
+    ctx.lineWidth = 1.4;
+    for (let i = -2; i <= 2; i++) {
+      const rx = i * 16 * scale + sway * 6;
+      ctx.beginPath();
+      ctx.moveTo(rx, -74 * scale);
+      ctx.quadraticCurveTo(rx + sway * 10, -42 * scale, rx + sway * 14, -14 * scale);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawOilPaperLantern(x, y, scale, angle, colorKey, char, isSky) {
+    const pal = PALETTES[colorKey] || PALETTES.red;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+
+    // Outer ambient glow
+    const grad = ctx.createRadialGradient(0, 14, 3, 0, 14, isSky ? 54 : 62);
+    grad.addColorStop(0, pal.core);
+    grad.addColorStop(0.28, pal.glow);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 14, isSky ? 54 : 62, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isSky) {
+      // Sky lantern (Kongming style)
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.moveTo(-14, 24);
+      ctx.lineTo(-19, -4);
+      ctx.quadraticCurveTo(0, -14, 19, -4);
+      ctx.lineTo(14, 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Inner flame
+      ctx.fillStyle = pal.core;
+      ctx.beginPath();
+      ctx.ellipse(0, 20, 6, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Calligraphy char
+      ctx.fillStyle = "rgba(48, 18, 12, 0.72)";
+      ctx.font = "bold 14px Songti SC, STSong, SimSun, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(char, 0, 7);
+    } else {
+      // Traditional Fuzhou Oil-Paper Lantern
+      const bodyGrad = ctx.createRadialGradient(-4, 12, 2, 0, 16, 24);
+      bodyGrad.addColorStop(0, pal.core);
+      bodyGrad.addColorStop(0.45, pal.body);
+      bodyGrad.addColorStop(1, pal.rim);
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 17, 21, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bamboo ribs
+      ctx.strokeStyle = "rgba(42, 18, 10, 0.36)";
+      ctx.lineWidth = 1;
+      for (let r = -1; r <= 1; r++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 16, Math.abs(r) * 7 + 5, 21, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Top & bottom wooden caps
+      ctx.fillStyle = "#2b1c15";
+      ctx.fillRect(-7, -6, 14, 4);
+      ctx.fillRect(-6, 35, 12, 3.5);
+
+      // Gold tassel
+      ctx.strokeStyle = "#d99e44";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 38.5);
+      ctx.lineTo(0, 52);
+      ctx.moveTo(-2, 42);
+      ctx.lineTo(-3, 50);
+      ctx.moveTo(2, 42);
+      ctx.lineTo(3, 50);
+      ctx.stroke();
+
+      // Calligraphy char
+      ctx.fillStyle = "rgba(38, 14, 8, 0.78)";
+      ctx.font = "bold 14px Songti SC, STSong, SimSun, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(char, 0, 16);
+    }
+
+    ctx.restore();
+  }
+
+  function renderFrame() {
+    state.time += 0.016;
+    state.wind += (state.targetWind - state.wind) * 0.03;
+
+    const w = state.width;
+    const h = state.height;
+    const sc = SCENES[state.scene];
+    const groundY = h * 0.72;
+
+    // 1. Night Sky Gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+    skyGrad.addColorStop(0, sc.skyTop);
+    skyGrad.addColorStop(1, sc.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, groundY);
+
+    // Subtle Moon Halo
+    const moonX = w * 0.78;
+    const moonY = h * 0.17;
+    const moonHalo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 88);
+    moonHalo.addColorStop(0, "rgba(255, 246, 224, 0.85)");
+    moonHalo.addColorStop(0.22, "rgba(246, 228, 192, 0.25)");
+    moonHalo.addColorStop(1, "rgba(246, 228, 192, 0)");
+    ctx.fillStyle = moonHalo;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 88, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fcf4df";
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Twinkling Stars
+    for (const s of state.stars) {
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * s.speed + s.phase));
+      ctx.fillStyle = `rgba(244, 238, 220, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Sky Lanterns (rising in background)
+    for (let i = state.skyLanterns.length - 1; i >= 0; i--) {
+      const l = state.skyLanterns[i];
+      l.y -= l.vy;
+      l.x += Math.sin(state.time * 1.4 + l.swayPhase) * 0.32 + state.wind * 0.25;
+      l.scale = Math.max(0.28, l.scale - 0.00045);
+      if (l.y < h * 0.14) l.alpha -= 0.012;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, l.alpha);
+      drawOilPaperLantern(l.x, l.y, l.scale, Math.sin(state.time + l.swayPhase) * 0.06, l.color, l.char, true);
+      ctx.restore();
+      if (l.alpha <= 0 || l.y < -50) {
+        state.skyLanterns.splice(i, 1);
+      }
+    }
+
+    // 4. Distant Alley Rooftops & Banyans
+    drawBanyan(w * 0.14, groundY, sc.banyanDensity * (w < 520 ? 0.85 : 1.05), Math.sin(state.time * 1.2) * 0.12);
+    if (state.scene === "guanglu") {
+      drawBanyan(w * 0.84, groundY, 0.95, Math.cos(state.time * 1.1) * 0.1);
+    }
+
+    // Saddle Walls (Ma'anqiang) left & right & back
+    const wallCount = w < 520 ? 4 : 6;
+    const stepW = w / wallCount;
+    for (let i = 0; i < wallCount; i++) {
+      const wallW = stepW * 1.06;
+      const wallH = h * (0.2 + ((i * 37 + Math.round(sc.roofSeed * 10)) % 9) * 0.018);
+      const wx = i * stepW - stepW * 0.03;
+      const wy = groundY - wallH;
+      const tone = i % 2 === 0 ? "#242937" : "#1d2230";
+      const roof = i % 2 === 0 ? "#7a3529" : "#4b3830";
+      drawSaddleWall(wx, wy, wallW, wallH, roof, tone);
+    }
+
+    // 5. Eave Wire & Hanging Oil-Paper Lanterns
+    const eaveY = h * 0.54;
+    ctx.strokeStyle = "rgba(32, 24, 22, 0.88)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, eaveY + 4);
+    ctx.quadraticCurveTo(w * 0.5, eaveY + 26, w, eaveY + 6);
+    ctx.stroke();
+
+    for (let i = 0; i < state.hangingLanterns.length; i++) {
+      const hl = state.hangingLanterns[i];
+      const spring = -hl.angle * 0.055;
+      const breeze = Math.sin(state.time * 1.8 + i) * 0.0045 * (1 + state.rainLevel * 0.6);
+      hl.vel = (hl.vel + spring + breeze) * 0.96;
+      hl.angle += hl.vel;
+
+      // Cord
+      const anchorY = eaveY + 4 + Math.sin((hl.x / w) * Math.PI) * 18;
+      ctx.strokeStyle = "rgba(218, 188, 145, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(hl.x, anchorY);
+      ctx.lineTo(hl.x + Math.sin(hl.angle) * hl.cordLen, anchorY + hl.cordLen);
+      ctx.stroke();
+
+      drawOilPaperLantern(
+        hl.x + Math.sin(hl.angle) * hl.cordLen,
+        anchorY + hl.cordLen,
+        hl.scale,
+        hl.angle,
+        hl.color,
+        hl.char,
+        false
+      );
+    }
+
+    // 6. Wet Cobblestone Flagstone Street / Water Reflections
+    const groundGrad = ctx.createLinearGradient(0, groundY, 0, h);
+    if (sc.hasWater) {
+      groundGrad.addColorStop(0, "#101826");
+      groundGrad.addColorStop(1, "#080c14");
+    } else {
+      groundGrad.addColorStop(0, "#181d26");
+      groundGrad.addColorStop(1, "#0d1016");
+    }
+    ctx.fillStyle = groundGrad;
+    ctx.fillRect(0, groundY, w, h - groundY);
+
+    // Flagstone perspective grid
+    ctx.strokeStyle = sc.hasWater ? "rgba(120, 156, 196, 0.1)" : "rgba(220, 200, 175, 0.08)";
+    ctx.lineWidth = 1;
+    for (let r = 1; r <= 5; r++) {
+      const ry = groundY + Math.pow(r / 5, 1.45) * (h - groundY);
+      ctx.beginPath();
+      ctx.moveTo(0, ry);
+      ctx.lineTo(w, ry);
+      ctx.stroke();
+    }
+    for (let c = -4; c <= 10; c++) {
+      const topX = w * 0.5 + (c - 3) * (w * 0.09);
+      const botX = w * 0.5 + (c - 3) * (w * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(topX, groundY);
+      ctx.lineTo(botX, h);
+      ctx.stroke();
+    }
+
+    // Shimmering lantern reflections on wet cobblestones
+    for (let i = 0; i < state.hangingLanterns.length; i++) {
+      const hl = state.hangingLanterns[i];
+      const pal = PALETTES[hl.color];
+      const refY = groundY + 18 + (i % 2) * 14;
+      const shimmer = 0.22 + 0.1 * Math.sin(state.time * 4 + i * 1.3);
+      const refGrad = ctx.createRadialGradient(hl.x, refY, 2, hl.x, refY + 24, 52);
+      refGrad.addColorStop(0, pal.glow);
+      refGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.save();
+      ctx.globalAlpha = shimmer;
+      ctx.fillStyle = refGrad;
+      ctx.beginPath();
+      ctx.ellipse(hl.x, refY + 22, 26, 42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 7. Rain & Ripples
+    if (state.rainLevel > 0) {
+      const activeDrops = state.rainLevel === 1 ? 65 : 130;
+      ctx.strokeStyle = "rgba(210, 224, 244, 0.34)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < activeDrops; i++) {
+        const d = state.raindrops[i];
+        d.x += state.wind * 2.1;
+        d.y += d.speed * (state.rainLevel === 2 ? 1.25 : 0.92);
+        ctx.globalAlpha = d.alpha;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x + state.wind * 3.5, d.y + d.len);
+        ctx.stroke();
+
+        if (d.y > groundY + Math.random() * (h - groundY)) {
+          if (Math.random() < 0.09) {
+            spawnRipple(d.x, groundY + Math.random() * (h - groundY - 8));
+          }
+          Object.assign(d, createRaindrop(false));
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Water/Puddle Ripples
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const rp = state.ripples[i];
+      rp.r += 0.85;
+      rp.alpha *= 0.955;
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = rp.alpha;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (rp.alpha < 0.04 || rp.r > rp.maxR) {
+        state.ripples.splice(i, 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Sparks
+    for (let i = state.sparks.length - 1; i >= 0; i--) {
+      const sp = state.sparks[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.life -= 0.025;
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      if (sp.life <= 0) state.sparks.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+
+    // Hold-charge ring for long press sky lantern
+    if (state.holdActive) {
+      const elapsed = performance.now() - state.holdStart;
+      const pct = Math.min(1, elapsed / 520);
+      ctx.save();
+      ctx.strokeStyle = PALETTES[state.color].core;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(state.holdX, state.holdY, 18 + (1 - pct) * 10, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      if (pct >= 1) {
+        state.holdActive = false;
+        releaseSkyLantern(state.holdX, state.holdY);
+      }
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  // --- Pointer Interactions (Mouse + Touch + Long-Press Safe) ---
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  releaseBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const { x, y } = getCanvasCoords(e);
+    state.holdActive = true;
+    state.holdX = x;
+    state.holdY = y;
+    state.holdStart = performance.now();
+
+    // Swing nearby hanging lanterns
+    for (const hl of state.hangingLanterns) {
+      const dist = Math.hypot(x - hl.x, y - state.height * 0.56);
+      if (dist < 110) {
+        hl.vel += (x < hl.x ? 0.08 : -0.08);
+      }
+    }
+
+    if (y >= state.height * 0.68) {
+      spawnRipple(x, y);
+      playChime(Math.floor((x / state.width) * PENTATONIC.length));
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const { x, y } = getCanvasCoords(e);
+    state.targetWind = ((x / state.width) - 0.5) * 1.4;
+    if (e.buttons > 0 || e.pointerType === "touch") {
+      if (Math.random() < 0.3 && y >= state.height * 0.68) {
+        spawnRipple(x, y);
+      }
+    }
+  });
+
+  function cancelHold() {
+    state.holdActive = false;
+  }
+  canvas.addEventListener("pointerup", cancelHold);
+  canvas.addEventListener("pointercancel", cancelHold);
+  canvas.addEventListener("pointerleave", cancelHold);
+
+  // --- Controls Wiring ---
+  document.querySelectorAll(".scene-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".scene-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.scene = btn.dataset.scene;
+      scenePoemEl.textContent = SCENES[state.scene].name;
+    });
+  });
+
+  document.querySelectorAll(".char-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".char-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.char = btn.dataset.char;
+      state.hangingLanterns.forEach((hl, i) => {
+        if (i % 2 === 0) hl.char = state.char;
+      });
+    });
+  });
+
+  document.querySelectorAll(".swatch").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.color = btn.dataset.color;
+      state.hangingLanterns.forEach((hl, i) => {
+        if (i % 2 === 0) hl.color = state.color;
+      });
+    });
+  });
+
+  document.querySelectorAll(".rain-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".rain-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.rainLevel = Number(btn.dataset.rain);
+      updateRainSound();
+    });
+  });
+
+  audioBtn.addEventListener("click", () => {
+    state.audioOn = !state.audioOn;
+    if (state.audioOn) {
+      ensureAudio();
+      audioBtn.textContent = "夜雨声：开";
+      audioBtn.classList.add("active");
+      playChime(2);
+    } else {
+      audioBtn.textContent = "夜雨声：关";
+      audioBtn.classList.remove("active");
+    }
+    updateRainSound();
+  });
+
+  releaseBtn.addEventListener("click", () => {
+    releaseSkyLantern();
+  });
+
+  saveBtn.addEventListener("click", () => {
+    const link = document.createElement("a");
+    link.download = `sanfang-lanterns-${state.scene}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  });
+
+  window.addEventListener("resize", resize);
+  resize();
+  // Seed 2 initial gentle sky lanterns so the opening frame looks alive
+  releaseSkyLantern(state.width * 0.34, state.height * 0.38);
+  releaseSkyLantern(state.width * 0.66, state.height * 0.44);
+  state.releasedCount = 0;
+  counterEl.textContent = "已放飞 0 盏纸灯";
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

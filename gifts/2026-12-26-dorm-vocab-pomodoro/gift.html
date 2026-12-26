@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="融合英语高频词闪卡与暖灯白噪音的宿舍专注番茄钟，一屏掌控计时、记词与桌面印章成就。">
+<title>宿舍夜读·词韵番茄钟</title>
+<style>
+  :root {
+    --bg-desk: #171311;
+    --card-bg: #221c18;
+    --card-paper: #f6efe4;
+    --paper-back: #ede2d0;
+    --line-soft: rgba(236, 212, 179, 0.14);
+    --line-strong: rgba(236, 212, 179, 0.34);
+    --ink-light: #f6ede0;
+    --ink-sub: #c6b6a2;
+    --ink-muted: #8c7d6d;
+    --ink-paper: #2c221c;
+    --ink-paper-sub: #6a5748;
+    --amber: #e29642;
+    --amber-glow: rgba(226, 150, 66, 0.2);
+    --sage: #6c9a7f;
+    --cinnabar: #c54b38;
+    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background: var(--bg-desk);
+    color: var(--ink-light);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 22% 10%, rgba(235, 165, 76, 0.16) 0%, transparent 48%),
+      radial-gradient(circle at 82% 85%, rgba(108, 154, 127, 0.1) 0%, transparent 46%),
+      linear-gradient(180deg, #1d1714 0%, #14100e 100%);
+    display: flex;
+    justify-content: center;
+    padding: 14px 12px 24px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2.6vw, 23px);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .brand span {
+    font-size: 12px;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stamp-summary {
+    font-size: 12px;
+    color: var(--amber);
+    background: var(--amber-glow);
+    border: 1px solid rgba(226, 150, 66, 0.34);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.38);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    letter-spacing: 0.04em;
+  }
+
+  .timer-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 0;
+  }
+
+  .ring-box {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    flex-shrink: 0;
+  }
+
+  .ring-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 8;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke: var(--amber);
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+  }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .time-readout {
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    color: var(--ink-light);
+  }
+
+  .phase-tag {
+    font-size: 11px;
+    color: var(--amber);
+    margin-top: 2px;
+  }
+
+  .timer-right {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 9px;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink-sub);
+    font-size: 12px;
+    padding: 6px 10px;
+    transition: all 0.16s ease;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:hover {
+    border-color: var(--line-strong);
+    color: var(--ink-light);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  button.active {
+    background: rgba(226, 150, 66, 0.2);
+    border-color: var(--amber);
+    color: #fff2dc;
+    font-weight: 600;
+  }
+
+  .btn-start {
+    flex: 1;
+    min-width: 96px;
+    background: linear-gradient(135deg, #d67f2e 0%, #e5a24c 100%);
+    border-color: rgba(255, 224, 175, 0.5);
+    color: #1f140c;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+
+  .btn-start:hover {
+    filter: brightness(1.07);
+    color: #180f09;
+  }
+
+  .noise-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .noise-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .label-muted {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .stamps-tray {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(197, 75, 56, 0.35);
+    color: rgba(197, 75, 56, 0.4);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.25s ease, all 0.25s ease;
+  }
+
+  .seal.earned {
+    background: rgba(197, 75, 56, 0.16);
+    border-color: var(--cinnabar);
+    color: #f47f6d;
+    transform: rotate(-6deg);
+    box-shadow: 0 2px 8px rgba(197, 75, 56, 0.24);
+  }
+
+  /* Vocabulary Card Panel */
+  .vocab-card {
+    background: var(--card-paper);
+    color: var(--ink-paper);
+    border-radius: 14px;
+    padding: 16px 16px 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    position: relative;
+    border: 1px solid rgba(110, 82, 54, 0.22);
+    box-shadow: inset 0 0 26px rgba(176, 144, 104, 0.18);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .vocab-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-paper-sub);
+  }
+
+  .vocab-tag {
+    background: rgba(108, 154, 127, 0.16);
+    color: #36644a;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .vocab-word-wrap {
+    text-align: center;
+    padding: 6px 0;
+  }
+
+  .vocab-word {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(26px, 4vw, 34px);
+    color: #201711;
+    letter-spacing: 0.02em;
+  }
+
+  .vocab-ipa {
+    font-size: 13px;
+    color: var(--ink-paper-sub);
+    margin-top: 3px;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  .vocab-meaning {
+    border-top: 1px dashed rgba(106, 87, 72, 0.28);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: opacity 0.2s ease;
+  }
+
+  .vocab-meaning.hidden-face {
+    opacity: 0.22;
+    filter: blur(4px);
+  }
+
+  .meaning-zh {
+    font-size: 15px;
+    font-weight: 700;
+    color: #2f231b;
+  }
+
+  .meaning-ex {
+    font-size: 12.5px;
+    color: #5b493b;
+    line-height: 1.45;
+  }
+
+  .vocab-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .btn-master {
+    background: rgba(108, 154, 127, 0.2);
+    border-color: rgba(108, 154, 127, 0.5);
+    color: #bce8ce;
+    font-weight: 600;
+  }
+
+  .btn-master.done {
+    background: var(--sage);
+    color: #0e1c14;
+  }
+
+  .toast {
+    font-size: 12px;
+    color: #ffe7c2;
+    min-height: 18px;
+  }
+
+  @media (max-width: 720px) {
+    body {
+      padding: 10px 10px 18px;
+    }
+    .shell {
+      gap: 9px;
+    }
+    .brand span {
+      display: none;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+    .panel {
+      padding: 11px 12px;
+      gap: 8px;
+    }
+    .ring-box {
+      width: 92px;
+      height: 92px;
+    }
+    .time-readout {
+      font-size: 20px;
+    }
+    .vocab-card {
+      padding: 12px 13px 11px;
+      gap: 7px;
+    }
+    .vocab-word {
+      font-size: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="header">
+    <div class="brand">
+      <h1>宿舍夜读·词韵番茄钟</h1>
+      <span>一盏暖灯伴长夜，记完这页再熄灯</span>
+    </div>
+    <div class="stamp-summary" id="stampSummary">已点亮 0 枚夜读印章 · 已掌握 0/24 词</div>
+  </header>
+
+  <main class="grid">
+    <!-- Left: Pomodoro + Ambient Lamp Sound -->
+    <section class="panel" aria-label="番茄专注计时器">
+      <div class="panel-head">
+        <span class="panel-title">暖灯计时</span>
+        <span class="toast" id="statusNote">选好时长，开启本轮夜读</span>
+      </div>
+
+      <div class="timer-hero">
+        <div class="ring-box">
+          <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="52"
+              stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="time-readout" id="timeDisplay">25:00</div>
+            <div class="phase-tag" id="phaseTag">专注夜读</div>
+          </div>
+        </div>
+
+        <div class="timer-right">
+          <div class="preset-row" role="group" aria-label="计时时长">
+            <button type="button" class="preset-btn active" data-sec="1500" data-label="专注夜读">25分</button>
+            <button type="button" class="preset-btn" data-sec="900" data-label="小段冲刺">15分</button>
+            <button type="button" class="preset-btn" data-sec="300" data-label="沏茶小憩">5分歇</button>
+            <button type="button" class="preset-btn" data-sec="10" data-label="快速体验">10秒试响</button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn-start" id="startBtn">开始专注</button>
+            <button type="button" id="resetBtn">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="noise-bar">
+        <div class="noise-group" role="group" aria-label="宿舍伴读白噪音">
+          <span class="label-muted">伴读声</span>
+          <button type="button" class="noise-btn active" data-noise="off">静音</button>
+          <button type="button" class="noise-btn" data-noise="rain">窗外微雨</button>
+          <button type="button" class="noise-btn" data-noise="kettle">炭炉煮茶</button>
+          <button type="button" class="noise-btn" data-noise="lamp">暖流白噪</button>
+        </div>
+      </div>
+
+      <div class="stamps-tray" id="stampsTray" aria-label="今晚专注印章">
+        <span class="label-muted">夜读印章：</span>
+        <span class="seal" title="第1轮印章">勤</span>
+        <span class="seal" title="第2轮印章">静</span>
+        <span class="seal" title="第3轮印章">悟</span>
+        <span class="seal" title="第4轮印章">恒</span>
+        <span class="seal" title="第5轮印章">雅</span>
+        <span class="seal" title="第6轮印章">安</span>
+      </div>
+    </section>
+
+    <!-- Right: English Vocabulary Flashcard -->
+    <section class="panel" aria-label="英语词韵闪卡">
+      <div class="panel-head">
+        <span class="panel-title">高频词闪卡</span>
+        <span class="label-muted" id="cardIndex">第 1 / 24 词</span>
+      </div>
+
+      <div class="vocab-card" id="vocabCard" role="button" tabindex="0" aria-label="点击翻看词义">
+        <div class="vocab-top">
+          <span class="vocab-tag" id="wordTag">CET-6 / 考研</span>
+          <span id="flipHint">轻触卡片翻看释义</span>
+        </div>
+
+        <div class="vocab-word-wrap">
+          <h2 class="vocab-word" id="wordText">serendipity</h2>
+          <div class="vocab-ipa" id="wordIpa">/ˌserənˈdɪpəti/</div>
+        </div>
+
+        <div class="vocab-meaning hidden-face" id="meaningBox">
+          <div class="meaning-zh" id="wordZh">n. 意外发现珍奇事物的运气；机缘巧合</div>
+          <div class="meaning-ex" id="wordEx">Finding this quiet teahouse in an old Fuzhou alley was pure serendipity.</div>
+        </div>
+      </div>
+
+      <div class="vocab-actions">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="prevWordBtn">上一词</button>
+          <button type="button" id="flipBtn">显示 / 隐藏释义</button>
+          <button type="button" id="nextWordBtn">下一词</button>
+        </div>
+        <button type="button" class="btn-master" id="masterBtn">标为已掌握</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const WORDS = [
+    { w: "serendipity", ipa: "/ˌserənˈdɪpəti/", tag: "IELTS / 文学", zh: "n. 机缘巧合；意外发现美好事物的运气", ex: "Finding a warm oolong stall on a rainy night in Fuzhou felt like pure serendipity." },
+    { w: "ephemeral", ipa: "/ɪˈfemərəl/", tag: "CET-6 / 考研", zh: "adj. 短暂的，转瞬即逝的", ex: "The aroma of roasted rock tea is rich yet ephemeral after the seventh steep." },
+    { w: "resilient", ipa: "/rɪˈzɪliənt/", tag: "高频核心", zh: "adj. 有韧性的；能迅速恢复的", ex: "Old banyan trees along the Min River remain resilient through winter gales." },
+    { w: "contemplate", ipa: "/ˈkɒntəmpleɪt/", tag: "考研核心", zh: "v. 沉思，凝视，仔细考量", ex: "She paused by the dorm window to contemplate tomorrow's thesis outline." },
+    { w: "tranquility", ipa: "/træŋˈkwɪləti/", tag: "CET-6", zh: "n. 宁静，安详", ex: "After midnight, the whole dormitory settles into a gentle tranquility." },
+    { w: "meticulous", ipa: "/məˈtɪkjələs/", tag: "IELTS / 考研", zh: "adj. 一丝不苟的，细致入微的", ex: "Brewing gongfu tea requires meticulous attention to water temperature." },
+    { w: "eloquent", ipa: "/ˈeləkwənt/", tag: "CET-6", zh: "adj. 雄辩的，富有表现力的", ex: "Her concise summary made an eloquent case during the seminar." },
+    { w: "solace", ipa: "/ˈsɒləs/", tag: "高阶阅读", zh: "n. 安慰，慰藉", ex: "A cup of hot tea offers quiet solace during exam week." },
+    { w: "lucid", ipa: "/ˈluːsɪd/", tag: "考研 / GRE", zh: "adj. 清澈的；条理清晰的", ex: "Taking a five-minute break helped him write a much more lucid paragraph." },
+    { w: "ambience", ipa: "/ˈæmbiəns/", tag: "IELTS", zh: "n. 氛围，环境格调", ex: "Warm desk lamps create an ideal ambience for late-night reading." },
+    { w: "persevere", ipa: "/ˌpɜːsɪˈvɪə(r)/", tag: "CET-6", zh: "v. 坚持不懈，锲而不舍", ex: "Even when the derivation looks tough, persevere through one more Pomodoro." },
+    { w: "nostalgia", ipa: "/nɒˈstældʒə/", tag: "IELTS / 文学", zh: "n. 怀旧之情，念旧", ex: "The scent of damp cobblestones evokes nostalgia for home." },
+    { w: "coherent", ipa: "/kəʊˈhɪərənt/", tag: "四六级作文", zh: "adj. 连贯的，有条理的", ex: "Outline your argument first to keep the essay coherent." },
+    { w: "diligent", ipa: "/ˈdɪlɪdʒənt/", tag: "基础核心", zh: "adj. 勤奋的，用功的", ex: "Diligent review beats last-minute cramming every single time." },
+    { w: "alleviate", ipa: "/əˈliːvieɪt/", tag: "考研高频", zh: "v. 缓解，减轻", ex: "Soft rain sounds help alleviate pre-exam anxiety." },
+    { w: "authentic", ipa: "/ɔːˈθentɪk/", tag: "IELTS", zh: "adj. 真实的，地道的", ex: "Nothing compares to an authentic pot of Wuyi Shui Xian tea." },
+    { w: "nuance", ipa: "/ˈnjuːɑːns/", tag: "高阶表达", zh: "n. 细微差别", ex: "Listening closely reveals every nuance in the speaker's tone." },
+    { w: "steadfast", ipa: "/ˈstedfɑːst/", tag: "文学 / 考研", zh: "adj. 坚定的，不动摇的", ex: "Stay steadfast in small daily habits and progress follows." },
+    { w: "immerse", ipa: "/ɪˈmɜːs/", tag: "CET-6", zh: "v. 沉浸于，专心致志", ex: "Immerse yourself in the text for twenty-five uninterrupted minutes." },
+    { w: "culminate", ipa: "/ˈkʌlmɪneɪt/", tag: "考研高频", zh: "v. 达到顶点，以……告终", ex: "Months of steady practice culminate in effortless fluency." },
+    { w: "reconcile", ipa: "/ˈrekənsaɪl/", tag: "考研 / IELTS", zh: "v. 调和，使一致", ex: "Try to reconcile theory with practical examples from daily life." },
+    { w: "luminous", ipa: "/ˈluːmɪnəs/", tag: "文学词汇", zh: "adj. 发光的，明亮的", ex: "Paper lanterns cast a luminous reflection across the wet lane." },
+    { w: "prudent", ipa: "/ˈpruːdnt/", tag: "CET-6 / 考研", zh: "adj. 审慎的，精明的", ex: "It is prudent to rest your eyes after two focus sessions." },
+    { w: "clarity", ipa: "/ˈklærəti/", tag: "四六级作文", zh: "n. 清晰，明晰", ex: "Sleep and focus bring remarkable clarity to complex problems." }
+  ];
+
+  const CIRCUMFERENCE = 2 * Math.PI * 52;
+  const ringEl = document.getElementById("ringProgress");
+  const timeDisplayEl = document.getElementById("timeDisplay");
+  const phaseTagEl = document.getElementById("phaseTag");
+  const statusNoteEl = document.getElementById("statusNote");
+  const startBtn = document.getElementById("startBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const stampSummaryEl = document.getElementById("stampSummary");
+  const seals = Array.from(document.querySelectorAll(".seal"));
+
+  const vocabCardEl = document.getElementById("vocabCard");
+  const cardIndexEl = document.getElementById("cardIndex");
+  const wordTagEl = document.getElementById("wordTag");
+  const wordTextEl = document.getElementById("wordText");
+  const wordIpaEl = document.getElementById("wordIpa");
+  const meaningBoxEl = document.getElementById("meaningBox");
+  const wordZhEl = document.getElementById("wordZh");
+  const wordExEl = document.getElementById("wordEx");
+  const prevWordBtn = document.getElementById("prevWordBtn");
+  const nextWordBtn = document.getElementById("nextWordBtn");
+  const flipBtn = document.getElementById("flipBtn");
+  const masterBtn = document.getElementById("masterBtn");
+
+  const state = {
+    totalSec: 1500,
+    remainSec: 1500,
+    phaseLabel: "专注夜读",
+    running: false,
+    timerId: null,
+    stamps: 0,
+    wordIdx: 0,
+    revealed: false,
+    mastered: new Set(),
+    noiseMode: "off"
+  };
+
+  // --- Procedural Web Audio Noise & Completion Chime ---
+  let audioCtx = null;
+  let noiseGain = null;
+  let noiseFilter = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      const bufLen = audioCtx.sampleRate * 2;
+      const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufLen; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + w * 0.029;
+        b1 = 0.985 * b1 + w * 0.032;
+        b2 = 0.950 * b2 + w * 0.048;
+        ch[i] = (b0 + b1 + b2) * 0.35;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = "lowpass";
+      noiseFilter.frequency.value = 600;
+
+      noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0;
+
+      src.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      src.start();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function applyNoise(mode) {
+    state.noiseMode = mode;
+    if (mode === "off") {
+      if (audioCtx && noiseGain) {
+        noiseGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+      }
+      return;
+    }
+    const ctx = ensureAudio();
+    if (!ctx || !noiseGain || !noiseFilter) return;
+    if (mode === "rain") {
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.setTargetAtTime(1150, ctx.currentTime, 0.2);
+      noiseGain.gain.setTargetAtTime(0.14, ctx.currentTime, 0.25);
+    } else if (mode === "kettle") {
+      noiseFilter.type = "lowpass";
+      noiseFilter.frequency.setTargetAtTime(520, ctx.currentTime, 0.2);
+      noiseGain.gain.setTargetAtTime(0.18, ctx.currentTime, 0.25);
+    } else {
+      noiseFilter.type = "lowpass";
+      noiseFilter.frequency.setTargetAtTime(340, ctx.currentTime, 0.2);
+      noiseGain.gain.setTargetAtTime(0.15, ctx.currentTime, 0.25);
+    }
+  }
+
+  function playBellChime() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const now = ctx.currentTime + idx * 0.14;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.11, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 1.3);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.35);
+    });
+  }
+
+  // --- Timer Render & Control ---
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function updateSummary() {
+    stampSummaryEl.textContent = `已点亮 ${state.stamps} 枚夜读印章 · 已掌握 ${state.mastered.size}/${WORDS.length} 词`;
+    seals.forEach((el, i) => {
+      el.classList.toggle("earned", i < state.stamps);
+    });
+  }
+
+  function renderTimer() {
+    timeDisplayEl.textContent = formatTime(state.remainSec);
+    phaseTagEl.textContent = state.phaseLabel;
+    const ratio = state.totalSec > 0 ? state.remainSec / state.totalSec : 0;
+    const offset = CIRCUMFERENCE * (1 - ratio);
+    ringEl.style.strokeDashoffset = offset.toFixed(2);
+    ringEl.style.stroke = state.phaseLabel === "沏茶小憩" ? "var(--sage)" : "var(--amber)";
+  }
+
+  function stopTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+    state.running = false;
+    startBtn.textContent = "开始专注";
+  }
+
+  function finishRound() {
+    stopTimer();
+    playBellChime();
+    if (state.phaseLabel !== "沏茶小憩") {
+      state.stamps += 1;
+      updateSummary();
+      statusNoteEl.textContent = `完成一轮！已盖下第 ${state.stamps} 枚夜读印章`;
+    } else {
+      statusNoteEl.textContent = "小憩结束，精神正好，再来一轮吧";
+    }
+  }
+
+  function toggleStart() {
+    if (state.running) {
+      stopTimer();
+      statusNoteEl.textContent = "已暂停，随时可以继续";
+      return;
+    }
+    if (state.remainSec <= 0) {
+      state.remainSec = state.totalSec;
+    }
+    ensureAudio();
+    state.running = true;
+    startBtn.textContent = "暂停";
+    statusNoteEl.textContent = `${state.phaseLabel}进行中…`;
+    state.timerId = setInterval(() => {
+      state.remainSec = Math.max(0, state.remainSec - 1);
+      renderTimer();
+      if (state.remainSec === 0) {
+        finishRound();
+      }
+    }, 1000);
+  }
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      stopTimer();
+      state.totalSec = Number(btn.dataset.sec);
+      state.remainSec = state.totalSec;
+      state.phaseLabel = btn.dataset.label;
+      statusNoteEl.textContent = `已切换为「${state.phaseLabel}」`;
+      renderTimer();
+    });
+  });
+
+  startBtn.addEventListener("click", toggleStart);
+
+  resetBtn.addEventListener("click", () => {
+    stopTimer();
+    state.remainSec = state.totalSec;
+    statusNoteEl.textContent = "计时已重置";
+    renderTimer();
+  });
+
+  document.querySelectorAll(".noise-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".noise-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      applyNoise(btn.dataset.noise);
+    });
+  });
+
+  // --- Vocabulary Card Logic ---
+  function renderWord() {
+    const item = WORDS[state.wordIdx];
+    cardIndexEl.textContent = `第 ${state.wordIdx + 1} / ${WORDS.length} 词`;
+    wordTagEl.textContent = item.tag;
+    wordTextEl.textContent = item.w;
+    wordIpaEl.textContent = item.ipa;
+    wordZhEl.textContent = item.zh;
+    wordExEl.textContent = item.ex;
+    meaningBoxEl.classList.toggle("hidden-face", !state.revealed);
+    const mastered = state.mastered.has(item.w);
+    masterBtn.classList.toggle("done", mastered);
+    masterBtn.textContent = mastered ? "已掌握 ✓" : "标为已掌握";
+  }
+
+  function toggleReveal() {
+    state.revealed = !state.revealed;
+    meaningBoxEl.classList.toggle("hidden-face", !state.revealed);
+  }
+
+  vocabCardEl.addEventListener("click", toggleReveal);
+  vocabCardEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleReveal();
+    }
+  });
+  flipBtn.addEventListener("click", toggleReveal);
+
+  prevWordBtn.addEventListener("click", () => {
+    state.wordIdx = (state.wordIdx - 1 + WORDS.length) % WORDS.length;
+    state.revealed = false;
+    renderWord();
+  });
+
+  nextWordBtn.addEventListener("click", () => {
+    state.wordIdx = (state.wordIdx + 1) % WORDS.length;
+    state.revealed = false;
+    renderWord();
+  });
+
+  masterBtn.addEventListener("click", () => {
+    const w = WORDS[state.wordIdx].w;
+    if (state.mastered.has(w)) {
+      state.mastered.delete(w);
+    } else {
+      state.mastered.add(w);
+    }
+    updateSummary();
+    renderWord();
+  });
+
+  renderTimer();
+  renderWord();
+  updateSummary();
+})();
+</script>
+</body>
+</html>

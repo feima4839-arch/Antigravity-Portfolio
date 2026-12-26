@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="以福州闽江冬夜潮汐为幕的五声弦音可视化盒，拨动波弦或开启夜潮自动谱曲，看星辉声浪随江水共鸣。">
+<title>闽江夜潮·五声音律盒</title>
+<style>
+  :root {
+    --bg-deep: #071019;
+    --panel-bg: rgba(10, 22, 34, 0.88);
+    --line-soft: rgba(142, 212, 214, 0.16);
+    --line-strong: rgba(142, 212, 214, 0.4);
+    --ink-main: #eaf6f6;
+    --ink-sub: #9ec0c4;
+    --ink-muted: #66858b;
+    --jade-glow: #58d5c9;
+    --amber-glow: #efb15c;
+    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    background: var(--bg-deep);
+    color: var(--ink-main);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: radial-gradient(circle at 50% 10%, #102536 0%, #071019 72%);
+    min-height: 100dvh;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1040px;
+    height: 100dvh;
+    max-height: 980px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px 12px;
+    gap: 8px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 2px 4px;
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .title-wrap h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(17px, 2.5vw, 22px);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .title-wrap span {
+    font-size: 12px;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .note-readout {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    color: var(--jade-glow);
+    background: rgba(88, 213, 201, 0.12);
+    border: 1px solid rgba(88, 213, 201, 0.3);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .canvas-box {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+    background: #060d15;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56);
+  }
+
+  #vizCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+  }
+
+  .hint-pill {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    font-size: 11px;
+    color: rgba(234, 246, 246, 0.76);
+    background: rgba(6, 13, 21, 0.62);
+    border: 1px solid rgba(142, 212, 214, 0.18);
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .deck {
+    flex-shrink: 0;
+    background: var(--panel-bg);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .lbl {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-right: 2px;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink-sub);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    transition: all 0.15s ease;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:hover {
+    border-color: var(--line-strong);
+    color: var(--ink-main);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  button.active {
+    background: rgba(88, 213, 201, 0.18);
+    border-color: var(--jade-glow);
+    color: #effffe;
+    font-weight: 600;
+  }
+
+  .btn-play {
+    background: linear-gradient(135deg, #277d79 0%, #3aaea3 100%);
+    border-color: rgba(154, 240, 232, 0.5);
+    color: #041918;
+    font-weight: 700;
+    padding: 6px 13px;
+  }
+
+  .btn-play.playing {
+    background: linear-gradient(135deg, #c97f32 0%, #efb15c 100%);
+    border-color: rgba(255, 224, 175, 0.55);
+    color: #1f1307;
+  }
+
+  .btn-drone {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (max-width: 640px) {
+    .app {
+      padding: 8px 8px 10px;
+      gap: 6px;
+    }
+    .title-wrap span {
+      display: none;
+    }
+    .deck {
+      padding: 8px 9px;
+      gap: 6px;
+    }
+    button {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+    .hint-pill {
+      font-size: 10.5px;
+      padding: 3px 8px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="title-wrap">
+      <h1>闽江夜潮·五声音律盒</h1>
+      <span>听冬夜江潮轻拍解放大桥，拨一线星辉共鸣</span>
+    </div>
+    <div class="note-readout" id="noteReadout">静待拨弦 · 宫调</div>
+  </header>
+
+  <main class="canvas-box">
+    <canvas id="vizCanvas" aria-label="闽江夜潮五声音律可视化画布"></canvas>
+    <div class="hint-pill">点击或划过江面波弦奏响五音 · 长按江面蓄起暖潮和弦</div>
+  </main>
+
+  <section class="deck" aria-label="音律控制面板">
+    <div class="row">
+      <div class="group" role="group" aria-label="乐器音色">
+        <span class="lbl">音色</span>
+        <button type="button" class="timbre-btn active" data-timbre="guzheng">清徽古筝</button>
+        <button type="button" class="timbre-btn" data-timbre="bell">琉璃风铃</button>
+        <button type="button" class="timbre-btn" data-timbre="epiano">暖夜电钢</button>
+      </div>
+      <div class="group" role="group" aria-label="五声调式">
+        <span class="lbl">调式</span>
+        <button type="button" class="scale-btn active" data-scale="gong">五声宫调</button>
+        <button type="button" class="scale-btn" data-scale="yu">冬夜羽调</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="group">
+        <button type="button" id="tideBtn">江潮声：关</button>
+        <button type="button" class="btn-drone" id="chordBtn">长按和弦共鸣</button>
+      </div>
+      <div class="group">
+        <button type="button" id="strumBtn">轻拂全弦</button>
+        <button type="button" class="btn-play" id="autoBtn">开启夜潮自动曲</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("vizCanvas");
+  const ctx = canvas.getContext("2d");
+  const noteReadoutEl = document.getElementById("noteReadout");
+  const autoBtn = document.getElementById("autoBtn");
+  const tideBtn = document.getElementById("tideBtn");
+  const chordBtn = document.getElementById("chordBtn");
+  const strumBtn = document.getElementById("strumBtn");
+
+  const SCALES = {
+    gong: {
+      label: "宫调",
+      notes: [
+        { name: "宫 C4", freq: 261.63 },
+        { name: "商 D4", freq: 293.66 },
+        { name: "角 E4", freq: 329.63 },
+        { name: "徵 G4", freq: 392.00 },
+        { name: "羽 A4", freq: 440.00 },
+        { name: "清宫 C5", freq: 523.25 },
+        { name: "清商 D5", freq: 587.33 }
+      ]
+    },
+    yu: {
+      label: "羽调",
+      notes: [
+        { name: "羽 A3", freq: 220.00 },
+        { name: "宫 C4", freq: 261.63 },
+        { name: "商 D4", freq: 293.66 },
+        { name: "角 E4", freq: 329.63 },
+        { name: "徵 G4", freq: 392.00 },
+        { name: "清羽 A4", freq: 440.00 },
+        { name: "清宫 C5", freq: 523.25 }
+      ]
+    }
+  };
+
+  const state = {
+    width: 800,
+    height: 480,
+    dpr: 1,
+    time: 0,
+    timbre: "guzheng",
+    scale: "gong",
+    autoPlay: false,
+    tideOn: false,
+    lastStrumIdx: -1,
+    strings: Array.from({ length: 7 }, (_, i) => ({
+      idx: i,
+      amp: 0,
+      phase: 0,
+      flash: 0
+    })),
+    ripples: [],
+    particles: [],
+    stars: [],
+    holdTimer: null,
+    droneActive: false,
+    autoTimer: null
+  };
+
+  // --- Web Audio Engine + Analyser ---
+  let audioCtx = null;
+  let masterGain = null;
+  let analyser = null;
+  let freqData = null;
+  let tideGain = null;
+  let droneNodes = [];
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.72;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      // Gentle Min River tide noise generator
+      const len = audioCtx.sampleRate * 3;
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.03 * w) / 1.03;
+        data[i] = last * 2.4;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 420;
+
+      tideGain = audioCtx.createGain();
+      tideGain.gain.value = 0;
+
+      src.connect(filter);
+      filter.connect(tideGain);
+      tideGain.connect(masterGain);
+      src.start();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function pluckString(idx, xPos, intensity = 1) {
+    const scaleObj = SCALES[state.scale];
+    const item = scaleObj.notes[idx % scaleObj.notes.length];
+    const st = state.strings[idx];
+    st.amp = Math.min(24, 14 * intensity + 6);
+    st.flash = 1;
+    st.phase = 0;
+
+    const horizonY = state.height * 0.44;
+    const bandTop = horizonY + 26;
+    const bandBot = state.height - 26;
+    const sy = bandTop + (idx + 0.5) * ((bandBot - bandTop) / state.strings.length);
+    const sx = typeof xPos === "number" ? xPos : state.width * (0.18 + Math.random() * 0.64);
+
+    state.ripples.push({
+      x: sx,
+      y: sy,
+      r: 4,
+      maxR: 72,
+      alpha: 0.85,
+      color: idx % 2 === 0 ? "#58d5c9" : "#efb15c"
+    });
+    if (state.ripples.length > 36) state.ripples.shift();
+
+    for (let k = 0; k < 6; k++) {
+      state.particles.push({
+        x: sx + (Math.random() - 0.5) * 18,
+        y: sy,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: -0.9 - Math.random() * 1.4,
+        life: 1,
+        color: idx % 2 === 0 ? "#8ef2e7" : "#ffd694"
+      });
+    }
+
+    noteReadoutEl.textContent = `${item.name} · ${scaleObj.label}`;
+
+    const ctxA = ensureAudio();
+    if (!ctxA) return;
+    const now = ctxA.currentTime;
+
+    const osc1 = ctxA.createOscillator();
+    const osc2 = ctxA.createOscillator();
+    const g = ctxA.createGain();
+    const filt = ctxA.createBiquadFilter();
+
+    if (state.timbre === "guzheng") {
+      osc1.type = "triangle";
+      osc2.type = "sawtooth";
+      osc1.frequency.setValueAtTime(item.freq, now);
+      osc2.frequency.setValueAtTime(item.freq * 2, now);
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(2400, now);
+      filt.frequency.exponentialRampToValueAtTime(480, now + 1.4);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.22 * intensity, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 1.75);
+    } else if (state.timbre === "bell") {
+      osc1.type = "sine";
+      osc2.type = "sine";
+      osc1.frequency.setValueAtTime(item.freq * 2, now);
+      osc2.frequency.setValueAtTime(item.freq * 3, now);
+      filt.type = "highpass";
+      filt.frequency.value = 180;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.16 * intensity, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 2.1);
+    } else {
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(item.freq, now);
+      osc2.frequency.setValueAtTime(item.freq * 0.5, now);
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(1400, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.22 * intensity, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 1.9);
+    }
+
+    const mix2 = ctxA.createGain();
+    mix2.gain.value = state.timbre === "bell" ? 0.32 : 0.25;
+
+    osc1.connect(filt);
+    osc2.connect(mix2);
+    mix2.connect(filt);
+    filt.connect(g);
+    g.connect(masterGain);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 2.2);
+    osc2.stop(now + 2.2);
+  }
+
+  function startDrone() {
+    if (state.droneActive) return;
+    const ctxA = ensureAudio();
+    if (!ctxA) return;
+    state.droneActive = true;
+    const scaleNotes = SCALES[state.scale].notes;
+    const chordIdxs = [0, 2, 3];
+    const now = ctxA.currentTime;
+    noteReadoutEl.textContent = `长按和弦共鸣 · ${SCALES[state.scale].label}`;
+    chordIdxs.forEach((idx) => {
+      const osc = ctxA.createOscillator();
+      const g = ctxA.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(scaleNotes[idx].freq * 0.5, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.08, now + 0.45);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      droneNodes.push({ osc, g });
+      state.strings[idx].amp = 16;
+      state.strings[idx].flash = 0.9;
+    });
+  }
+
+  function stopDrone() {
+    if (!state.droneActive || !audioCtx) {
+      state.droneActive = false;
+      return;
+    }
+    const now = audioCtx.currentTime;
+    droneNodes.forEach(({ osc, g }) => {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setTargetAtTime(0.0001, now, 0.18);
+      osc.stop(now + 0.75);
+    });
+    droneNodes = [];
+    state.droneActive = false;
+  }
+
+  // --- Resize & Init ---
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.width = Math.max(300, Math.floor(rect.width));
+    state.height = Math.max(220, Math.floor(rect.height));
+    canvas.width = state.width * state.dpr;
+    canvas.height = state.height * state.dpr;
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    state.stars = Array.from({ length: 52 }, () => ({
+      x: Math.random() * state.width,
+      y: Math.random() * state.height * 0.4,
+      r: 0.6 + Math.random() * 1.4,
+      p: Math.random() * Math.PI * 2
+    }));
+  }
+
+  // --- Render Loop ---
+  function render() {
+    state.time += 0.016;
+    const w = state.width;
+    const h = state.height;
+    const horizonY = h * 0.44;
+
+    // 1. Sky & Distant Fuzhou Min River Silhouette
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, "#050c14");
+    sky.addColorStop(1, "#102838");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizonY);
+
+    // Stars
+    for (const s of state.stars) {
+      const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(state.time * 1.8 + s.p));
+      ctx.fillStyle = `rgba(220, 245, 245, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Distant mountains (Gushan / Jinshan silhouette)
+    ctx.fillStyle = "#0a1722";
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.quadraticCurveTo(w * 0.2, horizonY - 46, w * 0.42, horizonY - 12);
+    ctx.quadraticCurveTo(w * 0.68, horizonY - 54, w, horizonY - 14);
+    ctx.lineTo(w, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Jiefang Bridge inspired glowing arches on horizon
+    ctx.strokeStyle = "rgba(239, 177, 92, 0.35)";
+    ctx.lineWidth = 1.6;
+    const archCount = w < 520 ? 3 : 5;
+    const archW = w / archCount;
+    for (let i = 0; i < archCount; i++) {
+      const ax = i * archW;
+      ctx.beginPath();
+      ctx.moveTo(ax, horizonY - 2);
+      ctx.quadraticCurveTo(ax + archW * 0.5, horizonY - 28, ax + archW, horizonY - 2);
+      ctx.stroke();
+    }
+
+    // 2. River Surface & Real-time FFT Spectrum Bars
+    const riverGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+    riverGrad.addColorStop(0, "#091b28");
+    riverGrad.addColorStop(1, "#040b12");
+    ctx.fillStyle = riverGrad;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    if (analyser && freqData) {
+      analyser.getByteFrequencyData(freqData);
+    }
+
+    const barCount = 36;
+    const barW = w / barCount;
+    for (let i = 0; i < barCount; i++) {
+      const binVal = freqData ? freqData[i % freqData.length] / 255 : 0;
+      const idleWave = 0.08 + 0.06 * Math.sin(state.time * 2.2 + i * 0.45);
+      const amp = Math.max(idleWave, binVal);
+      const barH = amp * (horizonY * 0.56);
+      const bx = i * barW + barW * 0.2;
+      const bw = Math.max(2, barW * 0.55);
+
+      const gUp = ctx.createLinearGradient(0, horizonY - barH, 0, horizonY);
+      gUp.addColorStop(0, "rgba(88, 213, 201, 0.12)");
+      gUp.addColorStop(1, "rgba(88, 213, 201, 0.65)");
+      ctx.fillStyle = gUp;
+      ctx.fillRect(bx, horizonY - barH, bw, barH);
+
+      // Reflected wave in river
+      const gDown = ctx.createLinearGradient(0, horizonY, 0, horizonY + barH * 1.15);
+      gDown.addColorStop(0, "rgba(239, 177, 92, 0.42)");
+      gDown.addColorStop(1, "rgba(88, 213, 201, 0.02)");
+      ctx.fillStyle = gDown;
+      ctx.fillRect(bx, horizonY + 2, bw, barH * 1.15);
+    }
+
+    // 3. Seven Pentatonic River Strings
+    const bandTop = horizonY + 26;
+    const bandBot = h - 26;
+    const scaleNotes = SCALES[state.scale].notes;
+    for (let i = 0; i < state.strings.length; i++) {
+      const st = state.strings[i];
+      const baseY = bandTop + (i + 0.5) * ((bandBot - bandTop) / state.strings.length);
+      st.phase += 0.38;
+      st.amp *= 0.93;
+      st.flash *= 0.94;
+
+      const vib = Math.sin(st.phase) * st.amp;
+      ctx.strokeStyle = i % 2 === 0
+        ? `rgba(88, 213, 201, ${(0.28 + st.flash * 0.72).toFixed(2)})`
+        : `rgba(239, 177, 92, ${(0.26 + st.flash * 0.74).toFixed(2)})`;
+      ctx.lineWidth = 1.4 + st.flash * 2.2;
+
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      ctx.quadraticCurveTo(w * 0.5, baseY + vib, w, baseY);
+      ctx.stroke();
+
+      // Note label on left edge
+      ctx.fillStyle = `rgba(234, 246, 246, ${(0.48 + st.flash * 0.5).toFixed(2)})`;
+      ctx.font = "11px Songti SC, STSong, serif";
+      ctx.textAlign = "left";
+      ctx.fillText(scaleNotes[i].name, 10, baseY - 5);
+    }
+
+    // 4. Water Ripples & Rising Starlight Particles
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const rp = state.ripples[i];
+      rp.r += 1.25;
+      rp.alpha *= 0.95;
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = rp.alpha;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (rp.alpha < 0.04 || rp.r > rp.maxR) state.ripples.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.02;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(render);
+  }
+
+  // --- Pointer Interactions ---
+  function yToStringIndex(y) {
+    const horizonY = state.height * 0.44;
+    const bandTop = horizonY + 26;
+    const bandBot = state.height - 26;
+    if (y < horizonY) return Math.floor((y / horizonY) * state.strings.length);
+    const ratio = (y - bandTop) / Math.max(1, bandBot - bandTop);
+    return Math.max(0, Math.min(state.strings.length - 1, Math.floor(ratio * state.strings.length)));
+  }
+
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  chordBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const idx = yToStringIndex(y);
+    state.lastStrumIdx = idx;
+    pluckString(idx, x, 1);
+    clearTimeout(state.holdTimer);
+    state.holdTimer = setTimeout(() => {
+      startDrone();
+    }, 420);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.buttons === 0 && e.pointerType !== "touch") return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const idx = yToStringIndex(y);
+    if (idx !== state.lastStrumIdx) {
+      state.lastStrumIdx = idx;
+      pluckString(idx, x, 0.82);
+    }
+  });
+
+  function endPointer() {
+    clearTimeout(state.holdTimer);
+    state.lastStrumIdx = -1;
+    stopDrone();
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("pointerleave", endPointer);
+
+  // Long-press chord button
+  chordBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    chordBtn.classList.add("active");
+    startDrone();
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => {
+    chordBtn.addEventListener(ev, () => {
+      chordBtn.classList.remove("active");
+      stopDrone();
+    });
+  });
+
+  // --- Deck Controls ---
+  document.querySelectorAll(".timbre-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".timbre-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.timbre = btn.dataset.timbre;
+    });
+  });
+
+  document.querySelectorAll(".scale-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".scale-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.scale = btn.dataset.scale;
+      noteReadoutEl.textContent = `已切至${SCALES[state.scale].label}`;
+    });
+  });
+
+  tideBtn.addEventListener("click", () => {
+    state.tideOn = !state.tideOn;
+    const ctxA = ensureAudio();
+    if (ctxA && tideGain) {
+      tideGain.gain.setTargetAtTime(state.tideOn ? 0.16 : 0, ctxA.currentTime, 0.35);
+    }
+    tideBtn.textContent = state.tideOn ? "江潮声：开" : "江潮声：关";
+    tideBtn.classList.toggle("active", state.tideOn);
+  });
+
+  strumBtn.addEventListener("click", () => {
+    state.strings.forEach((_, idx) => {
+      setTimeout(() => pluckString(idx, state.width * (0.2 + idx * 0.1), 0.78), idx * 75);
+    });
+  });
+
+  const MELODY_PATTERN = [0, 2, 3, 5, 4, 3, 2, 1, 0, 3, 4, 6, 5, 3, 2, 0];
+  let melodyStep = 0;
+
+  autoBtn.addEventListener("click", () => {
+    state.autoPlay = !state.autoPlay;
+    if (state.autoPlay) {
+      ensureAudio();
+      autoBtn.textContent = "暂停夜潮自动曲";
+      autoBtn.classList.add("playing");
+      pluckString(MELODY_PATTERN[melodyStep % MELODY_PATTERN.length], undefined, 0.85);
+      melodyStep++;
+      state.autoTimer = setInterval(() => {
+        const noteIdx = MELODY_PATTERN[melodyStep % MELODY_PATTERN.length];
+        pluckString(noteIdx, undefined, 0.78);
+        melodyStep++;
+      }, 640);
+    } else {
+      clearInterval(state.autoTimer);
+      state.autoTimer = null;
+      autoBtn.textContent = "开启夜潮自动曲";
+      autoBtn.classList.remove("playing");
+    }
+  });
+
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
