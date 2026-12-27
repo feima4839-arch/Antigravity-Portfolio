@@ -30,5 +30,13 @@
     "description": "以福州闽江冬夜潮汐为幕的五声弦音可视化盒，拨动波弦或开启夜潮自动谱曲，看星辉声浪随江水共鸣。",
     "quota_tier": "medium",
     "path": "gifts/2026-12-26-minjiang-night-synth/gift.html"
+  },
+  {
+    "title": "星湖夜焰·物理花火工坊",
+    "date": "2026-12-27",
+    "category": "粒子/烟花模拟",
+    "description": "在群山环抱的静谧星湖夜色中，自选礼花弹型、配色与物理风场，点击夜空或长按蓄力齐射，体验带湖面倒影与拟真声效的粒子烟火模拟。",
+    "quota_tier": "medium",
+    "path": "gifts/2026-12-27-starlake-fireworks/gift.html"
   }
 ]
