@@ -236,6 +236,8 @@ def _build_make_gift_prompt(cfg: Dict[str, Any]) -> str:
         f"你在 {repo_dir} 工作。这是来自飞书群「电子礼物」的手动「做礼物」指令。\n"
         f"请先阅读 {repo_dir}\\AGENTS.md 并严格遵守其中所有规范（最近 3 天不重复类别、单文件自包含 < 500KB、"
         f"零外链/零联网/零 localStorage、双端首屏可见、浏览器实测、更新 gifts/index.json、推送前强校验并 git commit && git push origin main）。\n"
+        f"【产品与创作要求】：请先进行充分的产品与视觉构思，自由更换差异化视觉风格，不拘束于小游戏，以打造「精美的独立电子产品」为目标；"
+        f"既可全新创作，也可挑选往期礼物新建独立版本目录（如 ...-v2/）重点打磨手机端体验与产品质感（严禁删改旧版）。\n"
         f"注意：这是群主手动发送「做礼物」触发的制作请求，即使今日已有礼物记录，仍请按规范制作 1 个与最近 3 天不同类别的新礼物并推送（若遇到额度不足或不可恢复错误再跳过/报错）。\n"
         f"无论最终结果是成功推送、跳过还是失败，结束前都必须运行以下命令向飞书群发通知：\n"
         f'- 成功："{py_exe}" "{notify_script}" --source manual --status success --title "<礼物标题>" --category "<礼物类别>"\n'
@@ -654,9 +656,10 @@ def _run_worker_mode(cfg: Dict[str, Any], replace: bool) -> int:
             job_id = job.get("job_id", jf.stem)
             _log(cfg, f"Worker picked up job_id={job_id}")
             try:
+                model_tier = "pro" if job.get("kind") == "make_gift" else "flash"
                 create_body: Dict[str, Any] = {
                     "title": job.get("title", "飞书派活"),
-                    "model": "flash",
+                    "model": model_tier,
                     "tags": ["feishu-bot", job.get("kind", "general")],
                     "prompt": [{"text": job.get("prompt", "")}],
                 }
