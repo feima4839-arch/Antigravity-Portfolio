@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>叠纸光影·四季剪影灯箱</title>
+<style>
+  :root {
+    --wall: #f4efe6;
+    --wall-deep: #e6ddd0;
+    --card: #faf6ef;
+    --ink: #2c2620;
+    --ink-muted: #706458;
+    --wood-light: #e7dac7;
+    --wood-mid: #cbb89d;
+    --wood-dark: #8e775c;
+    --accent: #b86a35;
+    --border: rgba(74, 58, 42, 0.18);
+    --serif: Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 18%, rgba(255, 252, 245, 0.85), transparent 55%),
+      linear-gradient(160deg, var(--wall) 0%, var(--wall-deep) 100%);
+    color: var(--ink);
+    font-family: var(--sans);
+  }
+
+  .app {
+    width: 100%;
+    height: 100dvh;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 28px;
+    align-items: center;
+  }
+
+  /* Left: Wooden shadowbox diorama */
+  .stage {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .frame-outer {
+    width: 100%;
+    max-width: 780px;
+    aspect-ratio: 16 / 10;
+    padding: 16px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #efe4d3 0%, var(--wood-mid) 58%, #b39b7d 100%);
+    box-shadow:
+      0 26px 56px rgba(48, 34, 18, 0.24),
+      0 6px 14px rgba(48, 34, 18, 0.14),
+      inset 0 2px 2px rgba(255, 250, 240, 0.8),
+      inset 0 -3px 6px rgba(72, 52, 30, 0.26);
+    position: relative;
+  }
+
+  .aperture {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #2b1a10;
+    box-shadow:
+      inset 0 6px 22px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 2px rgba(255, 246, 228, 0.22);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .aperture.dragging {
+    cursor: grabbing;
+  }
+
+  .backlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: background 0.45s ease;
+  }
+
+  .scene-layer {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+    pointer-events: none;
+    will-change: transform, filter;
+  }
+
+  .scene-layer svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lantern-puck {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 252, 232, 0.96) 0%, rgba(255, 228, 158, 0.5) 45%, rgba(255, 210, 120, 0) 75%);
+    pointer-events: none;
+    opacity: 0.72;
+    transition: opacity 0.25s ease;
+  }
+
+  .aperture:hover .lantern-puck,
+  .aperture.dragging .lantern-puck {
+    opacity: 1;
+  }
+
+  .inner-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.2), inset 0 12px 30px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+  }
+
+  .stage-caption {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .stage-caption .poem {
+    font-family: var(--serif);
+    letter-spacing: 0.06em;
+  }
+
+  .stage-caption .hint {
+    font-family: var(--mono);
+    font-size: 10px;
+    opacity: 0.8;
+  }
+
+  /* Right panel */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 18px;
+    box-shadow: 0 16px 38px rgba(48, 34, 18, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+
+  .desc {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .group-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .scene-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #f2ece2;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.08s ease, box-shadow 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button.active {
+    background: var(--ink);
+    color: #faf4e8;
+    border-color: var(--ink);
+    box-shadow: 0 4px 10px rgba(44, 38, 32, 0.22);
+  }
+
+  .mood-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .mood-btn {
+    min-height: 44px;
+    padding: 4px 2px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 10px;
+  }
+
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(44, 38, 32, 0.24);
+  }
+  .swatch.amber { background: linear-gradient(135deg, #fff0c2, #d87e3c); }
+  .swatch.rose { background: linear-gradient(135deg, #ffe7e4, #cc6d7d); }
+  .swatch.moon { background: linear-gradient(135deg, #eaf4ff, #44729d); }
+  .swatch.day { background: linear-gradient(135deg, #ffffff, #cfc2ae); }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sl-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 5px;
+    border-radius: 999px;
+    background: #dcd2c2;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 2px solid #faf6ef;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  }
+
+  .toggles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .toggles button {
+    font-size: 11px;
+    min-height: 38px;
+    padding: 0 4px;
+  }
+
+  /* Mobile layout */
+  @media (max-width: 880px) {
+    .app {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .stage {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 8px;
+    }
+
+    .frame-outer {
+      padding: 10px;
+      border-radius: 14px;
+      aspect-ratio: 4 / 3;
+      max-height: 44dvh;
+    }
+
+    .stage-caption {
+      font-size: 11px;
+    }
+
+    .stage-caption .hint {
+      display: none;
+    }
+
+    .panel {
+      width: 100%;
+      flex: 0 0 auto;
+      padding: 12px 13px;
+      gap: 10px;
+      border-radius: 14px;
+    }
+
+    .desc {
+      display: none;
+    }
+
+    .title {
+      font-size: 18px;
+    }
+
+    .scene-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .scene-grid button {
+      min-height: 42px;
+      padding: 0 2px;
+      font-size: 11px;
+      min-width: 0;
+    }
+
+    .mood-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .mood-btn {
+      min-height: 44px;
+      min-width: 0;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggles button {
+      min-height: 42px;
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage">
+    <div class="frame-outer">
+      <div class="aperture" id="aperture" aria-label="可拖动背光灯源的六层剪纸灯箱">
+        <div class="backlight" id="backlight"></div>
+        <div id="layersMount"></div>
+        <canvas class="particles" id="particles"></canvas>
+        <div class="lantern-puck" id="puck"></div>
+        <div class="inner-rim"></div>
+      </div>
+    </div>
+    <div class="stage-caption">
+      <span class="poem" id="poem">霜林初霁，白鹿踏月穿松。</span>
+      <span class="hint">轻拖窗内移灯 · 投影与视差随光而变</span>
+    </div>
+  </main>
+
+  <aside class="panel" aria-label="灯箱场景与氛围控制">
+    <div>
+      <div class="eyebrow">DIORAMA · PAPER SHADOWBOX</div>
+      <h1 class="title">叠纸光影·四季剪影灯箱</h1>
+      <p class="desc">六层手工比例剪影叠加背光与动态纸影，轻移指尖改变灯珠方位，感受透光宣纸的层次呼吸。</p>
+    </div>
+
+    <div class="group">
+      <div class="group-label"><span>剪纸幕景</span><span id="sceneNo">01 / 04</span></div>
+      <div class="scene-grid" id="sceneBtns">
+        <button class="active" data-scene="deer" type="button">冬林白鹿</button>
+        <button data-scene="lighthouse" type="button">孤屿灯塔</button>
+        <button data-scene="window" type="button">窗台蕨影</button>
+        <button data-scene="crane" type="button">云山飞鹤</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-label"><span>背光色温</span><span id="moodLabel">琥珀烛影</span></div>
+      <div class="mood-row" id="moodBtns">
+        <button class="mood-btn active" data-mood="amber" type="button"><span class="swatch amber"></span>琥珀</button>
+        <button class="mood-btn" data-mood="rose" type="button"><span class="swatch rose"></span>晨曦</button>
+        <button class="mood-btn" data-mood="moon" type="button"><span class="swatch moon"></span>琉璃</button>
+        <button class="mood-btn" data-mood="day" type="button"><span class="swatch day"></span>素白</button>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="sl-item">
+        <div class="group-label"><span>灯亮度</span><span id="brightVal">88%</span></div>
+        <input id="brightRange" type="range" min="35" max="100" value="88" aria-label="灯亮度">
+      </div>
+      <div class="sl-item">
+        <div class="group-label"><span>纸层纵深</span><span id="depthVal">72%</span></div>
+        <input id="depthRange" type="range" min="0" max="100" value="72" aria-label="纸层纵深">
+      </div>
+    </div>
+
+    <div class="toggles">
+      <button class="active" id="autoBtn" type="button">巡灯：开</button>
+      <button class="active" id="dustBtn" type="button">微尘：开</button>
+      <button id="audioBtn" type="button">风铃：关</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const MOODS = {
+    amber: {
+      name: '琥珀烛影',
+      core: '#fff5d1', mid: '#e99d4e', edge: '#4a2210',
+      layers: ['#f8d8a2', '#e4b072', '#c4834b', '#935630', '#5e311d', '#33180f'],
+      shadow: 'rgba(28, 10, 4, 0.56)',
+      particle: 'rgba(255, 238, 184, 0.85)'
+    },
+    rose: {
+      name: '晨曦玫瑰',
+      core: '#fff2ef', mid: '#df8c96', edge: '#461e30',
+      layers: ['#ffd6d8', '#ebaeb7', '#c97e8e', '#995367', '#633144', '#381a28'],
+      shadow: 'rgba(34, 12, 24, 0.52)',
+      particle: 'rgba(255, 224, 228, 0.82)'
+    },
+    moon: {
+      name: '静夜琉璃',
+      core: '#f1f8ff', mid: '#6397c4', edge: '#102235',
+      layers: ['#d6eafb', '#a8cbe8', '#75a0c4', '#497096', '#284665', '#13263a'],
+      shadow: 'rgba(6, 16, 28, 0.62)',
+      particle: 'rgba(232, 245, 255, 0.90)'
+    },
+    day: {
+      name: '晴光素白',
+      core: '#ffffff', mid: '#e6ded1', edge: '#8f8270',
+      layers: ['#faf7f2', '#eee7dc', '#dfd5c6', '#c5b8a4', '#9a8c78', '#685b4c'],
+      shadow: 'rgba(54, 44, 32, 0.36)',
+      particle: 'rgba(255, 255, 255, 0.85)'
+    }
+  };
+
+  // 6-layer hand-crafted SVG scenes (viewBox 640x400, zero xmlns http URLs!)
+  const SCENES = {
+    deer: {
+      no: '01 / 04',
+      poem: '霜林初霁，白鹿踏月穿松。',
+      layers: [
+        // 0: Halo moon & far ridges
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <circle cx="445" cy="116" r="54" fill="${c}" opacity="0.62"/>
+          <path d="M0 242 Q125 162 268 220 T640 202 L640 400 L0 400 Z" fill="${c}"/>
+        </svg>`,
+        // 1: Secondary rolling mountain slope
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 264 Q175 186 355 256 T640 230 L640 400 L0 400 Z" fill="${c}"/>
+        </svg>`,
+        // 2: Tiered distant evergreen pines
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 292 Q210 262 420 286 T640 278 L640 400 L0 400 Z" fill="${c}"/>
+          <path d="M108 202 L94 230 H102 L86 260 H96 L78 292 H138 L120 260 H130 L114 230 H122 Z" fill="${c}"/>
+          <path d="M156 178 L140 212 H149 L130 248 H141 L120 290 H192 L171 248 H182 L163 212 H172 Z" fill="${c}"/>
+          <path d="M482 184 L466 216 H475 L456 250 H467 L446 288 H518 L497 250 H508 L489 216 H498 Z" fill="${c}"/>
+          <path d="M534 208 L520 236 H528 L512 264 H522 L506 290 H562 L546 264 H556 L540 236 H548 Z" fill="${c}"/>
+        </svg>`,
+        // 3: Regal sculpted stag standing on ridge looking toward the moon
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 322 Q185 272 372 302 T640 316 L640 400 L0 400 Z" fill="${c}"/>
+          <g transform="translate(268 158)">
+            <path d="M18 148 L22 114 Q16 102 22 92 Q28 84 44 82 L76 78 Q88 76 92 64 L96 42 Q97 34 106 32 L120 30 Q126 30 128 34 L120 40 L108 42 Q105 56 102 74 Q100 88 88 94 L82 110 L92 146 L84 148 L74 114 L68 106 L64 146 L56 146 L58 106 L38 108 L32 148 L24 148 L30 112 L24 116 L24 148 Z" fill="${c}"/>
+            <path d="M16 92 Q8 88 12 82 Q16 84 20 88 Z" fill="${c}"/>
+            <path d="M98 32 L90 22 L96 28 Z" fill="${c}"/>
+            <path d="M100 32 C92 18 82 10 68 4 M88 18 C88 8 92 2 96 -2 M79 10 C70 10 64 14 58 18" stroke="${c}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <path d="M107 31 C110 16 118 8 130 2 M114 16 C122 12 128 14 134 18 M119 8 C116 0 112 -4 108 -6" stroke="${c}" stroke-width="3.0" stroke-linecap="round" fill="none"/>
+          </g>
+        </svg>`,
+        // 4: Detailed foreground evergreen framing boughs
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M-8 400 V58 L30 120 H14 L52 186 H28 L70 258 H40 L92 342 L0 400 Z" fill="${c}"/>
+          <path d="M648 400 V76 L608 138 H624 L584 204 H610 L566 276 H598 L544 352 L640 400 Z" fill="${c}"/>
+          <path d="M0 344 Q190 316 320 354 T640 338 L640 400 L0 400 Z" fill="${c}"/>
+        </svg>`,
+        // 5: Delicate arched window frame
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path fill-rule="evenodd" d="M0 0 H640 V400 H0 Z M34 26 H606 Q614 26 614 34 V366 Q614 374 606 374 H34 Q26 374 26 366 V34 Q26 26 34 26 Z" fill="${c}"/>
+          <path d="M26 88 Q116 26 210 26 L26 26 Z M614 88 Q524 26 430 26 L614 26 Z" fill="${c}"/>
+        </svg>`
+      ]
+    },
+    lighthouse: {
+      no: '02 / 04',
+      poem: '灯塔守孤屿，夜潮载星归。',
+      layers: [
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <circle cx="206" cy="116" r="46" fill="${c}" opacity="0.62"/>
+          <path d="M396 146 L590 78 L590 198 Z" fill="${c}" opacity="0.28"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 248 Q160 220 320 244 T640 232 L640 400 L0 400 Z" fill="${c}"/>
+          <path d="M128 190 Q138 182 146 190 Q154 182 164 190 M228 158 Q236 150 244 158 Q252 150 260 158" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 278 Q120 256 260 282 T640 268 L640 400 L0 400 Z" fill="${c}"/>
+          <path d="M150 262 L176 208 L184 262 Z M188 262 L188 220 L214 262 Z M138 266 L220 266 L208 278 L150 278 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M292 316 Q370 218 468 232 Q550 242 640 296 L640 400 L240 400 Z" fill="${c}"/>
+          <path d="M368 242 L378 134 L414 134 L424 242 Z M372 134 H420 V120 H372 Z M382 120 Q396 98 410 120 Z M388 158 H404 V178 H388 Z" fill="${c}"/>
+          <path d="M430 242 H478 V212 L454 196 L430 212 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 318 Q130 286 270 326 T640 312 L640 400 L0 400 Z" fill="${c}"/>
+          <path d="M0 356 Q190 326 390 358 T640 342 L640 400 L0 400 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path fill-rule="evenodd" d="M0 0 H640 V400 H0 Z M320 28 C145 28 32 108 32 212 V372 H608 V212 C608 108 495 28 320 28 Z" fill="${c}"/>
+        </svg>`
+      ]
+    },
+    window: {
+      no: '03 / 04',
+      poem: '阁窗悬纸星，猫影枕月眠。',
+      layers: [
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <circle cx="320" cy="136" r="68" fill="${c}" opacity="0.54"/>
+          <path d="M188 76 L193 92 L210 92 L196 102 L201 118 L188 108 L175 118 L180 102 L166 92 L183 92 Z" fill="${c}" opacity="0.7"/>
+          <path d="M462 96 L466 108 L478 108 L468 115 L472 127 L462 120 L452 127 L456 115 L446 108 L458 108 Z" fill="${c}" opacity="0.65"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <line x1="188" y1="0" x2="188" y2="86" stroke="${c}" stroke-width="2"/>
+          <line x1="462" y1="0" x2="462" y2="104" stroke="${c}" stroke-width="2"/>
+          <path d="M0 282 L90 248 L156 276 L248 258 L392 276 L510 240 L640 272 L640 400 L0 400 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M100 330 Q140 210 230 164 M130 274 Q94 252 78 264 M152 246 Q116 218 98 226 M174 220 Q144 188 128 194 M192 200 Q218 214 238 206 M158 260 Q190 264 216 250" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="308" width="640" height="92" fill="${c}"/>
+          <g transform="translate(328 206)">
+            <ellipse cx="42" cy="76" rx="36" ry="30" fill="${c}"/>
+            <circle cx="28" cy="36" r="21" fill="${c}"/>
+            <path d="M12 24 L10 4 L26 18 Z M34 18 L44 2 L46 24 Z" fill="${c}"/>
+            <path d="M72 86 Q106 86 112 62 Q116 48 102 46" stroke="${c}" stroke-width="11" stroke-linecap="round" fill="none"/>
+          </g>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M540 318 Q500 210 420 144 M506 254 Q544 224 566 232 M482 222 Q522 188 544 192 M460 190 Q426 196 404 182 M494 242 Q458 250 434 236" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <path d="M210 308 H258 L250 266 H218 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path fill-rule="evenodd" d="M0 0 H640 V400 H0 Z M50 34 H590 V348 H50 Z" fill="${c}"/>
+          <rect x="314" y="34" width="12" height="314" fill="${c}"/>
+          <rect x="50" y="184" width="540" height="10" fill="${c}"/>
+        </svg>`
+      ]
+    },
+    crane: {
+      no: '04 / 04',
+      poem: '重峦叠云雾，双鹤度古塔。',
+      layers: [
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <circle cx="192" cy="112" r="52" fill="${c}" opacity="0.62"/>
+          <path d="M0 240 Q120 112 246 218 T540 162 L640 210 L640 400 L0 400 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 278 Q180 182 320 262 T640 216 L640 400 L0 400 Z" fill="${c}"/>
+          <path d="M312 128 Q336 112 362 126 Q344 132 336 144 Q328 132 312 128 Z" fill="${c}"/>
+          <path d="M366 96 Q390 80 416 94 Q398 100 390 112 Q382 100 366 96 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 304 Q220 226 420 288 T640 258 L640 400 L0 400 Z" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M402 334 Q480 212 640 232 L640 400 L360 400 Z" fill="${c}"/>
+          <g transform="translate(476 118)">
+            <rect x="30" y="96" width="32" height="34" fill="${c}"/>
+            <path d="M16 98 L46 80 L76 98 Z M22 76 L46 60 L70 76 Z M28 54 L46 40 L64 54 Z M44 40 L46 18 L48 40 Z" fill="${c}"/>
+            <rect x="34" y="76" width="24" height="10" fill="${c}"/>
+            <rect x="38" y="54" width="16" height="10" fill="${c}"/>
+          </g>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 318 Q130 248 250 318 L280 400 L0 400 Z" fill="${c}"/>
+          <path d="M52 292 Q78 210 156 184 M88 228 Q136 226 172 204 M68 258 Q112 248 136 254" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <ellipse cx="152" cy="182" rx="34" ry="11" fill="${c}"/>
+          <ellipse cx="118" cy="204" rx="28" ry="9" fill="${c}"/>
+          <ellipse cx="176" cy="206" rx="24" ry="8" fill="${c}"/>
+        </svg>`,
+        (c) => `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+          <path fill-rule="evenodd" d="M0 0 H640 V400 H0 Z M320 26 A194 194 0 1 0 320 374 A194 194 0 1 0 320 26 Z" fill="${c}"/>
+        </svg>`
+      ]
+    }
+  };
+
+  // Gentle wind-chime audio
+  class ChimeAudio {
+    constructor() {
+      this.ctx = null;
+      this.on = false;
+    }
+    toggle() {
+      this.on = !this.on;
+      if (this.on) {
+        this.ensure();
+        this.play(587.33);
+      }
+      return this.on;
+    }
+    ensure() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    }
+    play(freq = 523.25) {
+      if (!this.on || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      [1, 2.75].forEach((mult, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * mult, t);
+        const amp = idx === 0 ? 0.065 : 0.015;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.016);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (idx === 0 ? 1.4 : 0.55));
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 1.45);
+      });
+    }
+  }
+
+  const audio = new ChimeAudio();
+
+  const state = {
+    scene: 'deer',
+    mood: 'amber',
+    brightness: 88,
+    depth: 72,
+    auto: true,
+    dust: true,
+    lightX: 0.56, // 0..1 normalized
+    lightY: 0.34,
+    dragging: false
+  };
+
+  const aperture = document.getElementById('aperture');
+  const backlight = document.getElementById('backlight');
+  const layersMount = document.getElementById('layersMount');
+  const puck = document.getElementById('puck');
+  const poemEl = document.getElementById('poem');
+  const sceneNoEl = document.getElementById('sceneNo');
+  const moodLabelEl = document.getElementById('moodLabel');
+  const brightVal = document.getElementById('brightVal');
+  const depthVal = document.getElementById('depthVal');
+  const pCanvas = document.getElementById('particles');
+  const pCtx = pCanvas.getContext('2d');
+
+  let layerEls = [];
+
+  function mountScene() {
+    const sc = SCENES[state.scene];
+    const m = MOODS[state.mood];
+    layersMount.innerHTML = '';
+    layerEls = sc.layers.map((fn, idx) => {
+      const div = document.createElement('div');
+      div.className = 'scene-layer';
+      div.innerHTML = fn(m.layers[idx]);
+      layersMount.appendChild(div);
+      return div;
+    });
+    poemEl.textContent = sc.poem;
+    sceneNoEl.textContent = sc.no;
+    moodLabelEl.textContent = m.name;
+    applyLight();
+  }
+
+  function applyLight() {
+    const m = MOODS[state.mood];
+    const b = state.brightness / 100;
+    const lx = state.lightX * 100;
+    const ly = state.lightY * 100;
+    backlight.style.background = `radial-gradient(circle at ${lx}% ${ly}%, ${m.core} 0%, ${m.mid} ${28 + b * 22}%, ${m.edge} 100%)`;
+    backlight.style.opacity = String(0.45 + b * 0.55);
+    puck.style.left = `${lx}%`;
+    puck.style.top = `${ly}%`;
+
+    const dx = state.lightX - 0.5;
+    const dy = state.lightY - 0.5;
+    const dScale = state.depth / 100;
+
+    layerEls.forEach((el, idx) => {
+      const factor = (idx / 5);
+      const tx = -dx * 22 * factor * dScale;
+      const ty = -dy * 16 * factor * dScale;
+      const sx = -dx * (4 + idx * 3.8) * dScale;
+      const sy = (4 - dy * (3 + idx * 3.2)) * dScale;
+      const blur = (2 + idx * 2.1) * (0.4 + dScale * 0.6);
+      el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+      el.style.filter = idx === 0
+        ? 'none'
+        : `drop-shadow(${sx.toFixed(1)}px ${sy.toFixed(1)}px ${blur.toFixed(1)}px ${m.shadow})`;
+    });
+  }
+
+  // Particles
+  const motes = Array.from({ length: 34 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.9 + Math.random() * 2.1,
+    vx: (Math.random() - 0.5) * 0.015,
+    vy: 0.018 + Math.random() * 0.032,
+    ph: Math.random() * Math.PI * 2
+  }));
+
+  function resizeParticles() {
+    const r = aperture.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    pCanvas.width = Math.max(10, Math.round(r.width * dpr));
+    pCanvas.height = Math.max(10, Math.round(r.height * dpr));
+    pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeParticles();
+  window.addEventListener('resize', resizeParticles);
+
+  let lastT = performance.now();
+  function animate(now) {
+    const dt = Math.min((now - lastT) / 1000, 0.1);
+    lastT = now;
+
+    if (state.auto && !state.dragging) {
+      const t = now * 0.00055;
+      state.lightX = 0.5 + Math.sin(t) * 0.24;
+      state.lightY = 0.36 + Math.sin(t * 2) * 0.10;
+      applyLight();
+    }
+
+    const r = aperture.getBoundingClientRect();
+    pCtx.clearRect(0, 0, r.width, r.height);
+    if (state.dust) {
+      const col = MOODS[state.mood].particle;
+      pCtx.fillStyle = col;
+      const fallDown = state.scene === 'deer' || state.scene === 'lighthouse';
+      motes.forEach(pt => {
+        pt.y += (fallDown ? pt.vy : -pt.vy * 0.55) * dt;
+        pt.x += (pt.vx + Math.sin(now * 0.001 + pt.ph) * 0.008) * dt;
+        if (pt.y > 1.05) { pt.y = -0.05; pt.x = Math.random(); }
+        if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
+        if (pt.x < -0.05) pt.x = 1.05;
+        if (pt.x > 1.05) pt.x = -0.05;
+        pCtx.globalAlpha = 0.32 + 0.45 * (0.5 + 0.5 * Math.sin(now * 0.0022 + pt.ph));
+        pCtx.beginPath();
+        pCtx.arc(pt.x * r.width, pt.y * r.height, pt.r, 0, Math.PI * 2);
+        pCtx.fill();
+      });
+      pCtx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // Pointer drag to move backlight lantern
+  aperture.addEventListener('contextmenu', (e) => e.preventDefault());
+  function updateLightFromPointer(e) {
+    const r = aperture.getBoundingClientRect();
+    state.lightX = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+    state.lightY = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+    applyLight();
+  }
+  aperture.addEventListener('pointerdown', (e) => {
+    audio.ensure();
+    state.dragging = true;
+    aperture.classList.add('dragging');
+    aperture.setPointerCapture?.(e.pointerId);
+    updateLightFromPointer(e);
+  });
+  aperture.addEventListener('pointermove', (e) => {
+    if (state.dragging) updateLightFromPointer(e);
+  });
+  const stopDrag = () => {
+    state.dragging = false;
+    aperture.classList.remove('dragging');
+  };
+  aperture.addEventListener('pointerup', stopDrag);
+  aperture.addEventListener('pointercancel', stopDrag);
+
+  // Controls
+  document.querySelectorAll('#sceneBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.scene = btn.dataset.scene;
+      document.querySelectorAll('#sceneBtns button').forEach(b => b.classList.toggle('active', b === btn));
+      mountScene();
+      audio.ensure();
+      audio.play({ deer: 523.25, lighthouse: 587.33, window: 659.25, crane: 698.46 }[state.scene]);
+    });
+  });
+
+  document.querySelectorAll('#moodBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mood = btn.dataset.mood;
+      document.querySelectorAll('#moodBtns button').forEach(b => b.classList.toggle('active', b === btn));
+      mountScene();
+      audio.ensure();
+      audio.play(783.99);
+    });
+  });
+
+  document.getElementById('brightRange').addEventListener('input', (e) => {
+    state.brightness = Number(e.target.value);
+    brightVal.textContent = `${state.brightness}%`;
+    applyLight();
+  });
+
+  document.getElementById('depthRange').addEventListener('input', (e) => {
+    state.depth = Number(e.target.value);
+    depthVal.textContent = `${state.depth}%`;
+    applyLight();
+  });
+
+  const autoBtn = document.getElementById('autoBtn');
+  autoBtn.addEventListener('click', () => {
+    state.auto = !state.auto;
+    autoBtn.textContent = state.auto ? '巡灯：开' : '巡灯：关';
+    autoBtn.classList.toggle('active', state.auto);
+  });
+
+  const dustBtn = document.getElementById('dustBtn');
+  dustBtn.addEventListener('click', () => {
+    state.dust = !state.dust;
+    dustBtn.textContent = state.dust ? '微尘：开' : '微尘：关';
+    dustBtn.classList.toggle('active', state.dust);
+  });
+
+  const audioBtn = document.getElementById('audioBtn');
+  audioBtn.addEventListener('click', () => {
+    const on = audio.toggle();
+    audioBtn.textContent = on ? '风铃：开' : '风铃：关';
+    audioBtn.classList.toggle('active', on);
+  });
+
+  mountScene();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

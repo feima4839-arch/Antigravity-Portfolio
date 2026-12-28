@@ -38,5 +38,29 @@
     "description": "在群山环抱的静谧星湖夜色中，自选礼花弹型、配色与物理风场，点击夜空或长按蓄力齐射，体验带湖面倒影与拟真声效的粒子烟火模拟。",
     "quota_tier": "medium",
     "path": "gifts/2026-12-27-starlake-fireworks/gift.html"
+  },
+  {
+    "title": "赤道仪·黄铜星盘钟",
+    "date": "2026-12-28",
+    "category": "拟物天文仪",
+    "description": "融合博物馆黄铜浑仪与暖白羊皮纸图鉴的实时天文星盘，支持拖转时轮推演四季星空、节气黄道、行星位置与月相晨昏，配擒纵机械声效。",
+    "quota_tier": "heavy",
+    "path": "gifts/2026-12-28-brass-orrery-astrolabe/gift.html"
+  },
+  {
+    "title": "包豪斯·口袋脉冲鼓机",
+    "date": "2026-12-28",
+    "category": "声学合成器",
+    "description": "受包豪斯原色几何与口袋硬件启发的 16 步四轨声学鼓机，内置底鼓、军鼓、踩镲与贝斯实时合成引擎，支持摇摆律动、长按滚奏与精选节奏预设。",
+    "quota_tier": "light",
+    "path": "gifts/2026-12-28-bauhaus-pulse-drum/gift.html"
+  },
+  {
+    "title": "叠纸光影·四季剪影灯箱",
+    "date": "2026-12-28",
+    "category": "纸艺光影",
+    "description": "六层镂空宣纸剪影组成的互动光影灯箱，轻拖背光灯珠即可改变纸层投影方向与立体视差，内含四幕原创剪纸场景、四种灯色氛围与轻柔风铃音。",
+    "quota_tier": "light",
+    "path": "gifts/2026-12-28-paper-lantern-shadowbox/gift.html"
   }
 ]

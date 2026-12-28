@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>赤道仪·黄铜星盘钟</title>
+<style>
+  :root {
+    --parchment: #ece4d2;
+    --parchment-deep: #dfd3ba;
+    --card: #f7f2e6;
+    --card-soft: #efe7d5;
+    --ink: #221c15;
+    --ink-muted: #655947;
+    --ink-faint: #8c7e66;
+    --brass: #a87f32;
+    --brass-bright: #d4ad5b;
+    --brass-dark: #5e4417;
+    --vermilion: #9e3927;
+    --prussian: #12243b;
+    --prussian-mid: #1f3959;
+    --border: rgba(94, 68, 23, 0.28);
+    --border-strong: rgba(94, 68, 23, 0.48);
+    --shadow: 0 18px 46px rgba(34, 24, 10, 0.22), 0 3px 10px rgba(34, 24, 10, 0.14);
+    --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255, 250, 236, 0.72), transparent 55%),
+      radial-gradient(circle at 80% 85%, rgba(168, 127, 50, 0.14), transparent 52%),
+      repeating-linear-gradient(0deg, rgba(94, 68, 23, 0.018) 0px, rgba(94, 68, 23, 0.018) 1px, transparent 1px, transparent 3px),
+      linear-gradient(155deg, #f1eadb 0%, var(--parchment) 52%, var(--parchment-deep) 100%);
+    color: var(--ink);
+    font-family: var(--sans);
+  }
+
+  .app {
+    width: 100%;
+    height: 100dvh;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(350px, 420px);
+    gap: 22px;
+    align-items: center;
+  }
+
+  /* Left: Astrolabe stage */
+  .stage {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .stage-plate-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(100%, 660px);
+    padding: 0 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .stage-plate-label .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brass);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .stage-plate-label .dot.live {
+    background: var(--vermilion);
+    box-shadow: 0 0 0 3px rgba(158, 57, 39, 0.2);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .dial-wrap {
+    position: relative;
+    width: min(calc(100dvh - 76px), 100%, 660px);
+    aspect-ratio: 1 / 1;
+    flex: 0 1 auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .dial-wrap.dragging {
+    cursor: grabbing;
+  }
+
+  #astrolabe {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+    filter: drop-shadow(0 16px 28px rgba(26, 18, 8, 0.30));
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .dial-hint {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(15, 28, 46, 0.72);
+    border: 1px solid rgba(212, 173, 91, 0.45);
+    color: #f3e4be;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+    opacity: 0.92;
+    transition: opacity 0.45s ease;
+    white-space: nowrap;
+  }
+
+  .dial-hint.hidden {
+    opacity: 0;
+  }
+
+  /* Mobile header hidden on desktop */
+  .mobile-header {
+    display: none;
+  }
+
+  .mobile-telemetry {
+    display: none;
+  }
+
+  .mobile-dock {
+    display: none;
+  }
+
+  /* Right: Archival instrument panel */
+  .panel {
+    height: min(100%, 736px);
+    max-height: calc(100dvh - 28px);
+    background: linear-gradient(180deg, #faf5ea 0%, var(--card) 58%, #f1e9d8 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(168, 127, 50, 0.22);
+    border-radius: 9px;
+    pointer-events: none;
+  }
+
+  .panel-header {
+    position: relative;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--brass-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  /* Ephemeris grid */
+  .ephemeris {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .eph-cell {
+    background: rgba(239, 231, 213, 0.56);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    min-width: 0;
+  }
+
+  .eph-label {
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .eph-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eph-sub {
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Focused celestial object card */
+  .inspector {
+    background: linear-gradient(135deg, #13253c 0%, #1c3554 100%);
+    color: #f4ead2;
+    border: 1px solid rgba(212, 173, 91, 0.55);
+    border-radius: 9px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 198, 0.2);
+  }
+
+  .inspector-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .insp-name {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #f6e3b0;
+  }
+
+  .insp-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(212, 173, 91, 0.48);
+    color: #e9d299;
+    background: rgba(10, 20, 34, 0.4);
+    white-space: nowrap;
+  }
+
+  .insp-badge.down {
+    border-color: rgba(180, 175, 165, 0.4);
+    color: #b7c3d1;
+  }
+
+  .insp-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #cfdbe8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .insp-desc {
+    font-size: 11px;
+    color: #dfd6c1;
+    line-height: 1.35;
+  }
+
+  /* Controls */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1.35fr 0.8fr 0.8fr 0.8fr;
+    gap: 6px;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(180deg, #fcf8ee 0%, #eae0c9 100%);
+    color: var(--ink);
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 36px;
+    padding: 0 8px;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 2px 3px rgba(60, 42, 12, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  button:hover {
+    border-color: var(--brass);
+    background: linear-gradient(180deg, #fffcf4 0%, #f0e6cf 100%);
+  }
+
+  button:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 4px rgba(60, 42, 12, 0.15);
+  }
+
+  button.primary {
+    background: linear-gradient(180deg, #c99d47 0%, #9b7328 100%);
+    border-color: var(--brass-dark);
+    color: #fffaf0;
+    box-shadow: 0 1px 0 rgba(255, 238, 194, 0.45) inset, 0 2px 5px rgba(60, 42, 12, 0.22);
+  }
+
+  button.primary.active {
+    background: linear-gradient(180deg, #b84a36 0%, #8f2f20 100%);
+    border-color: #5b1d13;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .chip {
+    min-height: 29px;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 6px;
+    background: rgba(239, 231, 213, 0.7);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+
+  .chip.active {
+    background: var(--prussian);
+    color: #f4e4bc;
+    border-color: var(--brass-dark);
+  }
+
+  .date-input {
+    width: 100%;
+    height: 32px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    background: #fcf8ef;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 0 9px;
+  }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--brass-dark), var(--brass-bright), var(--brass-dark));
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #f4dc9e, #a87f32 70%, #5e4417);
+    border: 1.5px solid #fdf6e6;
+    box-shadow: 0 2px 5px rgba(24, 16, 4, 0.35);
+  }
+
+  .lat-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    min-width: 54px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--brass-dark);
+  }
+
+  .footer-row {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-faint);
+    font-family: var(--mono);
+  }
+
+  /* Drawer backdrop (mobile only) */
+  .sheet-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 20, 28, 0.48);
+    z-index: 40;
+  }
+
+  .sheet-backdrop.open {
+    display: block;
+  }
+
+  .sheet-close {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .app {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+
+    .mobile-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+      flex: 0 0 auto;
+    }
+
+    .m-title-block {
+      min-width: 0;
+    }
+
+    .m-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+    }
+
+    .m-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--brass-dark);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m-icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      flex: 0 0 auto;
+    }
+
+    .stage {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 0;
+    }
+
+    .stage-plate-label {
+      display: none;
+    }
+
+    .dial-wrap {
+      width: min(calc(100vw - 24px), calc(100dvh - 284px), 440px);
+    }
+
+    .dial-hint {
+      font-size: 10px;
+      padding: 3px 10px;
+      bottom: -34px;
+    }
+
+    .mobile-telemetry {
+      width: 100%;
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 7px;
+    }
+
+    .m-card {
+      background: rgba(247, 242, 230, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 9px;
+      min-width: 0;
+    }
+
+    .m-card.dark {
+      background: linear-gradient(135deg, #13253c 0%, #1c3554 100%);
+      color: #f4ead2;
+      border-color: rgba(212, 173, 91, 0.55);
+    }
+
+    .m-card-k {
+      font-family: var(--mono);
+      font-size: 10px;
+      opacity: 0.72;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m-card-v {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m-card-s {
+      font-size: 10px;
+      opacity: 0.85;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-dock {
+      width: 100%;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .m-primary-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.05fr);
+      gap: 6px;
+    }
+
+    .m-primary-row button {
+      min-height: 44px;
+      font-size: 12px;
+      padding: 0 3px;
+      border-radius: 9px;
+      min-width: 0;
+    }
+
+    .m-quick-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .m-quick-row .chip {
+      min-height: 36px;
+      padding: 0 2px;
+      font-size: 11px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    /* Turn desktop right panel into a bottom sheet on mobile */
+    .panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 82dvh;
+      height: auto;
+      border-radius: 18px 18px 0 0;
+      z-index: 50;
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 16px 16px max(18px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      gap: 12px;
+    }
+
+    .panel.open {
+      transform: translateY(0);
+    }
+
+    .sheet-close {
+      display: inline-flex;
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .panel .chip {
+      min-height: 38px;
+    }
+
+    .panel button {
+      min-height: 42px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Mobile header -->
+  <header class="mobile-header">
+    <div class="m-title-block">
+      <h1 class="m-title">赤道仪·黄铜星盘钟</h1>
+      <div class="m-sub" id="mSubline">北纬 26.1° · 冬至</div>
+    </div>
+    <button class="m-icon-btn" id="mAudioBtn" type="button" aria-label="开关声音">静音</button>
+  </header>
+
+  <!-- Main astrolabe stage -->
+  <main class="stage">
+    <div class="stage-plate-label">
+      <span><span class="dot live" id="liveDot"></span><span id="plateMode">LIVE SIDEREAL</span></span>
+      <span id="plateCoord">26.1°N · PLANISPHERIUM</span>
+    </div>
+    <div class="dial-wrap" id="dialWrap">
+      <canvas id="astrolabe" aria-label="可拖动旋转的黄铜天文星盘"></canvas>
+      <div class="dial-hint" id="dialHint">拖动铜环拨动时光 · 轻点星辰检视</div>
+    </div>
+  </main>
+
+  <!-- Mobile telemetry strip -->
+  <section class="mobile-telemetry" aria-label="实时星历摘要">
+    <div class="m-card">
+      <div class="m-card-k" id="mTimeDate">2026-12-28</div>
+      <div class="m-card-v" id="mTimeClock">23:30:00</div>
+      <div class="m-card-s" id="mSolarMoon">冬至 · 亏凸月 72%</div>
+    </div>
+    <div class="m-card dark" id="mInspCard">
+      <div class="m-card-k" id="mInspLabel">选中天体 · 轻点换星</div>
+      <div class="m-card-v" id="mInspName">天狼星 Sirius</div>
+      <div class="m-card-s" id="mInspPos">地平高度 +35° · 东南</div>
+    </div>
+  </section>
+
+  <!-- Mobile primary thumb dock -->
+  <nav class="mobile-dock" aria-label="主要控制">
+    <div class="m-primary-row">
+      <button class="primary" id="mPlayBtn" type="button">运转</button>
+      <button id="mNowBtn" type="button">今时</button>
+      <button id="mPrevBtn" type="button">−1h</button>
+      <button id="mNextBtn" type="button">+1h</button>
+      <button id="mSheetBtn" type="button">星历仪</button>
+    </div>
+    <div class="m-quick-row">
+      <button class="chip active" data-m-speed="1" type="button">1×</button>
+      <button class="chip" data-m-speed="3600" type="button">时流</button>
+      <button class="chip" data-m-speed="86400" type="button">日移</button>
+      <button class="chip active" id="mConstBtn" type="button">星座</button>
+      <button class="chip active" id="mSkyBtn" type="button">天色</button>
+    </div>
+  </nav>
+
+  <!-- Backdrop for mobile sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <!-- Desktop right archival panel / Mobile bottom sheet -->
+  <aside class="panel" id="panel" aria-label="星历控制面板">
+    <div class="panel-header">
+      <div class="eyebrow">
+        <span>PLATE XXVIII · PLANISPHERE</span>
+        <button class="sheet-close" id="sheetCloseBtn" type="button">收起</button>
+      </div>
+      <h1 class="title">赤道仪·黄铜星盘钟</h1>
+      <p class="subtitle">拖动星盘推演四季星空 · 太阳黄经、节气、五颗古典行星与真实月相离线实时解算</p>
+    </div>
+
+    <div class="ephemeris">
+      <div class="eph-cell">
+        <div class="eph-label"><span>观测时刻 (UTC+8)</span><span id="twilightTag">天文夜</span></div>
+        <div class="eph-val" id="clockVal">2026-12-28 23:30:00</div>
+        <div class="eph-sub" id="jdVal">JD 2461403.146</div>
+      </div>
+      <div class="eph-cell">
+        <div class="eph-label"><span>地方恒星时 LST</span><span id="hemiTag">北天球</span></div>
+        <div class="eph-val" id="lstVal">05h 52m 18s</div>
+        <div class="eph-sub" id="sunAltVal">太阳高度 −68.2°</div>
+      </div>
+      <div class="eph-cell">
+        <div class="eph-label"><span>二十四节气</span><span id="sunLonVal">276.8°</span></div>
+        <div class="eph-val" id="termVal">冬至</div>
+        <div class="eph-sub" id="termNextVal">距小寒 8.2°</div>
+      </div>
+      <div class="eph-cell">
+        <div class="eph-label"><span>太阴月相</span><span id="moonIllumVal">72%</span></div>
+        <div class="eph-val" id="moonNameVal">亏凸月</div>
+        <div class="eph-sub" id="moonAgeVal">月龄 19.6 日</div>
+      </div>
+    </div>
+
+    <div class="inspector" id="inspector">
+      <div class="inspector-top">
+        <span class="insp-name" id="inspName">天狼星 · Sirius</span>
+        <span class="insp-badge" id="inspBadge">地平线上</span>
+      </div>
+      <div class="insp-meta" id="inspMeta">视星等 −1.46 · 高度 +36.4° · 方位 154° (东南)</div>
+      <div class="insp-desc" id="inspDesc">大犬座 α · 全天最亮恒星，冬夜南天标志，呈炽白蓝色。</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        <span>时轮驱动</span>
+        <span id="speedReadout">速率 1× 实时</span>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="playBtn" type="button">运转 · 暂停</button>
+        <button id="nowBtn" type="button">今时</button>
+        <button id="prevHourBtn" type="button">−1h</button>
+        <button id="nextHourBtn" type="button">+1h</button>
+      </div>
+      <div class="chip-row">
+        <button class="chip active" data-speed="1" type="button">1× 实时</button>
+        <button class="chip" data-speed="60" type="button">60× 分</button>
+        <button class="chip" data-speed="3600" type="button">3600× 时</button>
+        <button class="chip" data-speed="86400" type="button">1日/秒</button>
+        <button class="chip" data-season="0" type="button">春分</button>
+        <button class="chip" data-season="90" type="button">夏至</button>
+        <button class="chip" data-season="180" type="button">秋分</button>
+        <button class="chip" data-season="270" type="button">冬至</button>
+      </div>
+      <input class="date-input" id="dateInput" type="datetime-local" aria-label="指定观测日期和时间">
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        <span>观测地纬度 · 东经 119.3° 参考</span>
+        <span class="lat-val" id="latReadout">26.1°N</span>
+      </div>
+      <div class="slider-wrap">
+        <input id="latSlider" type="range" min="-65" max="75" step="0.5" value="26.1" aria-label="观测纬度">
+      </div>
+      <div class="chip-row">
+        <button class="chip active" data-city="26.1,119.3,福州" type="button">福州</button>
+        <button class="chip" data-city="39.9,116.4,北京" type="button">北京</button>
+        <button class="chip" data-city="45.8,126.5,哈尔滨" type="button">哈尔滨</button>
+        <button class="chip" data-city="1.35,103.8,新加坡" type="button">新加坡</button>
+        <button class="chip" data-city="-33.9,151.2,悉尼" type="button">悉尼</button>
+        <button class="chip" data-city="64.1,-21.9,雷克雅未克" type="button">冰岛</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label"><span>铭刻图层与机械音效</span></div>
+      <div class="chip-row">
+        <button class="chip active" data-layer="constellations" type="button">星座连线</button>
+        <button class="chip active" data-layer="grid" type="button">地平高度圈</button>
+        <button class="chip active" data-layer="ecliptic" type="button">黄道节气</button>
+        <button class="chip active" data-layer="labels" type="button">星名标注</button>
+        <button class="chip active" data-layer="skyTint" type="button">晨昏天色</button>
+        <button class="chip" id="audioBtn" type="button">擒纵声：关</button>
+      </div>
+    </div>
+
+    <div class="footer-row">
+      <span>SPACE 运转 · ←/→ 调时 · M 声音</span>
+      <span id="cityName">观测站：福州</span>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const norm360 = (a) => ((a % 360) + 360) % 360;
+  const norm24 = (h) => ((h % 24) + 24) % 24;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // 24 Solar Terms ordered by solar ecliptic longitude (0° = 春分)
+  const SOLAR_TERMS = [
+    '春分', '清明', '谷雨', '立夏', '小满', '芒种',
+    '夏至', '小暑', '大暑', '立秋', '处暑', '白露',
+    '秋分', '寒露', '霜降', '立冬', '小雪', '大雪',
+    '冬至', '小寒', '大寒', '立春', '雨水', '惊蛰'
+  ];
+
+  // Bright stars catalog (J2000 RA hours, Dec deg, magnitude, hex tint, zh, en, note)
+  const STARS = [
+    { id: 'polaris', ra: 2.530, dec: 89.264, mag: 1.98, col: '#fff3d4', zh: '勾陈一', en: 'Polaris', note: '小熊座 α · 北天极指极星，纬度即其地平高度。' },
+    { id: 'sirius', ra: 6.752, dec: -16.716, mag: -1.46, col: '#cfe3ff', zh: '天狼星', en: 'Sirius', note: '大犬座 α · 全天最亮恒星，冬夜南天蓝白明珠。' },
+    { id: 'canopus', ra: 6.399, dec: -52.696, mag: -0.74, col: '#fff4de', zh: '老人星', en: 'Canopus', note: '船底座 α · 南天寿星，低纬冬夜掠过南方地平。' },
+    { id: 'arcturus', ra: 14.261, dec: 19.182, mag: -0.05, col: '#ffc987', zh: '大角星', en: 'Arcturus', note: '牧夫座 α · 北天最亮红巨星，春夏黄昏高悬。' },
+    { id: 'vega', ra: 18.616, dec: 38.784, mag: 0.03, col: '#c7dfff', zh: '织女一', en: 'Vega', note: '天琴座 α · 夏季大三角主星，距地球 25 光年。' },
+    { id: 'capella', ra: 5.278, dec: 45.998, mag: 0.08, col: '#ffe8a8', zh: '五车二', en: 'Capella', note: '御夫座 α · 温暖金黄的双星系统，冬夜天顶耀星。' },
+    { id: 'rigel', ra: 5.242, dec: -8.202, mag: 0.13, col: '#c2dcff', zh: '参宿七', en: 'Rigel', note: '猎户座 β · 炽热蓝超巨星，光度约为太阳 12 万倍。' },
+    { id: 'procyon', ra: 7.655, dec: 5.225, mag: 0.34, col: '#f7f4dc', zh: '南河三', en: 'Procyon', note: '小犬座 α · 与天狼、参宿四共组冬季大三角。' },
+    { id: 'betelgeuse', ra: 5.919, dec: 7.407, mag: 0.42, col: '#ff9d6a', zh: '参宿四', en: 'Betelgeuse', note: '猎户座 α · 暮年红超巨星，呈醒目琥珀赤橙色。' },
+    { id: 'achernar', ra: 1.629, dec: -57.237, mag: 0.46, col: '#b8d7ff', zh: '水委一', en: 'Achernar', note: '波江座 α · 高速自转的扁球蓝星，南半球常耀。' },
+    { id: 'altair', ra: 19.846, dec: 8.868, mag: 0.76, col: '#e6f0ff', zh: '河鼓二', en: 'Altair', note: '天鹰座 α · 牛郎星，自转周期仅约 9 小时。' },
+    { id: 'aldebaran', ra: 4.599, dec: 16.509, mag: 0.86, col: '#ffae70', zh: '毕宿五', en: 'Aldebaran', note: '金牛座 α · 橙红巨星，紧邻黄道与昴星团。' },
+    { id: 'antares', ra: 16.490, dec: -26.432, mag: 0.96, col: '#ff815e', zh: '心宿二', en: 'Antares', note: '天蝎座 α · 盛夏夜空“大火”，与火星同色相辉。' },
+    { id: 'spica', ra: 13.420, dec: -11.161, mag: 0.97, col: '#bed8ff', zh: '角宿一', en: 'Spica', note: '室女座 α · 春季大曲线终点，二十八宿东方首宿。' },
+    { id: 'pollux', ra: 7.755, dec: 28.026, mag: 1.14, col: '#ffd299', zh: '北河三', en: 'Pollux', note: '双子座 β · 橙色巨星，已发现环绕其运行的系外行星。' },
+    { id: 'fomalhaut', ra: 22.961, dec: -29.622, mag: 1.16, col: '#dfeaff', zh: '北落师门', en: 'Fomalhaut', note: '南鱼座 α · 秋夜南方孤星，被尘埃盘环绕。' },
+    { id: 'deneb', ra: 20.690, dec: 45.280, mag: 1.25, col: '#dcebff', zh: '天津四', en: 'Deneb', note: '天鹅座 α · 银河十字顶点，极远的蓝白超巨星。' },
+    { id: 'regulus', ra: 10.140, dec: 11.967, mag: 1.35, col: '#c7deff', zh: '轩辕十四', en: 'Regulus', note: '狮子座 α · 紧贴黄道，春夜帝星。' },
+    { id: 'castor', ra: 7.577, dec: 31.888, mag: 1.58, col: '#e7f1ff', zh: '北河二', en: 'Castor', note: '双子座 α · 精巧的六合星系统。' },
+    { id: 'acrux', ra: 12.443, dec: -63.099, mag: 0.77, col: '#bad7ff', zh: '十字架二', en: 'Acrux', note: '南十字座 α · 南天航海辨向标志。' },
+    // Extra constellation anchor stars
+    { id: 'bellatrix', ra: 5.419, dec: 6.350, mag: 1.64, col: '#cbe0ff', zh: '参宿五', en: 'Bellatrix' },
+    { id: 'alnilam', ra: 5.604, dec: -1.202, mag: 1.69, col: '#c8dfff', zh: '参宿二', en: 'Alnilam' },
+    { id: 'mintaka', ra: 5.533, dec: -0.299, mag: 2.23, col: '#cbe0ff', zh: '参宿三', en: 'Mintaka' },
+    { id: 'alnitak', ra: 5.679, dec: -1.943, mag: 1.77, col: '#cbe0ff', zh: '参宿一', en: 'Alnitak' },
+    { id: 'saiph', ra: 5.796, dec: -9.670, mag: 2.09, col: '#cbe0ff', zh: '参宿六', en: 'Saiph' },
+    { id: 'dubhe', ra: 11.062, dec: 61.751, mag: 1.79, col: '#ffdba2', zh: '天枢', en: 'Dubhe', note: '北斗一 · 与天璇连线五倍直指北极星。' },
+    { id: 'merak', ra: 11.031, dec: 56.382, mag: 2.37, col: '#edf3ff', zh: '天璇', en: 'Merak' },
+    { id: 'phecda', ra: 11.897, dec: 53.695, mag: 2.44, col: '#e8f0ff', zh: '天玑', en: 'Phecda' },
+    { id: 'megrez', ra: 12.257, dec: 57.033, mag: 3.31, col: '#e8f0ff', zh: '天权', en: 'Megrez' },
+    { id: 'alioth', ra: 12.900, dec: 55.960, mag: 1.77, col: '#e8f0ff', zh: '玉衡', en: 'Alioth' },
+    { id: 'mizar', ra: 13.399, dec: 54.925, mag: 2.23, col: '#e8f0ff', zh: '开阳', en: 'Mizar' },
+    { id: 'alkaid', ra: 13.792, dec: 49.313, mag: 1.86, col: '#c9e0ff', zh: '摇光', en: 'Alkaid' },
+    { id: 'caph', ra: 0.153, dec: 59.150, mag: 2.28, col: '#fff1d3', zh: '王良一', en: 'Caph' },
+    { id: 'schedar', ra: 0.675, dec: 56.537, mag: 2.24, col: '#ffc987', zh: '王良四', en: 'Schedar' },
+    { id: 'gamma_cas', ra: 0.945, dec: 60.717, mag: 2.47, col: '#cde2ff', zh: '策', en: 'Gamma Cas' },
+    { id: 'ruchbah', ra: 1.430, dec: 60.235, mag: 2.68, col: '#e6efff', zh: '阁道三', en: 'Ruchbah' },
+    { id: 'segin', ra: 1.907, dec: 63.670, mag: 3.35, col: '#cce0ff', zh: '阁道二', en: 'Segin' },
+    { id: 'sadr', ra: 20.370, dec: 40.257, mag: 2.23, col: '#fff1cc', zh: '天津一', en: 'Sadr' },
+    { id: 'albireo', ra: 19.512, dec: 27.960, mag: 3.08, col: '#ffd28e', zh: '辇道增七', en: 'Albireo' },
+    { id: 'gienah_cyg', ra: 20.770, dec: 33.970, mag: 2.48, col: '#ffd194', zh: '天津九', en: 'Gienah' },
+    { id: 'fawaris', ra: 19.749, dec: 45.131, mag: 2.87, col: '#e0eeff', zh: '天津二', en: 'Delta Cyg' },
+    { id: 'markab', ra: 23.079, dec: 15.205, mag: 2.48, col: '#dcebff', zh: '室宿一', en: 'Markab' },
+    { id: 'scheat', ra: 23.063, dec: 28.083, mag: 2.42, col: '#ffae73', zh: '室宿二', en: 'Scheat' },
+    { id: 'algenib', ra: 0.221, dec: 15.184, mag: 2.84, col: '#cae0ff', zh: '壁宿一', en: 'Algenib' },
+    { id: 'alpheratz', ra: 0.140, dec: 29.091, mag: 2.06, col: '#d4e6ff', zh: '壁宿二', en: 'Alpheratz' },
+    { id: 'adhara', ra: 6.977, dec: -28.972, mag: 1.50, col: '#c4ddff', zh: '弧矢七', en: 'Adhara' },
+    { id: 'wezen', ra: 7.140, dec: -26.393, mag: 1.83, col: '#fff2cf', zh: '弧矢一', en: 'Wezen' },
+    { id: 'aludra', ra: 7.402, dec: -29.303, mag: 2.45, col: '#c8dfff', zh: '弧矢二', en: 'Aludra' },
+    { id: 'algieba', ra: 10.333, dec: 19.842, mag: 2.01, col: '#ffcf8f', zh: '轩辕十二', en: 'Algieba' },
+    { id: 'denebola', ra: 11.818, dec: 14.572, mag: 2.14, col: '#e7f1ff', zh: '五帝座一', en: 'Denebola' },
+    { id: 'zosma', ra: 11.235, dec: 20.524, mag: 2.56, col: '#ebf2ff', zh: '太微右垣五', en: 'Zosma' },
+    { id: 'shaula', ra: 17.560, dec: -37.104, mag: 1.62, col: '#c6dfff', zh: '尾宿八', en: 'Shaula' },
+    { id: 'sargas', ra: 17.622, dec: -42.998, mag: 1.86, col: '#fff0cc', zh: '尾宿五', en: 'Sargas' },
+    { id: 'dschubba', ra: 16.006, dec: -22.622, mag: 2.29, col: '#c6dfff', zh: '房宿三', en: 'Dschubba' },
+    { id: 'mimosa', ra: 12.795, dec: -59.689, mag: 1.25, col: '#b8d7ff', zh: '十字架三', en: 'Mimosa' },
+    { id: 'gacrux', ra: 12.519, dec: -57.113, mag: 1.64, col: '#ffa673', zh: '十字架一', en: 'Gacrux' },
+    { id: 'imai', ra: 12.252, dec: -58.749, mag: 2.79, col: '#cde2ff', zh: '十字架四', en: 'Imai' }
+  ];
+
+  const STAR_MAP = Object.fromEntries(STARS.map(s => [s.id, s]));
+
+  // Constellation stick lines
+  const CONSTELLATIONS = [
+    { name: '猎户', lines: [['betelgeuse', 'bellatrix'], ['bellatrix', 'mintaka'], ['betelgeuse', 'alnitak'], ['mintaka', 'alnilam'], ['alnilam', 'alnitak'], ['mintaka', 'rigel'], ['alnitak', 'saiph'], ['rigel', 'saiph']] },
+    { name: '北斗', lines: [['dubhe', 'merak'], ['merak', 'phecda'], ['phecda', 'megrez'], ['megrez', 'dubhe'], ['megrez', 'alioth'], ['alioth', 'mizar'], ['mizar', 'alkaid']] },
+    { name: '仙后', lines: [['caph', 'schedar'], ['schedar', 'gamma_cas'], ['gamma_cas', 'ruchbah'], ['ruchbah', 'segin']] },
+    { name: '天鹅', lines: [['deneb', 'sadr'], ['sadr', 'albireo'], ['fawaris', 'sadr'], ['sadr', 'gienah_cyg']] },
+    { name: '飞马', lines: [['markab', 'scheat'], ['scheat', 'alpheratz'], ['alpheratz', 'algenib'], ['algenib', 'markab']] },
+    { name: '大犬', lines: [['sirius', 'adhara'], ['adhara', 'wezen'], ['wezen', 'aludra'], ['sirius', 'wezen']] },
+    { name: '狮子', lines: [['regulus', 'algieba'], ['algieba', 'zosma'], ['zosma', 'denebola'], ['denebola', 'regulus']] },
+    { name: '天蝎', lines: [['dschubba', 'antares'], ['antares', 'sargas'], ['sargas', 'shaula']] },
+    { name: '南十字', lines: [['gacrux', 'acrux'], ['mimosa', 'imai']] },
+    { name: '夏季三角', lines: [['vega', 'deneb'], ['deneb', 'altair'], ['altair', 'vega']], dashed: true }
+  ];
+
+  // Simplified classical planet orbital elements (J2000)
+  const PLANET_DEFS = [
+    { id: 'mercury', zh: '水星', en: 'Mercury', col: '#d8c9a9', a: 0.3871, e: 0.2056, L0: 252.251, n: 4.09233445, w: 77.456, note: '内侧迅行之星，多隐于晨昏霞光之中。' },
+    { id: 'venus', zh: '金星', en: 'Venus', col: '#fff2cc', a: 0.7233, e: 0.0068, L0: 181.980, n: 1.60213034, w: 131.564, note: '启明与长庚，全天除日月外最耀眼。' },
+    { id: 'mars', zh: '火星', en: 'Mars', col: '#e87654', a: 1.5237, e: 0.0934, L0: 355.433, n: 0.52403295, w: 336.060, note: '荧惑赤星，表面氧化铁赋予它温热赤芒。' },
+    { id: 'jupiter', zh: '木星', en: 'Jupiter', col: '#f0cfa0', a: 5.2026, e: 0.0485, L0: 34.351, n: 0.08309121, w: 14.331, note: '岁星之王，绕黄道一周约十二载。' },
+    { id: 'saturn', zh: '土星', en: 'Saturn', col: '#e3cc92', a: 9.5549, e: 0.0555, L0: 50.077, n: 0.03345965, w: 93.057, note: '镇星环曜，公转周期约二十九年半。' }
+  ];
+
+  // Decorative background micro-stars (deterministic seed)
+  const DUST_STARS = (() => {
+    const arr = [];
+    let seed = 20261228;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 140; i++) {
+      const ra = rand() * 24;
+      const u = rand() * 2 - 1;
+      const dec = Math.asin(u) * RAD;
+      arr.push({ ra, dec, r: 0.45 + rand() * 0.9, a: 0.16 + rand() * 0.42 });
+    }
+    return arr;
+  })();
+
+  // Astronomical calculations
+  function toJD(ms) {
+    return ms / 86400000 + 2440587.5;
+  }
+
+  function gmstDeg(jd) {
+    const d = jd - 2451545.0;
+    return norm360(280.46061837 + 360.98564736629 * d);
+  }
+
+  function eclipticToEquatorial(lonDeg, latDeg, obliquityDeg) {
+    const l = lonDeg * DEG, b = latDeg * DEG, e = obliquityDeg * DEG;
+    const sinDec = Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l);
+    const dec = Math.asin(clamp(sinDec, -1, 1)) * RAD;
+    const y = Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e);
+    const x = Math.cos(l);
+    const ra = norm24(Math.atan2(y, x) * RAD / 15);
+    return { ra, dec };
+  }
+
+  function getObliquity(jd) {
+    const T = (jd - 2451545.0) / 36525;
+    return 23.439291 - 0.0130042 * T;
+  }
+
+  function calcSun(jd) {
+    const n = jd - 2451545.0;
+    const L = norm360(280.460 + 0.9856474 * n);
+    const g = norm360(357.528 + 0.9856003 * n) * DEG;
+    const lon = norm360(L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+    const R = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g);
+    const eps = getObliquity(jd);
+    const eq = eclipticToEquatorial(lon, 0, eps);
+    return { lon, R, eps, ra: eq.ra, dec: eq.dec, meanLon: L };
+  }
+
+  function calcMoon(jd, sunLon) {
+    const d = jd - 2451545.0;
+    const L = norm360(218.316 + 13.176396 * d);
+    const M = norm360(134.963 + 13.064993 * d) * DEG;
+    const F = norm360(93.272 + 13.229350 * d) * DEG;
+    const lon = norm360(L + 6.289 * Math.sin(M));
+    const lat = 5.128 * Math.sin(F);
+    const eps = getObliquity(jd);
+    const eq = eclipticToEquatorial(lon, lat, eps);
+    const phaseAngle = norm360(lon - sunLon);
+    const illum = (1 - Math.cos(phaseAngle * DEG)) / 2;
+    const age = (phaseAngle / 360) * 29.530589;
+    let phaseName = '朔月';
+    if (phaseAngle < 18 || phaseAngle >= 342) phaseName = '朔月';
+    else if (phaseAngle < 76) phaseName = '蛾眉月';
+    else if (phaseAngle < 104) phaseName = '上弦月';
+    else if (phaseAngle < 162) phaseName = '盈凸月';
+    else if (phaseAngle < 198) phaseName = '望月';
+    else if (phaseAngle < 256) phaseName = '亏凸月';
+    else if (phaseAngle < 284) phaseName = '下弦月';
+    else phaseName = '残月';
+    return { lon, lat, ra: eq.ra, dec: eq.dec, phaseAngle, illum, age, phaseName };
+  }
+
+  function calcPlanets(jd, sunLon, sunR) {
+    const d = jd - 2451545.0;
+    const eps = getObliquity(jd);
+    const ex = sunR * Math.cos(norm360(sunLon + 180) * DEG);
+    const ey = sunR * Math.sin(norm360(sunLon + 180) * DEG);
+    return PLANET_DEFS.map(p => {
+      const L = norm360(p.L0 + p.n * d);
+      const M = norm360(L - p.w) * DEG;
+      const v = M + (2 * p.e - 0.25 * Math.pow(p.e, 3)) * Math.sin(M) + 1.25 * p.e * p.e * Math.sin(2 * M);
+      const r = (p.a * (1 - p.e * p.e)) / (1 + p.e * Math.cos(v));
+      const hLon = norm360(p.w + v * RAD) * DEG;
+      const gx = r * Math.cos(hLon) - ex;
+      const gy = r * Math.sin(hLon) - ey;
+      const geoLon = norm360(Math.atan2(gy, gx) * RAD);
+      const eq = eclipticToEquatorial(geoLon, 0, eps);
+      return { ...p, lon: geoLon, ra: eq.ra, dec: eq.dec, mag: p.id === 'venus' ? -4.1 : p.id === 'jupiter' ? -2.2 : p.id === 'mars' ? -0.4 : p.id === 'saturn' ? 0.5 : 0.0 };
+    });
+  }
+
+  function eqToHorizon(raHours, decDeg, lstDeg, latDeg) {
+    const ha = norm360(lstDeg - raHours * 15) * DEG;
+    const dec = decDeg * DEG;
+    const lat = latDeg * DEG;
+    const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
+    const alt = Math.asin(clamp(sinAlt, -1, 1)) * RAD;
+    const cosAzDen = Math.cos(alt * DEG) * Math.cos(lat);
+    let az = 0;
+    if (Math.abs(cosAzDen) > 1e-6) {
+      const cosAz = clamp((Math.sin(dec) - Math.sin(alt * DEG) * Math.sin(lat)) / cosAzDen, -1, 1);
+      az = Math.acos(cosAz) * RAD;
+      if (Math.sin(ha) > 0) az = 360 - az;
+    }
+    return { alt, az };
+  }
+
+  function horizonToEq(altDeg, azDeg, lstDeg, latDeg) {
+    const alt = altDeg * DEG, az = azDeg * DEG, lat = latDeg * DEG;
+    const sinDec = Math.sin(alt) * Math.sin(lat) + Math.cos(alt) * Math.cos(lat) * Math.cos(az);
+    const dec = Math.asin(clamp(sinDec, -1, 1)) * RAD;
+    const den = Math.cos(dec * DEG) * Math.cos(lat);
+    let haDeg = 0;
+    if (Math.abs(den) > 1e-6) {
+      const cosHa = clamp((Math.sin(alt) - Math.sin(dec * DEG) * Math.sin(lat)) / den, -1, 1);
+      haDeg = Math.acos(cosHa) * RAD;
+      if (Math.sin(az) > 0) haDeg = 360 - haDeg;
+    }
+    const ra = norm24((lstDeg - haDeg) / 15);
+    return { ra, dec };
+  }
+
+  function compassDir(az) {
+    const dirs = ['正北', '东北', '正东', '东南', '正南', '西南', '正西', '西北'];
+    return dirs[Math.round(norm360(az) / 45) % 8];
+  }
+
+  function fmtDateCN(ms) {
+    const d = new Date(ms + 8 * 3600000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return {
+      date: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
+      time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`,
+      input: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
+    };
+  }
+
+  function fmtHMS(hours) {
+    const h = norm24(hours);
+    const hh = Math.floor(h);
+    const m = (h - hh) * 60;
+    const mm = Math.floor(m);
+    const ss = Math.floor((m - mm) * 60);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(hh)}h ${pad(mm)}m ${pad(ss)}s`;
+  }
+
+  // Synthesized Web Audio: escapement tick, brass ratchet click, celesta chime
+  class BrassAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = false;
+      this.lastTickSec = -1;
+      this.tock = false;
+      this.lastRatchet = 0;
+    }
+    toggle() {
+      if (!this.enabled) {
+        this.ensureCtx();
+        this.enabled = true;
+        this.chime(659.25, 0.08);
+      } else {
+        this.enabled = false;
+      }
+      return this.enabled;
+    }
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+    tick(nowSecInt) {
+      if (!this.enabled || !this.ctx || nowSecInt === this.lastTickSec) return;
+      this.lastTickSec = nowSecInt;
+      const t = this.ctx.currentTime;
+      this.tock = !this.tock;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(this.tock ? 1620 : 1940, t);
+      osc.frequency.exponentialRampToValueAtTime(420, t + 0.018);
+      gain.gain.setValueAtTime(0.055, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.024);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.028);
+    }
+    ratchet() {
+      if (!this.enabled || !this.ctx) return;
+      const now = performance.now();
+      if (now - this.lastRatchet < 48) return;
+      this.lastRatchet = now;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(860 + Math.random() * 140, t);
+      osc.frequency.exponentialRampToValueAtTime(280, t + 0.016);
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1400;
+      filter.Q.value = 4;
+      gain.gain.setValueAtTime(0.045, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.024);
+    }
+    chime(freq = 523.25, vol = 0.07) {
+      if (!this.enabled || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      [1, 2.002].forEach((mult, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * mult, t);
+        const amp = idx === 0 ? vol : vol * 0.25;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(amp, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + (idx === 0 ? 0.65 : 0.35));
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.7);
+      });
+    }
+  }
+
+  // Application state
+  const state = {
+    simMs: Date.now(),
+    playing: true,
+    speed: 1,
+    lat: 26.1,
+    lon: 119.3,
+    city: '福州',
+    selectedId: 'sirius',
+    layers: {
+      constellations: true,
+      grid: true,
+      ecliptic: true,
+      labels: true,
+      skyTint: true
+    },
+    dragging: false,
+    dragVel: 0, // ms per frame
+    lastAngle: 0,
+    dragMoved: 0,
+    hintDismissed: false,
+    gearAngle: 0,
+    renderedTargets: [], // screen positions for hit testing
+    lastTermIdx: -1
+  };
+
+  const audio = new BrassAudio();
+  const canvas = document.getElementById('astrolabe');
+  const ctx = canvas.getContext('2d');
+  const dialWrap = document.getElementById('dialWrap');
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let size = 500;
+
+  // Element cache
+  const el = {
+    liveDot: document.getElementById('liveDot'),
+    plateMode: document.getElementById('plateMode'),
+    plateCoord: document.getElementById('plateCoord'),
+    dialHint: document.getElementById('dialHint'),
+    clockVal: document.getElementById('clockVal'),
+    jdVal: document.getElementById('jdVal'),
+    lstVal: document.getElementById('lstVal'),
+    hemiTag: document.getElementById('hemiTag'),
+    twilightTag: document.getElementById('twilightTag'),
+    sunAltVal: document.getElementById('sunAltVal'),
+    termVal: document.getElementById('termVal'),
+    sunLonVal: document.getElementById('sunLonVal'),
+    termNextVal: document.getElementById('termNextVal'),
+    moonNameVal: document.getElementById('moonNameVal'),
+    moonIllumVal: document.getElementById('moonIllumVal'),
+    moonAgeVal: document.getElementById('moonAgeVal'),
+    inspName: document.getElementById('inspName'),
+    inspBadge: document.getElementById('inspBadge'),
+    inspMeta: document.getElementById('inspMeta'),
+    inspDesc: document.getElementById('inspDesc'),
+    playBtn: document.getElementById('playBtn'),
+    mPlayBtn: document.getElementById('mPlayBtn'),
+    speedReadout: document.getElementById('speedReadout'),
+    dateInput: document.getElementById('dateInput'),
+    latSlider: document.getElementById('latSlider'),
+    latReadout: document.getElementById('latReadout'),
+    cityName: document.getElementById('cityName'),
+    audioBtn: document.getElementById('audioBtn'),
+    mAudioBtn: document.getElementById('mAudioBtn'),
+    mSubline: document.getElementById('mSubline'),
+    mTimeDate: document.getElementById('mTimeDate'),
+    mTimeClock: document.getElementById('mTimeClock'),
+    mSolarMoon: document.getElementById('mSolarMoon'),
+    mInspName: document.getElementById('mInspName'),
+    mInspPos: document.getElementById('mInspPos'),
+    mConstBtn: document.getElementById('mConstBtn'),
+    mSkyBtn: document.getElementById('mSkyBtn'),
+    panel: document.getElementById('panel'),
+    sheetBackdrop: document.getElementById('sheetBackdrop')
+  };
+
+  function resize() {
+    const rect = dialWrap.getBoundingClientRect();
+    size = Math.max(220, Math.round(Math.min(rect.width, rect.height)));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Stereographic projection centered on visible pole (North for lat >= 0, South for lat < 0)
+  // Radius corresponds to limit dec = -36° (or +36° for south hemisphere)
+  function project(raHours, decDeg, lstDeg, plateR, southern) {
+    const pDec = southern ? -decDeg : decDeg;
+    const clampedDec = Math.max(-42, pDec);
+    const colatRad = (90 - clampedDec) * DEG;
+    const maxColat = (90 - (-34)) * DEG; // ~124°
+    const r = plateR * Math.tan(colatRad / 2) / Math.tan(maxColat / 2);
+    const ha = norm360(lstDeg - raHours * 15);
+    // Align upper meridian (ha = 0, Noon/South in NH) straight UP; East left, West right
+    const theta = (southern ? (90 - ha) : (ha - 90)) * DEG;
+    return {
+      x: r * Math.cos(theta),
+      y: r * Math.sin(theta),
+      r,
+      clipped: pDec < -34
+    };
+  }
+
+  function lerpColor(c1, c2, t) {
+    const f = clamp(t, 0, 1);
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * f);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * f);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * f);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function skyGradientColors(sunAlt) {
+    if (!state.layers.skyTint) {
+      return { top: '#0c1a2d', mid: '#142944', edge: '#0a1626', isDay: false, tag: '星盘底色' };
+    }
+    if (sunAlt <= -18) return { top: '#0c1d34', mid: '#173256', edge: '#0d203a', isDay: false, tag: '天文夜' };
+    if (sunAlt <= -12) {
+      const t = (sunAlt + 18) / 6;
+      return { top: lerpColor([8, 19, 34], [18, 36, 68], t), mid: lerpColor([16, 34, 59], [36, 56, 98], t), edge: lerpColor([10, 23, 40], [20, 34, 62], t), isDay: false, tag: '航海晨昏' };
+    }
+    if (sunAlt <= -6) {
+      const t = (sunAlt + 12) / 6;
+      return { top: lerpColor([18, 36, 68], [52, 62, 98], t), mid: lerpColor([36, 56, 98], [132, 86, 88], t), edge: lerpColor([20, 34, 62], [44, 48, 78], t), isDay: false, tag: '民用晨昏' };
+    }
+    if (sunAlt <= 4) {
+      const t = (sunAlt + 6) / 10;
+      return { top: lerpColor([52, 62, 98], [66, 114, 162], t), mid: lerpColor([132, 86, 88], [218, 162, 108], t), edge: lerpColor([44, 48, 78], [86, 118, 148], t), isDay: t > 0.55, tag: '曙暮金时刻' };
+    }
+    const t = clamp((sunAlt - 4) / 36, 0, 1);
+    return {
+      top: lerpColor([66, 114, 162], [46, 98, 152], t),
+      mid: lerpColor([218, 162, 108], [108, 156, 198], t),
+      edge: lerpColor([86, 118, 148], [58, 102, 144], t),
+      isDay: true,
+      tag: '白昼天幕'
+    };
+  }
+
+  function drawGear(cx, cy, outerR, teeth, rot, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    const innerR = outerR * 0.84;
+    const step = (Math.PI * 2) / teeth;
+    for (let i = 0; i < teeth; i++) {
+      const a = i * step;
+      ctx.lineTo(Math.cos(a - step * 0.22) * innerR, Math.sin(a - step * 0.22) * innerR);
+      ctx.lineTo(Math.cos(a - step * 0.14) * outerR, Math.sin(a - step * 0.14) * outerR);
+      ctx.lineTo(Math.cos(a + step * 0.14) * outerR, Math.sin(a + step * 0.14) * outerR);
+      ctx.lineTo(Math.cos(a + step * 0.22) * innerR, Math.sin(a + step * 0.22) * innerR);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(54, 37, 10, 0.5)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, innerR * 0.55, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 232, 178, 0.35)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, innerR * 0.24, 0, Math.PI * 2);
+    ctx.fillStyle = '#3b2b12';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAstrolabe(data) {
+    const { jd, lstDeg, sun, moon, planets, sunHor, termIdx, sky, southern } = data;
+    const cx = size / 2;
+    const cy = size / 2;
+    const outerR = size * 0.468;
+    const ringOuter = outerR * 0.945;
+    const plateR = outerR * 0.785;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, size, size);
+
+    // 1. Throne (top hanging ring silhouette)
+    ctx.save();
+    const throneY = cy - outerR - size * 0.014;
+    ctx.beginPath();
+    ctx.arc(cx, throneY, size * 0.032, 0, Math.PI * 2);
+    ctx.strokeStyle = '#9c742c';
+    ctx.lineWidth = Math.max(3, size * 0.011);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - size * 0.055, cy - outerR + 4);
+    ctx.quadraticCurveTo(cx, cy - outerR - size * 0.038, cx + size * 0.055, cy - outerR + 4);
+    ctx.closePath();
+    const tGrad = ctx.createLinearGradient(cx - 25, cy - outerR - 15, cx + 25, cy - outerR);
+    tGrad.addColorStop(0, '#78551a');
+    tGrad.addColorStop(0.45, '#e2be70');
+    tGrad.addColorStop(0.8, '#9b7128');
+    tGrad.addColorStop(1, '#583e12');
+    ctx.fillStyle = tGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Outer brushed brass bezel (Mater)
+    const bezelGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
+    bezelGrad.addColorStop(0, '#e6c57b');
+    bezelGrad.addColorStop(0.24, '#b88c3b');
+    bezelGrad.addColorStop(0.5, '#f0d797');
+    bezelGrad.addColorStop(0.76, '#876223');
+    bezelGrad.addColorStop(1, '#d3ad5a');
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.fillStyle = bezelGrad;
+    ctx.fill();
+
+    // Inner recessed bevel shadow
+    const limbGrad = ctx.createLinearGradient(cx - ringOuter, cy - ringOuter, cx + ringOuter, cy + ringOuter);
+    limbGrad.addColorStop(0, '#f3e6c6');
+    limbGrad.addColorStop(0.5, '#e0cfa7');
+    limbGrad.addColorStop(1, '#c7b07c');
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringOuter, 0, Math.PI * 2);
+    ctx.fillStyle = limbGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(72, 50, 14, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 3. Engraved 24-hour sidereal / azimuth ring
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 0; i < 144; i++) {
+      const a = (i * 2.5 - 90) * DEG;
+      const isHour = i % 6 === 0;
+      const isHalf = i % 3 === 0;
+      const r1 = ringOuter - (isHour ? 11 : isHalf ? 7 : 4);
+      const r2 = ringOuter - 1.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      ctx.strokeStyle = isHour ? '#3d2a0d' : 'rgba(61,42,13,0.45)';
+      ctx.lineWidth = isHour ? 1.3 : 0.7;
+      ctx.stroke();
+    }
+
+    // Hour numbers on the outer ring (00–23 rotated by sidereal offset or fixed civil hours)
+    const labelR = (ringOuter + plateR) * 0.5 - 1;
+    const fontSize = clamp(Math.round(size * 0.025), 9, 13);
+    ctx.font = `600 ${fontSize}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let h = 0; h < 24; h++) {
+      // Cardinal hour angles around plate (solar noon at top, midnight at bottom)
+      const deg = (h - 12) * 15;
+      const a = (southern ? (90 - deg) : (deg - 90)) * DEG;
+      const x = Math.cos(a) * labelR;
+      const y = Math.sin(a) * labelR;
+      ctx.save();
+      ctx.translate(x, y);
+      let rot = a + Math.PI / 2;
+      if (Math.sin(a) > 0.25) rot += Math.PI;
+      ctx.rotate(rot);
+      ctx.fillStyle = (h === 0 || h === 12) ? '#8d3020' : '#3a290f';
+      const label = h === 12 ? '正午' : h === 0 ? '子夜' : String(h).padStart(2, '0');
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Inner brass collar around sky plate
+    ctx.beginPath();
+    ctx.arc(cx, cy, plateR + 4, 0, Math.PI * 2);
+    ctx.strokeStyle = '#6f4e18';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, plateR + 2, 0, Math.PI * 2);
+    ctx.strokeStyle = '#f0d48b';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 8 decorative bezel rivets
+    for (let i = 0; i < 8; i++) {
+      const a = (i * 45 + 22.5) * DEG;
+      const rx = cx + Math.cos(a) * (outerR * 0.972);
+      const ry = cy + Math.sin(a) * (outerR * 0.972);
+      ctx.beginPath();
+      ctx.arc(rx, ry, Math.max(2.3, size * 0.0055), 0, Math.PI * 2);
+      ctx.fillStyle = '#6d4c17';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rx - 0.6, ry - 0.6, Math.max(1.2, size * 0.003), 0, Math.PI * 2);
+      ctx.fillStyle = '#f8e2a6';
+      ctx.fill();
+    }
+
+    // 4. Clip to sky plate interior
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, plateR, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Below-horizon base (muted slate-bronze night plate)
+    const belowGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, plateR);
+    belowGrad.addColorStop(0, '#0c1727');
+    belowGrad.addColorStop(1, '#070e19');
+    ctx.fillStyle = belowGrad;
+    ctx.fillRect(cx - plateR, cy - plateR, plateR * 2, plateR * 2);
+
+    // Build horizon path (alt = 0°)
+    const buildHorizonPath = (altVal = 0) => {
+      ctx.beginPath();
+      let started = false;
+      for (let az = 0; az <= 360; az += 3) {
+        const eq = horizonToEq(altVal, az, lstDeg, state.lat);
+        const pt = project(eq.ra, eq.dec, lstDeg, plateR, southern);
+        if (!started) {
+          ctx.moveTo(cx + pt.x, cy + pt.y);
+          started = true;
+        } else {
+          ctx.lineTo(cx + pt.x, cy + pt.y);
+        }
+      }
+      ctx.closePath();
+    };
+
+    // Paint illuminated sky INSIDE horizon mask
+    ctx.save();
+    buildHorizonPath(0);
+    ctx.clip();
+    const skyGrad = ctx.createRadialGradient(cx, cy - plateR * 0.18, plateR * 0.05, cx, cy, plateR * 1.18);
+    skyGrad.addColorStop(0, sky.top);
+    skyGrad.addColorStop(0.58, sky.mid);
+    skyGrad.addColorStop(1, sky.edge);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(cx - plateR, cy - plateR, plateR * 2, plateR * 2);
+    ctx.restore();
+
+    // Subtle below-horizon crosshatch tint (makes visible sky dome pop immediately!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx - plateR, cy - plateR, plateR * 2, plateR * 2);
+    buildHorizonPath(0);
+    ctx.fillStyle = 'rgba(4, 8, 15, 0.64)';
+    ctx.fill('evenodd');
+    ctx.restore();
+
+    // Equatorial coordinate rings (tropic / equator / polar)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(212, 173, 91, 0.16)';
+    ctx.lineWidth = 0.8;
+    [23.44, 0, -23.44].forEach((dec, idx) => {
+      const pDec = southern ? -dec : dec;
+      const colat = (90 - pDec) * DEG;
+      const maxColat = (90 - (-34)) * DEG;
+      const rr = plateR * Math.tan(colat / 2) / Math.tan(maxColat / 2);
+      if (rr > 0 && rr < plateR * 1.1) {
+        ctx.beginPath();
+        if (idx !== 1) ctx.setLineDash([4, 4]);
+        else ctx.setLineDash([]);
+        ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    });
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Subtle exposed escapement gear window near lower bezel
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy + plateR * 0.80, plateR * 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(18, 13, 8, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(212, 173, 91, 0.58)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.clip();
+    drawGear(cx - plateR * 0.055, cy + plateR * 0.82, plateR * 0.11, 16, state.gearAngle, '#b88e3d');
+    drawGear(cx + plateR * 0.078, cy + plateR * 0.79, plateR * 0.075, 11, -state.gearAngle * (16 / 11) + 0.25, '#8c6825');
+    ctx.restore();
+
+    // Almucantar altitude circles (horizon grid)
+    if (state.layers.grid) {
+      ctx.save();
+      [15, 30, 45, 60, 75].forEach(alt => {
+        buildHorizonPath(alt);
+        ctx.strokeStyle = sky.isDay ? 'rgba(255, 248, 224, 0.28)' : 'rgba(212, 173, 91, 0.20)';
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
+      });
+      // Zenith marker
+      const zEq = horizonToEq(89.5, 0, lstDeg, state.lat);
+      const zPt = project(zEq.ra, zEq.dec, lstDeg, plateR, southern);
+      ctx.strokeStyle = 'rgba(244, 210, 128, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + zPt.x - 5, cy + zPt.y);
+      ctx.lineTo(cx + zPt.x + 5, cy + zPt.y);
+      ctx.moveTo(cx + zPt.x, cy + zPt.y - 5);
+      ctx.lineTo(cx + zPt.x, cy + zPt.y + 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Crisp horizon brass ring itself
+    ctx.save();
+    buildHorizonPath(0);
+    ctx.strokeStyle = 'rgba(232, 193, 108, 0.82)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+
+    // Cardinal markers on the horizon (N/E/S/W)
+    const cardinals = [
+      { az: 0, label: '北 N' },
+      { az: 90, label: '东 E' },
+      { az: 180, label: '南 S' },
+      { az: 270, label: '西 W' }
+    ];
+    ctx.save();
+    ctx.font = `600 ${clamp(Math.round(size * 0.021), 9, 11)}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    cardinals.forEach(c => {
+      const eq = horizonToEq(2, c.az, lstDeg, state.lat);
+      const pt = project(eq.ra, eq.dec, lstDeg, plateR, southern);
+      if (pt.r < plateR * 0.96) {
+        ctx.fillStyle = 'rgba(245, 223, 165, 0.92)';
+        ctx.fillText(c.label, cx + pt.x, cy + pt.y);
+      }
+    });
+    ctx.restore();
+
+    // Ecliptic Rete ring with solar term ticks
+    if (state.layers.ecliptic) {
+      ctx.save();
+      ctx.beginPath();
+      for (let lon = 0; lon <= 360; lon += 4) {
+        const eq = eclipticToEquatorial(lon, 0, sun.eps);
+        const pt = project(eq.ra, eq.dec, lstDeg, plateR, southern);
+        if (lon === 0) ctx.moveTo(cx + pt.x, cy + pt.y);
+        else ctx.lineTo(cx + pt.x, cy + pt.y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(218, 174, 82, 0.72)';
+      ctx.lineWidth = Math.max(2.2, size * 0.0055);
+      ctx.stroke();
+
+      // Inner crisp highlight line
+      ctx.strokeStyle = 'rgba(255, 236, 182, 0.35)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      // Solar term markers every 15° (label major 4 + current term)
+      ctx.font = `600 ${clamp(Math.round(size * 0.018), 8, 10)}px ${getComputedStyle(document.documentElement).getPropertyValue('--sans')}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < 24; i++) {
+        const lon = i * 15;
+        const eq = eclipticToEquatorial(lon, 0, sun.eps);
+        const pt = project(eq.ra, eq.dec, lstDeg, plateR, southern);
+        if (pt.r > plateR * 0.98 || pt.clipped) continue;
+        const isSolsticeEq = i % 6 === 0;
+        const isCurrent = i === termIdx;
+        ctx.beginPath();
+        ctx.arc(cx + pt.x, cy + pt.y, isCurrent ? 3.2 : isSolsticeEq ? 2.4 : 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = isCurrent ? '#d95338' : '#e6c373';
+        ctx.fill();
+        if (isSolsticeEq && state.layers.labels) {
+          const offset = 1.13;
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(8, 18, 32, 0.85)';
+          const lx = cx + pt.x * offset;
+          const ly = cy + pt.y * offset;
+          ctx.strokeText(SOLAR_TERMS[i], lx, ly);
+          ctx.fillStyle = isCurrent ? '#ffb8a0' : 'rgba(246, 223, 166, 0.92)';
+          ctx.fillText(SOLAR_TERMS[i], lx, ly);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Background dust stars
+    const starAlphaScale = sky.isDay ? 0.25 : 1;
+    ctx.save();
+    DUST_STARS.forEach(ds => {
+      const pt = project(ds.ra, ds.dec, lstDeg, plateR, southern);
+      if (pt.r >= plateR || pt.clipped) return;
+      ctx.fillStyle = `rgba(244, 240, 226, ${(ds.a * starAlphaScale).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(cx + pt.x, cy + pt.y, ds.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Constellations stick lines
+    if (state.layers.constellations) {
+      ctx.save();
+      CONSTELLATIONS.forEach(c => {
+        ctx.beginPath();
+        if (c.dashed) ctx.setLineDash([3, 4]);
+        else ctx.setLineDash([]);
+        ctx.strokeStyle = sky.isDay
+          ? 'rgba(235, 242, 255, 0.28)'
+          : c.dashed ? 'rgba(170, 206, 245, 0.36)' : 'rgba(226, 204, 152, 0.48)';
+        ctx.lineWidth = c.dashed ? 0.9 : 1.05;
+        c.lines.forEach(([aId, bId]) => {
+          const sa = STAR_MAP[aId], sb = STAR_MAP[bId];
+          if (!sa || !sb) return;
+          const pa = project(sa.ra, sa.dec, lstDeg, plateR, southern);
+          const pb = project(sb.ra, sb.dec, lstDeg, plateR, southern);
+          if (pa.clipped || pb.clipped) return;
+          if (pa.r > plateR * 1.08 && pb.r > plateR * 1.08) return;
+          ctx.moveTo(cx + pa.x, cy + pa.y);
+          ctx.lineTo(cx + pb.x, cy + pb.y);
+        });
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Track clickable targets
+    const targets = [];
+
+    // Bright & constellation stars
+    STARS.forEach(s => {
+      const pt = project(s.ra, s.dec, lstDeg, plateR, southern);
+      if (pt.r >= plateR * 0.985 || pt.clipped) return;
+      const hor = eqToHorizon(s.ra, s.dec, lstDeg, state.lat);
+      const above = hor.alt >= 0;
+      const r = clamp(3.6 - s.mag * 0.72, 1.35, 4.6) * (size / 540);
+      const alpha = above ? (sky.isDay ? 0.45 : 1) : 0.32;
+      const sx = cx + pt.x;
+      const sy = cy + pt.y;
+
+      if (above && s.mag < 1.2) {
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 3.4);
+        g.addColorStop(0, s.col);
+        g.addColorStop(0.35, 'rgba(255,244,214,0.35)');
+        g.addColorStop(1, 'rgba(255,244,214,0)');
+        ctx.globalAlpha = alpha * 0.8;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.col;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      if (state.layers.labels && s.note && s.mag <= 1.2 && size >= 280) {
+        ctx.font = `500 ${clamp(Math.round(size * 0.019), 9, 11)}px ${getComputedStyle(document.documentElement).getPropertyValue('--sans')}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(8, 18, 32, 0.85)';
+        ctx.strokeText(s.zh, sx + r + 4, sy);
+        ctx.fillStyle = above ? 'rgba(248, 240, 218, 0.95)' : 'rgba(195, 202, 214, 0.48)';
+        ctx.fillText(s.zh, sx + r + 4, sy);
+      }
+
+      if (s.note) {
+        targets.push({
+          id: s.id, kind: '恒星', zh: s.zh, en: s.en, mag: s.mag,
+          ra: s.ra, dec: s.dec, alt: hor.alt, az: hor.az,
+          note: s.note, x: sx, y: sy, r: Math.max(10, r + 6)
+        });
+      }
+    });
+
+    // Classical Planets
+    planets.forEach(p => {
+      const pt = project(p.ra, p.dec, lstDeg, plateR, southern);
+      if (pt.r >= plateR * 0.985 || pt.clipped) return;
+      const hor = eqToHorizon(p.ra, p.dec, lstDeg, state.lat);
+      const px = cx + pt.x;
+      const py = cy + pt.y;
+      const r = clamp(size * 0.0095, 3.6, 5.5);
+
+      ctx.save();
+      ctx.globalAlpha = hor.alt >= 0 ? 1 : 0.45;
+      // Saturn ring flourish
+      if (p.id === 'saturn') {
+        ctx.strokeStyle = '#ecd59a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(px, py, r * 1.9, r * 0.65, -0.35, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1b1408';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      if (state.layers.labels && size >= 280) {
+        ctx.font = `700 ${clamp(Math.round(size * 0.019), 9, 11)}px ${getComputedStyle(document.documentElement).getPropertyValue('--sans')}`;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f8dfa0';
+        ctx.fillText(p.zh, px + r + 5, py + 1);
+      }
+      ctx.restore();
+
+      targets.push({
+        id: p.id, kind: '行星', zh: p.zh, en: p.en, mag: p.mag,
+        ra: p.ra, dec: p.dec, alt: hor.alt, az: hor.az,
+        note: p.note, x: px, y: py, r: 14
+      });
+    });
+
+    // Moon disk with realistic phase illumination
+    {
+      const pt = project(moon.ra, moon.dec, lstDeg, plateR, southern);
+      if (pt.r < plateR * 0.99 && !pt.clipped) {
+        const hor = eqToHorizon(moon.ra, moon.dec, lstDeg, state.lat);
+        const mx = cx + pt.x, my = cy + pt.y;
+        const mr = clamp(size * 0.0185, 7, 11);
+
+        ctx.save();
+        ctx.globalAlpha = hor.alt >= 0 ? 1 : 0.45;
+        // Soft moonlight halo
+        const mg = ctx.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 2.5);
+        mg.addColorStop(0, 'rgba(244, 238, 210, 0.36)');
+        mg.addColorStop(1, 'rgba(244, 238, 210, 0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(mx, my, mr * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Shadow base disk
+        ctx.fillStyle = '#253142';
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Illuminated phase slice
+        const waxing = moon.phaseAngle < 180;
+        const cosP = Math.cos(moon.phaseAngle * DEG);
+        ctx.fillStyle = '#f6efd8';
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, waxing ? -Math.PI / 2 : Math.PI / 2, waxing ? Math.PI / 2 : -Math.PI / 2, false);
+        ctx.ellipse(mx, my, Math.abs(cosP) * mr, mr, 0, waxing ? Math.PI / 2 : -Math.PI / 2, waxing ? -Math.PI / 2 : Math.PI / 2, cosP > 0 ? !waxing : waxing);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 248, 224, 0.6)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (state.layers.labels && size >= 280) {
+          ctx.font = `700 ${clamp(Math.round(size * 0.020), 9, 11)}px ${getComputedStyle(document.documentElement).getPropertyValue('--sans')}`;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#f6efd8';
+          ctx.fillText('太阴', mx + mr + 5, my + 1);
+        }
+        ctx.restore();
+
+        targets.push({
+          id: 'moon', kind: '卫星', zh: '太阴 · 月球', en: 'Moon', mag: -12.6,
+          ra: moon.ra, dec: moon.dec, alt: hor.alt, az: hor.az,
+          note: `当前月相「${moon.phaseName}」，被照亮 ${Math.round(moon.illum * 100)}%，月龄 ${moon.age.toFixed(1)} 日。`,
+          x: mx, y: my, r: 16
+        });
+      }
+    }
+
+    // Sun gilded emblem
+    {
+      const pt = project(sun.ra, sun.dec, lstDeg, plateR, southern);
+      if (pt.r < plateR * 0.99 && !pt.clipped) {
+        const sx = cx + pt.x, sy = cy + pt.y;
+        const sr = clamp(size * 0.020, 8, 12);
+
+        ctx.save();
+        ctx.globalAlpha = sunHor.alt >= 0 ? 1 : 0.6;
+        const sg = ctx.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 3.1);
+        sg.addColorStop(0, 'rgba(255, 224, 128, 0.92)');
+        sg.addColorStop(0.42, 'rgba(235, 168, 56, 0.34)');
+        sg.addColorStop(1, 'rgba(235, 168, 56, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr * 3.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sun rays
+        ctx.strokeStyle = '#ffdf85';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 8; i++) {
+          const a = i * (Math.PI / 4) + state.gearAngle * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(sx + Math.cos(a) * (sr + 1.5), sy + Math.sin(a) * (sr + 1.5));
+          ctx.lineTo(sx + Math.cos(a) * (sr + 5), sy + Math.sin(a) * (sr + 5));
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#ffe596';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#a86919';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+
+        targets.push({
+          id: 'sun', kind: '恒星', zh: '太阳', en: 'Sol', mag: -26.7,
+          ra: sun.ra, dec: sun.dec, alt: sunHor.alt, az: sunHor.az,
+          note: `黄经 ${sun.lon.toFixed(1)}°，当前节气「${SOLAR_TERMS[termIdx]}」。`,
+          x: sx, y: sy, r: 17
+        });
+      }
+    }
+
+    // Selected celestial object brass crosshair reticle
+    const selected = targets.find(t => t.id === state.selectedId) || targets[0];
+    if (selected) {
+      const pulse = 1 + 0.1 * Math.sin(performance.now() * 0.004);
+      const rr = Math.max(12, selected.r * 0.9) * pulse;
+      ctx.save();
+      ctx.strokeStyle = '#f2cc72';
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.arc(selected.x, selected.y, rr, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(selected.x + Math.cos(a) * (rr - 3), selected.y + Math.sin(a) * (rr - 3));
+        ctx.lineTo(selected.x + Math.cos(a) * (rr + 5), selected.y + Math.sin(a) * (rr + 5));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Subtle glass dome reflection glare
+    const domeGrad = ctx.createLinearGradient(cx - plateR, cy - plateR, cx + plateR * 0.4, cy + plateR * 0.5);
+    domeGrad.addColorStop(0, 'rgba(255, 252, 240, 0.11)');
+    domeGrad.addColorStop(0.28, 'rgba(255, 252, 240, 0.02)');
+    domeGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = domeGrad;
+    ctx.fillRect(cx - plateR, cy - plateR, plateR * 2, plateR * 2);
+
+    ctx.restore(); // end plate clip
+
+    // 5. Rotating Brass Rule (Alidade) pointing to current LST
+    ctx.save();
+    ctx.translate(cx, cy);
+    const alidadeAngle = (southern ? (90 - lstDeg) : (lstDeg - 90)) * DEG;
+    ctx.rotate(alidadeAngle);
+    ctx.beginPath();
+    ctx.moveTo(-plateR * 0.95, -2.5);
+    ctx.lineTo(plateR * 0.95, -2.5);
+    ctx.lineTo(plateR * 0.99, 0);
+    ctx.lineTo(plateR * 0.95, 2.5);
+    ctx.lineTo(-plateR * 0.95, 2.5);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(224, 184, 96, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(232, 194, 108, 0.48)';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    ctx.restore();
+
+    // 6. Center Pole Axis Pin (Al-Qutb)
+    const pinGrad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8);
+    pinGrad.addColorStop(0, '#fff0c4');
+    pinGrad.addColorStop(0.55, '#bd8e39');
+    pinGrad.addColorStop(1, '#583d11');
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(5.5, size * 0.013), 0, Math.PI * 2);
+    ctx.fillStyle = pinGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#3b280a';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.restore();
+
+    state.renderedTargets = targets;
+    return selected;
+  }
+
+  let lastUiUpdate = 0;
+  function updateUI(data, selected, force = false) {
+    const now = performance.now();
+    if (!force && now - lastUiUpdate < 160) return;
+    lastUiUpdate = now;
+
+    const { jd, lstDeg, sun, moon, sunHor, termIdx, sky } = data;
+    const fmt = fmtDateCN(state.simMs);
+    const termName = SOLAR_TERMS[termIdx];
+    const nextTermDeg = 15 - (sun.lon % 15);
+    const nextTermName = SOLAR_TERMS[(termIdx + 1) % 24];
+    const hemi = state.lat >= 0 ? 'N' : 'S';
+    const latStr = `${Math.abs(state.lat).toFixed(1)}°${hemi}`;
+
+    el.clockVal.textContent = `${fmt.date} ${fmt.time}`;
+    el.jdVal.textContent = `JD ${jd.toFixed(3)}`;
+    el.lstVal.textContent = fmtHMS(lstDeg / 15);
+    el.hemiTag.textContent = state.lat >= 0 ? '北天球' : '南天球';
+    el.twilightTag.textContent = sky.tag;
+    el.sunAltVal.textContent = `太阳高度 ${sunHor.alt >= 0 ? '+' : ''}${sunHor.alt.toFixed(1)}°`;
+    el.termVal.textContent = termName;
+    el.sunLonVal.textContent = `${sun.lon.toFixed(1)}°`;
+    el.termNextVal.textContent = `距${nextTermName} ${nextTermDeg.toFixed(1)}°`;
+    el.moonNameVal.textContent = moon.phaseName;
+    el.moonIllumVal.textContent = `${Math.round(moon.illum * 100)}%`;
+    el.moonAgeVal.textContent = `月龄 ${moon.age.toFixed(1)} 日`;
+    el.plateCoord.textContent = `${latStr} · PLANISPHERIUM`;
+    el.plateMode.textContent = state.playing ? (state.speed === 1 ? 'LIVE SIDEREAL' : `WARP ${state.speed}×`) : 'PAUSED';
+    el.liveDot.classList.toggle('live', state.playing);
+
+    if (selected) {
+      el.inspName.textContent = `${selected.zh} · ${selected.en}`;
+      const above = selected.alt >= 0;
+      el.inspBadge.textContent = above ? '地平线上' : '地平线下';
+      el.inspBadge.classList.toggle('down', !above);
+      const altSign = selected.alt >= 0 ? '+' : '';
+      el.inspMeta.textContent = `星等 ${selected.mag.toFixed(1)} · 高度 ${altSign}${selected.alt.toFixed(1)}° · 方位 ${Math.round(selected.az)}° (${compassDir(selected.az)})`;
+      el.inspDesc.textContent = selected.note || '';
+
+      el.mInspName.textContent = `${selected.zh}`;
+      el.mInspPos.textContent = `${above ? '升起' : '伏下'} ${altSign}${selected.alt.toFixed(0)}° · ${compassDir(selected.az)}`;
+    }
+
+    el.mSubline.textContent = `${state.city} ${latStr} · ${termName} · ${sky.tag}`;
+    el.mTimeDate.textContent = fmt.date;
+    el.mTimeClock.textContent = fmt.time;
+    el.mSolarMoon.textContent = `${termName} · ${moon.phaseName} ${Math.round(moon.illum * 100)}%`;
+
+    if (document.activeElement !== el.dateInput) {
+      el.dateInput.value = fmt.input;
+    }
+
+    if (state.lastTermIdx !== -1 && state.lastTermIdx !== termIdx && (state.dragging || state.speed >= 3600)) {
+      audio.chime(587.33, 0.055);
+    }
+    state.lastTermIdx = termIdx;
+  }
+
+  let lastFrame = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - lastFrame) / 1000, 0.1);
+    lastFrame = now;
+
+    if (state.dragging) {
+      // handled in pointermove
+    } else if (Math.abs(state.dragVel) > 12000) {
+      state.simMs += state.dragVel;
+      state.dragVel *= 0.90;
+      state.gearAngle += state.dragVel / 3600000 * 0.6;
+    } else if (state.playing) {
+      const deltaMs = dt * 1000 * state.speed;
+      state.simMs += deltaMs;
+      state.gearAngle += dt * (state.speed === 1 ? 0.5 : Math.min(3.5, Math.log10(state.speed + 10) * 1.2));
+      if (state.speed === 1) {
+        audio.tick(Math.floor(state.simMs / 1000));
+      }
+    }
+
+    const jd = toJD(state.simMs);
+    const lstDeg = norm360(gmstDeg(jd) + state.lon);
+    const sun = calcSun(jd);
+    const moon = calcMoon(jd, sun.lon);
+    const planets = calcPlanets(jd, sun.lon, sun.R);
+    const sunHor = eqToHorizon(sun.ra, sun.dec, lstDeg, state.lat);
+    const termIdx = Math.floor(norm360(sun.lon) / 15) % 24;
+    const sky = skyGradientColors(sunHor.alt);
+    const southern = state.lat < 0;
+
+    const data = { jd, lstDeg, sun, moon, planets, sunHor, termIdx, sky, southern };
+    const selected = drawAstrolabe(data);
+    updateUI(data, selected);
+    requestAnimationFrame(frame);
+  }
+
+  // Pointer drag-to-scrub & tap-to-inspect star
+  function pointerAngle(e) {
+    const r = canvas.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+  }
+
+  let lastRatchetBucket = 0;
+  dialWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  dialWrap.addEventListener('pointerdown', (e) => {
+    audio.ensureCtx();
+    state.dragging = true;
+    state.dragVel = 0;
+    state.dragMoved = 0;
+    state.lastAngle = pointerAngle(e);
+    dialWrap.classList.add('dragging');
+    dialWrap.setPointerCapture?.(e.pointerId);
+  });
+
+  dialWrap.addEventListener('pointermove', (e) => {
+    if (!state.dragging) return;
+    const ang = pointerAngle(e);
+    let delta = ang - state.lastAngle;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    state.lastAngle = ang;
+    state.dragMoved += Math.abs(delta);
+
+    // 1 full turn = 24 hours
+    const dMs = (delta / (Math.PI * 2)) * 86400000 * (state.lat < 0 ? -1 : 1);
+    state.simMs += dMs;
+    state.dragVel = dMs * 0.7;
+    state.gearAngle += delta * 2.5;
+
+    const bucket = Math.floor(state.simMs / (15 * 60000));
+    if (bucket !== lastRatchetBucket) {
+      lastRatchetBucket = bucket;
+      audio.ratchet();
+    }
+
+    if (!state.hintDismissed && state.dragMoved > 0.12) {
+      state.hintDismissed = true;
+      el.dialHint.classList.add('hidden');
+    }
+  });
+
+  function endDrag(e) {
+    if (!state.dragging) return;
+    state.dragging = false;
+    dialWrap.classList.remove('dragging');
+    if (state.dragMoved < 0.045) {
+      // Tap to select nearest celestial body
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      let best = null, bestDist = 34;
+      state.renderedTargets.forEach(t => {
+        const d = Math.hypot(t.x - x, t.y - y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = t;
+        }
+      });
+      if (best) {
+        state.selectedId = best.id;
+        audio.chime(best.kind === '行星' ? 698.46 : best.id === 'sun' ? 783.99 : best.id === 'moon' ? 523.25 : 659.25, 0.06);
+        lastUiUpdate = 0;
+        if (!state.hintDismissed) {
+          state.hintDismissed = true;
+          el.dialHint.classList.add('hidden');
+        }
+      }
+    }
+  }
+  dialWrap.addEventListener('pointerup', endDrag);
+  dialWrap.addEventListener('pointercancel', endDrag);
+
+  // Tap mobile inspector card to cycle bright celestial objects
+  document.getElementById('mInspCard').addEventListener('click', () => {
+    const visible = state.renderedTargets.filter(t => t.alt >= -5);
+    const pool = visible.length ? visible : state.renderedTargets;
+    if (!pool.length) return;
+    const idx = pool.findIndex(t => t.id === state.selectedId);
+    const next = pool[(idx + 1) % pool.length];
+    state.selectedId = next.id;
+    audio.ensureCtx();
+    audio.chime(622.25, 0.05);
+    lastUiUpdate = 0;
+  });
+
+  // Control syncing
+  function syncPlayButtons() {
+    el.playBtn.textContent = state.playing ? '运转 · 暂停' : '已暂停 · 继续';
+    el.playBtn.classList.toggle('active', state.playing);
+    el.mPlayBtn.textContent = state.playing ? '暂停' : '运转';
+    el.mPlayBtn.classList.toggle('active', state.playing);
+  }
+  syncPlayButtons();
+
+  function togglePlay() {
+    audio.ensureCtx();
+    state.playing = !state.playing;
+    syncPlayButtons();
+    audio.chime(state.playing ? 587.33 : 440, 0.045);
+  }
+  el.playBtn.addEventListener('click', togglePlay);
+  el.mPlayBtn.addEventListener('click', togglePlay);
+
+  function goNow() {
+    audio.ensureCtx();
+    state.simMs = Date.now();
+    state.dragVel = 0;
+    setSpeed(1);
+    audio.chime(783.99, 0.05);
+  }
+  document.getElementById('nowBtn').addEventListener('click', goNow);
+  document.getElementById('mNowBtn').addEventListener('click', goNow);
+
+  function stepHours(h) {
+    audio.ensureCtx();
+    state.simMs += h * 3600000;
+    state.gearAngle += h * 0.25;
+    audio.ratchet();
+    lastUiUpdate = 0;
+  }
+  document.getElementById('prevHourBtn').addEventListener('click', () => stepHours(-1));
+  document.getElementById('nextHourBtn').addEventListener('click', () => stepHours(1));
+  document.getElementById('mPrevBtn').addEventListener('click', () => stepHours(-1));
+  document.getElementById('mNextBtn').addEventListener('click', () => stepHours(1));
+
+  function setSpeed(s) {
+    state.speed = s;
+    const labels = { 1: '1× 实时', 60: '60× 分', 3600: '3600× 时', 86400: '1日/秒' };
+    el.speedReadout.textContent = `速率 ${labels[s] || s + '×'}`;
+    document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('active', Number(b.dataset.speed) === s));
+    document.querySelectorAll('[data-m-speed]').forEach(b => b.classList.toggle('active', Number(b.dataset.mSpeed) === s));
+  }
+  document.querySelectorAll('[data-speed]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.ensureCtx();
+      setSpeed(Number(btn.dataset.speed));
+      state.playing = true;
+      syncPlayButtons();
+    });
+  });
+  document.querySelectorAll('[data-m-speed]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.ensureCtx();
+      setSpeed(Number(btn.dataset.mSpeed));
+      state.playing = true;
+      syncPlayButtons();
+    });
+  });
+
+  // Solar term jump (2026 anchor: 春分 ~2026-03-20T14:46Z, 夏至 ~2026-06-21T08:24Z, 秋分 ~2026-09-23T00:05Z, 冬至 ~2026-12-21T20:50Z)
+  const SEASON_UTC = {
+    0: Date.UTC(2026, 2, 20, 14, 46, 0),
+    90: Date.UTC(2026, 5, 21, 8, 24, 0),
+    180: Date.UTC(2026, 8, 22, 20, 0, 0),
+    270: Date.UTC(2026, 11, 21, 20, 50, 0)
+  };
+  document.querySelectorAll('[data-season]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.ensureCtx();
+      const targetLon = Number(btn.dataset.season);
+      // Set to evening 21:00 Beijing time on the seasonal date for clearest stargazing
+      const base = new Date(SEASON_UTC[targetLon] + 8 * 3600000);
+      state.simMs = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), 13, 0, 0);
+      state.dragVel = 0;
+      audio.chime(587.33, 0.06);
+      lastUiUpdate = 0;
+    });
+  });
+
+  // Date picker input (treated as UTC+8)
+  el.dateInput.addEventListener('change', () => {
+    const val = el.dateInput.value;
+    if (!val) return;
+    const [datePart, timePart] = val.split('T');
+    if (!datePart || !timePart) return;
+    const [y, m, d] = datePart.split('-').map(Number);
+    const [hh, mm] = timePart.split(':').map(Number);
+    state.simMs = Date.UTC(y, m - 1, d, hh - 8, mm, 0);
+    lastUiUpdate = 0;
+  });
+
+  // Latitude slider & city presets
+  function updateLatUI() {
+    el.latReadout.textContent = `${Math.abs(state.lat).toFixed(1)}°${state.lat >= 0 ? 'N' : 'S'}`;
+    el.cityName.textContent = `观测站：${state.city}`;
+  }
+  el.latSlider.addEventListener('input', () => {
+    state.lat = Number(el.latSlider.value);
+    state.city = '自定义纬度';
+    document.querySelectorAll('[data-city]').forEach(b => b.classList.remove('active'));
+    updateLatUI();
+    lastUiUpdate = 0;
+  });
+  document.querySelectorAll('[data-city]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.ensureCtx();
+      const [lat, lon, city] = btn.dataset.city.split(',');
+      state.lat = Number(lat);
+      state.lon = Number(lon);
+      state.city = city;
+      el.latSlider.value = lat;
+      document.querySelectorAll('[data-city]').forEach(b => b.classList.toggle('active', b === btn));
+      updateLatUI();
+      audio.chime(523.25, 0.045);
+      lastUiUpdate = 0;
+    });
+  });
+
+  // Layers
+  function toggleLayer(key) {
+    state.layers[key] = !state.layers[key];
+    document.querySelectorAll(`[data-layer="${key}"]`).forEach(b => b.classList.toggle('active', state.layers[key]));
+    if (key === 'constellations') el.mConstBtn.classList.toggle('active', state.layers[key]);
+    if (key === 'skyTint') el.mSkyBtn.classList.toggle('active', state.layers[key]);
+  }
+  document.querySelectorAll('[data-layer]').forEach(btn => {
+    btn.addEventListener('click', () => toggleLayer(btn.dataset.layer));
+  });
+  el.mConstBtn.addEventListener('click', () => toggleLayer('constellations'));
+  el.mSkyBtn.addEventListener('click', () => toggleLayer('skyTint'));
+
+  // Audio toggle
+  function toggleAudio() {
+    const on = audio.toggle();
+    el.audioBtn.textContent = on ? '擒纵声：开' : '擒纵声：关';
+    el.audioBtn.classList.toggle('active', on);
+    el.mAudioBtn.textContent = on ? '有声' : '静音';
+    el.mAudioBtn.classList.toggle('primary', on);
+  }
+  el.audioBtn.addEventListener('click', toggleAudio);
+  el.mAudioBtn.addEventListener('click', toggleAudio);
+
+  // Mobile sheet open/close
+  function setSheet(open) {
+    el.panel.classList.toggle('open', open);
+    el.sheetBackdrop.classList.toggle('open', open);
+  }
+  document.getElementById('mSheetBtn').addEventListener('click', () => setSheet(true));
+  document.getElementById('sheetCloseBtn').addEventListener('click', () => setSheet(false));
+  el.sheetBackdrop.addEventListener('click', () => setSheet(false));
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.code === 'ArrowRight') { stepHours(e.shiftKey ? 24 : 1); }
+    else if (e.code === 'ArrowLeft') { stepHours(e.shiftKey ? -24 : -1); }
+    else if (e.key === 'n' || e.key === 'N') { goNow(); }
+    else if (e.key === 'm' || e.key === 'M') { toggleAudio(); }
+  });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
