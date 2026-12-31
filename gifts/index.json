@@ -62,5 +62,13 @@
     "description": "六层镂空宣纸剪影组成的互动光影灯箱，轻拖背光灯珠即可改变纸层投影方向与立体视差，内含四幕原创剪纸场景、四种灯色氛围与轻柔风铃音。",
     "quota_tier": "light",
     "path": "gifts/2026-12-28-paper-lantern-shadowbox/gift.html"
+  },
+  {
+    "title": "克拉尼·共振沙盘仪",
+    "date": "2026-12-31",
+    "category": "物理可视化",
+    "description": "致敬德系工业仪表的实时克拉尼物理共振沙盘，支持方板与圆板本征模态、连续频率扫频、两万粒硅砂跃动仿真、长按琴弓激振与谐振声效，可一键导出博物馆级模态图版。",
+    "quota_tier": "heavy",
+    "path": "gifts/2026-12-31-chladni-resonance-plate/gift.html"
   }
 ]
