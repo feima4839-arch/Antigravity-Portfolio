@@ -1,0 +1,4527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>日光蓝晒·博物显影台</title>
+<style>
+:root {
+  --desk-1: #ede6d8;
+  --desk-2: #e2d8c5;
+  --desk-3: #d6cbb5;
+  --paper-card: #f6f1e7;
+  --paper-deep: #ebe3d3;
+  --paper-rim: #fdfaf3;
+  --ink: #162538;
+  --ink-2: #445568;
+  --ink-3: #6c7a89;
+  --rule: #d5cbb8;
+  --rule-strong: #bdb19c;
+  --prussian: #11457d;
+  --prussian-deep: #0b2f58;
+  --prussian-soft: rgba(17, 69, 125, 0.12);
+  --brass: #9f7334;
+  --brass-hi: #cfab68;
+  --brass-lo: #6c4a1d;
+  --citrate: #c7bf70;
+  --seal: #b33f2e;
+  --ok: #266b52;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace;
+  --shadow-frame: 0 22px 48px rgba(34, 28, 18, 0.22), 0 5px 14px rgba(34, 28, 18, 0.13);
+  --shadow-tray: 0 20px 44px rgba(24, 34, 48, 0.18), 0 4px 12px rgba(24, 34, 48, 0.10), inset 0 2px 10px rgba(20, 48, 72, 0.14);
+  --shadow-btn: 0 1px 0 rgba(255,255,255,0.65) inset, 0 2px 5px rgba(17,45,78,0.18);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--desk-2);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 90% 70% at 16% 6%, rgba(255, 250, 232, 0.72), transparent 60%),
+    radial-gradient(ellipse 75% 60% at 88% 95%, rgba(176, 160, 132, 0.34), transparent 58%),
+    linear-gradient(155deg, var(--desk-1) 0%, var(--desk-2) 56%, var(--desk-3) 100%);
+}
+
+/* Subtle diagonal window-light beam across the workbench */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(118deg, rgba(255,252,238,0.22) 0%, rgba(255,252,238,0.06) 32%, transparent 48%, rgba(255,248,220,0.09) 62%, transparent 75%),
+    repeating-linear-gradient(92deg, rgba(120, 96, 66, 0.018) 0px, rgba(120, 96, 66, 0.018) 2px, transparent 2px, transparent 14px);
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--prussian);
+  outline-offset: 2px;
+}
+
+.no-callout {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* App Shell */
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-t);
+  padding-bottom: var(--safe-b);
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
+  overflow: hidden;
+}
+
+/* Header */
+.topbar {
+  flex: 0 0 auto;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  background: rgba(246, 241, 231, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.65);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--prussian-deep);
+  white-space: nowrap;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2f72b8, var(--prussian-deep));
+  box-shadow: 0 0 0 2px rgba(17,69,125,0.16);
+  flex-shrink: 0;
+}
+
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  border-left: 1px solid var(--rule-strong);
+  padding-left: 10px;
+  white-space: nowrap;
+}
+
+/* Stepper */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(24, 34, 48, 0.06);
+}
+
+.step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  white-space: nowrap;
+}
+
+.step-btn:hover {
+  color: var(--prussian-deep);
+  background: rgba(255,255,255,0.5);
+}
+
+.step-btn.active {
+  background: var(--prussian);
+  color: #fdfbf7;
+  box-shadow: var(--shadow-btn);
+}
+
+.step-btn.done:not(.active) {
+  color: var(--prussian);
+}
+
+.step-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(22,37,56,0.08);
+  line-height: 1;
+}
+
+.step-btn.active .step-num {
+  background: rgba(255,255,255,0.22);
+  color: #fff;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  position: relative;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: rgba(253,250,243,0.9);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.icon-btn:hover {
+  border-color: var(--prussian);
+  color: var(--prussian-deep);
+  background: #fff;
+}
+
+.icon-btn.active {
+  border-color: var(--prussian);
+  color: var(--prussian);
+  background: var(--prussian-soft);
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.folio-badge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--prussian);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.folio-badge.hidden {
+  display: none;
+}
+
+/* Main Workspace */
+.workspace {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Stage */
+.stage {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px 12px;
+  overflow: hidden;
+}
+
+/* Ambient sunbeam motes layer */
+.sun-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,250,224,0.85), rgba(255,244,200,0));
+  opacity: 0.45;
+  animation: driftMote var(--dur, 18s) ease-in-out infinite;
+}
+
+@keyframes driftMote {
+  0%, 100% { transform: translate(0px, 0px); opacity: 0.25; }
+  50% { transform: translate(18px, -22px); opacity: 0.58; }
+}
+
+.stage-holder {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The Contact Frame / Porcelain Tray / Mount wrapper */
+.plate-shell {
+  position: relative;
+  width: 360px;
+  height: 480px;
+  border-radius: 10px;
+  transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, background 0.35s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dfd6c6;
+  box-shadow: var(--shadow-frame);
+}
+
+.plate-shell.mode-arrange {
+  padding: 12px;
+  background:
+    linear-gradient(145deg, #d7cab4 0%, #b8a383 100%);
+  border: 1px solid rgba(112, 92, 62, 0.35);
+}
+
+.plate-shell.mode-expose {
+  padding: 12px;
+  background:
+    linear-gradient(145deg, #c2b093 0%, #98815f 100%);
+  border: 1px solid rgba(82, 63, 36, 0.5);
+  box-shadow: 0 28px 60px rgba(24, 18, 10, 0.32), 0 6px 16px rgba(24, 18, 10, 0.18);
+}
+
+.plate-shell.mode-wash {
+  padding: 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, #ffffff 0%, #eef2f4 55%, #dce5eb 100%);
+  border: 1px solid rgba(162, 180, 194, 0.55);
+  box-shadow: var(--shadow-tray);
+}
+
+.plate-shell.mode-mount {
+  padding: 20px 20px 42px;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, #faf6ee 0%, #f1eadb 100%);
+  border: 1px solid rgba(154, 140, 116, 0.42);
+  box-shadow: 0 22px 46px rgba(22, 32, 48, 0.18), 0 3px 10px rgba(22, 32, 48, 0.08);
+}
+
+.plate-well {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #f8f4eb;
+  box-shadow: inset 0 1px 4px rgba(20, 26, 36, 0.18);
+}
+
+.plate-shell.mode-wash .plate-well {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #d7e7f0 0%, #c6dce8 100%);
+  box-shadow: inset 0 3px 12px rgba(15, 45, 72, 0.22), inset 0 0 0 1px rgba(255,255,255,0.6);
+}
+
+.plate-shell.mode-mount .plate-well {
+  border-radius: 1px;
+  box-shadow: inset 0 1px 3px rgba(20, 28, 38, 0.24), 0 1px 0 rgba(255,255,255,0.9);
+}
+
+#stageCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Museum mount inscription bar under the plate */
+.mount-caption {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 9px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.plate-shell.mode-mount .mount-caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mount-title {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mount-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.seal-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border: 1px solid var(--seal);
+  border-radius: 2px;
+  font-family: var(--serif);
+  font-size: 8.5px;
+  line-height: 1.15;
+  color: var(--seal);
+  letter-spacing: 0.05em;
+  background: rgba(179, 63, 46, 0.06);
+}
+
+.seal-stamp.hidden {
+  display: none;
+}
+
+/* Antique Brass Corner Clasps */
+.clasp {
+  position: absolute;
+  width: 26px;
+  height: 14px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 52%, var(--brass-lo) 100%);
+  border: 1px solid rgba(72, 48, 16, 0.65);
+  box-shadow: 0 2px 5px rgba(24, 16, 6, 0.34), inset 0 1px 0 rgba(255,244,210,0.65);
+  pointer-events: none;
+  z-index: 6;
+  transition: transform 0.32s cubic-bezier(.34,1.35,.55,1), opacity 0.25s ease;
+}
+
+.clasp::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #533610;
+  box-shadow: 0 1px 0 rgba(255,235,180,0.5);
+}
+
+.clasp.tl { top: 6px; left: 22px; transform-origin: left center; }
+.clasp.tr { top: 6px; right: 22px; transform-origin: right center; }
+.clasp.bl { bottom: 6px; left: 22px; transform-origin: left center; }
+.clasp.br { bottom: 6px; right: 22px; transform-origin: right center; }
+
+/* Open in arrange, snapped shut in expose, hidden in wash/mount */
+.plate-shell.mode-arrange .clasp.tl { transform: translateY(-9px) rotate(-18deg); opacity: 0.72; }
+.plate-shell.mode-arrange .clasp.tr { transform: translateY(-9px) rotate(18deg); opacity: 0.72; }
+.plate-shell.mode-arrange .clasp.bl { transform: translateY(9px) rotate(18deg); opacity: 0.72; }
+.plate-shell.mode-arrange .clasp.br { transform: translateY(9px) rotate(-18deg); opacity: 0.72; }
+
+.plate-shell.mode-expose .clasp.tl { transform: translateY(2px) rotate(0deg); opacity: 1; }
+.plate-shell.mode-expose .clasp.tr { transform: translateY(2px) rotate(0deg); opacity: 1; }
+.plate-shell.mode-expose .clasp.bl { transform: translateY(-2px) rotate(0deg); opacity: 1; }
+.plate-shell.mode-expose .clasp.br { transform: translateY(-2px) rotate(0deg); opacity: 1; }
+
+.plate-shell.mode-wash .clasp,
+.plate-shell.mode-mount .clasp {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+/* Status Pill beneath Stage Frame */
+.stage-bar {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(246, 241, 231, 0.9);
+  border: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-2);
+  box-shadow: 0 2px 8px rgba(28, 22, 14, 0.06);
+  white-space: nowrap;
+}
+
+.status-pill strong {
+  color: var(--prussian-deep);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--prussian);
+  flex-shrink: 0;
+}
+
+.status-dot.amber { background: #c28e22; }
+.status-dot.green { background: var(--ok); }
+.status-dot.pulse { animation: softPulse 1.3s ease-in-out infinite; }
+
+@keyframes softPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.55; }
+}
+
+.mini-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(253,250,243,0.92);
+  border: 1px solid var(--rule-strong);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.mini-toggle:hover {
+  border-color: var(--prussian);
+  color: var(--prussian-deep);
+}
+
+.mini-toggle.active {
+  background: var(--prussian);
+  border-color: var(--prussian);
+  color: #fff;
+}
+
+/* Right Archival Console (Desktop) / Bottom Dock (Mobile) */
+.console {
+  flex: 0 0 344px;
+  width: 344px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-card);
+  border-left: 1px solid var(--rule);
+  box-shadow: -8px 0 28px rgba(32, 26, 18, 0.06);
+  overflow: hidden;
+}
+
+.console-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+.panel-view {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-view.active {
+  display: flex;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.section-note {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.divider {
+  height: 1px;
+  background: var(--rule);
+  margin: 2px 0;
+}
+
+/* Specimen Library Grid */
+.specimen-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.spec-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px 5px;
+  min-height: 60px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper-rim);
+  color: var(--prussian-deep);
+  transition: all 0.16s ease;
+}
+
+.spec-btn:hover {
+  border-color: var(--prussian);
+  background: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(17,69,125,0.1);
+}
+
+.spec-btn:active {
+  transform: translateY(0);
+}
+
+.spec-thumb {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.spec-name {
+  font-size: 10.5px;
+  color: var(--ink-2);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Chips / Pills */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  background: var(--paper-rim);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--prussian);
+  color: var(--prussian-deep);
+  background: #fff;
+}
+
+.chip.active {
+  background: var(--prussian);
+  border-color: var(--prussian);
+  color: #fdfbf7;
+  box-shadow: 0 2px 6px rgba(17,69,125,0.18);
+}
+
+/* Selected Specimen Inspector */
+.inspector-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--paper-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.inspector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inspector-title {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--prussian-deep);
+}
+
+.inspector-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-act {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-rim);
+  color: var(--ink-2);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s ease;
+}
+
+.mini-act:hover:not(:disabled) {
+  border-color: var(--prussian);
+  color: var(--prussian-deep);
+  background: #fff;
+}
+
+.mini-act.danger:hover:not(:disabled) {
+  border-color: var(--seal);
+  color: var(--seal);
+}
+
+.mini-act:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.slider-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: #cfc4b0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  margin-top: -5.5px;
+  background: var(--prussian);
+  border: 2px solid #fdfbf7;
+  box-shadow: 0 1px 4px rgba(17,45,78,0.3);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: #cfc4b0;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--prussian);
+  border: 2px solid #fdfbf7;
+  box-shadow: 0 1px 4px rgba(17,45,78,0.3);
+}
+
+/* Tool Switch Bar (Move / Wax Brush) */
+.tool-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tool-btn {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper-rim);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.tool-btn:hover {
+  border-color: var(--prussian);
+  color: var(--prussian-deep);
+}
+
+.tool-btn.active {
+  background: var(--prussian-soft);
+  border-color: var(--prussian);
+  color: var(--prussian-deep);
+  font-weight: 600;
+}
+
+/* Exposure Panel */
+.light-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.light-card {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: var(--paper-rim);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+.light-card:hover {
+  border-color: var(--prussian);
+  background: #fff;
+}
+
+.light-card.active {
+  border-color: var(--prussian);
+  background: var(--prussian-soft);
+  box-shadow: inset 0 0 0 1px var(--prussian);
+}
+
+.light-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--prussian-deep);
+}
+
+.light-desc {
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.curve-box {
+  padding: 10px 12px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--paper-rim);
+}
+
+.curve-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.curve-readout {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--prussian-deep);
+}
+
+.curve-zone {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.curve-zone.warn {
+  color: #a86b15;
+}
+
+.curve-zone.over {
+  color: var(--seal);
+}
+
+#curveSvg {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+
+.hint-box {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px dashed var(--rule-strong);
+  background: rgba(235, 227, 211, 0.55);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Progress Meter (Wash) */
+.meter-card {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--paper-rim);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meter-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.meter-num {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--prussian-deep);
+}
+
+.meter-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #d9e2ea;
+  overflow: hidden;
+  border: 1px solid rgba(17,69,125,0.14);
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #5692b8, var(--prussian));
+  transition: width 0.14s linear;
+}
+
+/* Toning Swatches */
+.tone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tone-card {
+  padding: 8px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: var(--paper-rim);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.tone-card:hover {
+  border-color: var(--prussian);
+  background: #fff;
+}
+
+.tone-card.active {
+  border-color: var(--prussian);
+  background: var(--prussian-soft);
+  box-shadow: inset 0 0 0 1px var(--prussian);
+}
+
+.tone-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,0.14);
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+.tone-info {
+  min-width: 0;
+}
+
+.tone-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.tone-sub {
+  font-size: 10px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.field-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--rule-strong);
+  background: #fff;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+/* Sticky Console Footer CTA */
+.console-foot {
+  flex: 0 0 auto;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--rule);
+  background: rgba(246, 241, 231, 0.96);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  flex: 1 1 auto;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #1b5696 0%, var(--prussian) 100%);
+  color: #fdfbf7;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 4px 12px rgba(13, 52, 96, 0.28);
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(13, 52, 96, 0.26);
+}
+
+.btn-secondary {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-rim);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-secondary:hover {
+  border-color: var(--prussian);
+  color: var(--prussian-deep);
+  background: #fff;
+}
+
+/* Modal (Folio & Help) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 26, 36, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  width: min(560px, 100%);
+  max-height: min(82vh, 660px);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+  border-radius: 14px;
+  box-shadow: 0 28px 70px rgba(12, 20, 32, 0.34);
+  overflow: hidden;
+}
+
+.modal-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--prussian-deep);
+  letter-spacing: 0.06em;
+}
+
+.modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.folio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.folio-item {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #faf6ee;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.folio-item img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.folio-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.folio-empty {
+  padding: 36px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-list li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.help-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--prussian-soft);
+  color: var(--prussian);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  left: calc(50% - 172px);
+  top: 62px;
+  transform: translate(-50%, -14px);
+  z-index: 60;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(11, 47, 88, 0.94);
+  color: #fdfbf7;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 26px rgba(10, 28, 52, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Hidden mobile helper */
+.mobile-only { display: none; }
+.desktop-only { display: inline-flex; }
+
+/* Mobile & Narrow Viewport (<= 859px, engineered for 390x844 zero scroll) */
+@media (max-width: 859px) {
+  .desktop-only { display: none !important; }
+  .mobile-only { display: inline-flex; }
+
+  .topbar {
+    height: 46px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .brand-mark {
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    gap: 5px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .stepper {
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .step-btn {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 11px;
+    gap: 0;
+  }
+
+  .step-num {
+    display: none;
+  }
+
+  .icon-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 7px;
+  }
+
+  .icon-btn .btn-lbl {
+    display: none;
+  }
+
+  .workspace {
+    flex-direction: column;
+  }
+
+  .stage {
+    padding: 8px 12px 6px;
+  }
+
+  .stage-bar {
+    margin-top: 6px;
+    gap: 6px;
+  }
+
+  .status-pill {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .mini-toggle {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .plate-shell.mode-arrange,
+  .plate-shell.mode-expose {
+    padding: 9px;
+  }
+
+  .plate-shell.mode-wash {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .plate-shell.mode-mount {
+    padding: 13px 13px 34px;
+  }
+
+  .mount-caption {
+    left: 13px;
+    right: 13px;
+    bottom: 6px;
+    height: 22px;
+  }
+
+  .mount-title {
+    font-size: 11.5px;
+  }
+
+  .clasp {
+    width: 22px;
+    height: 11px;
+  }
+
+  .toast {
+    left: 50%;
+    top: 54px;
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+
+  .console {
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 292px;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+    box-shadow: 0 -6px 22px rgba(32, 26, 18, 0.08);
+  }
+
+  .console-body {
+    flex: 0 1 auto;
+    max-height: 222px;
+    padding: 9px 12px 8px;
+    gap: 7px;
+    overflow-y: auto;
+  }
+
+  .tool-strip {
+    display: none;
+  }
+
+  .inspector-card .slider-row {
+    display: none;
+  }
+
+  .panel-view {
+    gap: 8px;
+  }
+
+  .section-head {
+    margin-bottom: 3px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  /* Horizontal single-row specimen dock on mobile */
+  .specimen-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+  }
+
+  .specimen-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .spec-btn {
+    flex: 0 0 54px;
+    min-height: 54px;
+    padding: 4px 2px;
+  }
+
+  .spec-thumb {
+    width: 30px;
+    height: 30px;
+  }
+
+  .spec-name {
+    font-size: 9.5px;
+  }
+
+  .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+
+  .inspector-card {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+
+  .slider-row {
+    grid-template-columns: 34px 1fr 34px;
+    gap: 6px;
+    font-size: 10.5px;
+  }
+
+  .light-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .light-card {
+    padding: 7px 6px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .light-desc {
+    display: none;
+  }
+
+  .curve-box {
+    padding: 7px 10px 6px;
+  }
+
+  #curveSvg {
+    height: 46px;
+  }
+
+  .hint-box {
+    display: none;
+  }
+
+  .tone-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .tone-card {
+    flex-direction: column;
+    padding: 6px 4px;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .tone-sub {
+    display: none;
+  }
+
+  .tone-swatch {
+    width: 24px;
+    height: 24px;
+  }
+
+  .tone-name {
+    font-size: 10.5px;
+  }
+
+  .meter-card {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  .meter-num {
+    font-size: 18px;
+  }
+
+  .console-foot {
+    padding: 8px 12px 10px;
+  }
+
+  .btn-primary, .btn-secondary {
+    height: 44px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Editorial Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><span class="brand-dot" aria-hidden="true"></span>日光蓝晒</div>
+      <div class="brand-sub" id="catalogTag">博物显影台 · NO. 001</div>
+    </div>
+
+    <nav class="stepper" aria-label="工艺步骤">
+      <button class="step-btn active" data-step="arrange" type="button"><span class="step-num">1</span>布景</button>
+      <button class="step-btn" data-step="expose" type="button"><span class="step-num">2</span>晒印</button>
+      <button class="step-btn" data-step="wash" type="button"><span class="step-num">3</span>冲洗</button>
+      <button class="step-btn" data-step="mount" type="button"><span class="step-num">4</span>成版</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnFolio" type="button" title="图册" aria-label="打开图册">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16"/><path d="M12 9h4"/><path d="M12 13h4"/></svg>
+        <span class="btn-lbl">图册</span>
+        <span class="folio-badge hidden" id="folioBadge">0</span>
+      </button>
+      <button class="icon-btn active" id="btnSound" type="button" title="音效开关" aria-label="切换音效" aria-pressed="true">
+        <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+        <svg id="iconSoundOff" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        <span class="btn-lbl">音效</span>
+      </button>
+      <button class="icon-btn" id="btnHelp" type="button" title="工艺说明" aria-label="工艺说明">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.6 2.6 0 0 1 5.1.8c0 1.8-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Central Sunlit Workbench Stage -->
+    <section class="stage" aria-label="蓝晒工作台">
+      <div class="sun-motes" aria-hidden="true">
+        <span class="mote" style="width:9px;height:9px;left:12%;top:22%;--dur:17s"></span>
+        <span class="mote" style="width:6px;height:6px;left:28%;top:14%;--dur:21s;animation-delay:-5s"></span>
+        <span class="mote" style="width:11px;height:11px;left:74%;top:26%;--dur:19s;animation-delay:-9s"></span>
+        <span class="mote" style="width:7px;height:7px;left:82%;top:68%;--dur:23s;animation-delay:-3s"></span>
+        <span class="mote" style="width:8px;height:8px;left:19%;top:76%;--dur:16s;animation-delay:-11s"></span>
+      </div>
+
+      <div class="stage-holder" id="stageHolder">
+        <div class="plate-shell mode-arrange" id="plateShell">
+          <div class="clasp tl" aria-hidden="true"></div>
+          <div class="clasp tr" aria-hidden="true"></div>
+          <div class="clasp bl" aria-hidden="true"></div>
+          <div class="clasp br" aria-hidden="true"></div>
+
+          <div class="plate-well">
+            <canvas id="stageCanvas" class="no-callout" aria-label="蓝晒棉浆纸画布"></canvas>
+          </div>
+
+          <div class="mount-caption" aria-hidden="true">
+            <div class="mount-title" id="mountTitlePreview">岁朝清供</div>
+            <div class="mount-meta">
+              <span id="mountNoPreview">NO. 001</span>
+              <span>·</span>
+              <span>2027·I·I</span>
+              <span class="seal-stamp" id="mountSealPreview">元旦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-bar">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">拖动标本排布，或点选右侧新增</span>
+          <strong id="statusVal"></strong>
+        </div>
+        <button class="mini-toggle active" id="btnPreviewMode" type="button">成色预览</button>
+        <button class="mini-toggle" id="btnBrushQuick" type="button" style="display:none">遮光笔</button>
+      </div>
+    </section>
+
+    <!-- Archival Right Console / Mobile Bottom Dock -->
+    <aside class="console" aria-label="工艺控制面板">
+      <div class="console-body">
+        <!-- STEP 1: ARRANGE -->
+        <div class="panel-view active" id="panel-arrange">
+          <div>
+            <div class="section-head">
+              <span class="section-label">植物与自然标本</span>
+              <span class="section-note" id="specCountNote">3 件已布景</span>
+            </div>
+            <div class="specimen-grid" id="specimenGrid"></div>
+          </div>
+
+          <div class="chip-row" id="presetRow" aria-label="构图预设">
+            <button class="chip active" data-preset="newyear" type="button">岁朝清供</button>
+            <button class="chip" data-preset="forest" type="button">林间光斑</button>
+            <button class="chip" data-preset="autumn" type="button">秋水长天</button>
+            <button class="chip" data-preset="clear" type="button">清空纸面</button>
+          </div>
+
+          <div class="tool-strip">
+            <button class="tool-btn active" id="toolMove" type="button">排布标本</button>
+            <button class="tool-btn" id="toolBrush" type="button">遮光画笔</button>
+          </div>
+
+          <div class="inspector-card" id="inspectorCard">
+            <div class="inspector-top">
+              <span class="inspector-title" id="selName">腊梅枝</span>
+              <div class="inspector-actions">
+                <button class="mini-act" id="btnFlip" type="button" title="水平翻转">翻转</button>
+                <button class="mini-act" id="btnDup" type="button" title="复制标本">复制</button>
+                <button class="mini-act" id="btnLayer" type="button" title="置顶">置顶</button>
+                <button class="mini-act danger" id="btnDel" type="button" title="移除">移除</button>
+              </div>
+            </div>
+            <div class="slider-row">
+              <span>缩放</span>
+              <input id="slScale" type="range" min="0.45" max="1.65" step="0.01" value="1">
+              <span class="slider-val" id="valScale">100%</span>
+            </div>
+            <div class="slider-row">
+              <span>旋转</span>
+              <input id="slRot" type="range" min="-180" max="180" step="1" value="0">
+              <span class="slider-val" id="valRot">0°</span>
+            </div>
+            <div class="slider-row">
+              <span>透光</span>
+              <input id="slOpac" type="range" min="0.35" max="1" step="0.01" value="0.92">
+              <span class="slider-val" id="valOpac">92%</span>
+            </div>
+          </div>
+
+          <div class="inspector-card" id="brushCard" style="display:none">
+            <div class="inspector-top">
+              <span class="inspector-title">白蜡遮光画笔</span>
+              <div class="inspector-actions">
+                <button class="mini-act" id="btnBrushUndo" type="button">清空笔迹</button>
+              </div>
+            </div>
+            <div class="slider-row">
+              <span>笔锋</span>
+              <input id="slBrushSize" type="range" min="3" max="24" step="1" value="8">
+              <span class="slider-val" id="valBrushSize">8px</span>
+            </div>
+            <div class="hint-box" style="margin:0;padding:7px 9px;font-size:11px">在画纸上轻划即可绘出不透光白蜡笔迹（适合签名、圆点或枝叶微光）。</div>
+          </div>
+        </div>
+
+        <!-- STEP 2: EXPOSE -->
+        <div class="panel-view" id="panel-expose">
+          <div>
+            <div class="section-head">
+              <span class="section-label">日光与 UV 光源</span>
+              <span class="section-note" id="cloudNote">直射晴午</span>
+            </div>
+            <div class="light-grid" id="lightGrid">
+              <button class="light-card" data-light="morning" type="button">
+                <span class="light-name">晨光</span>
+                <span class="light-desc">柔暖低角度 UV</span>
+              </button>
+              <button class="light-card active" data-light="noon" type="button">
+                <span class="light-name">晴午</span>
+                <span class="light-desc">高对比直射日光</span>
+              </button>
+              <button class="light-card" data-light="cloud" type="button">
+                <span class="light-name">多云</span>
+                <span class="light-desc">流云游影渐晒</span>
+              </button>
+              <button class="light-card" data-light="uv" type="button">
+                <span class="light-name">UV灯箱</span>
+                <span class="light-desc">恒定深紫实验灯</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="curve-box">
+            <div class="curve-head">
+              <span class="curve-readout" id="doseReadout">0%</span>
+              <span class="curve-zone warn" id="doseZone">初晒阶段</span>
+            </div>
+            <svg id="curveSvg" viewBox="0 0 280 76" aria-hidden="true">
+              <defs>
+                <linearGradient id="curveGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#c7bf70"/>
+                  <stop offset="48%" stop-color="#1c5b9e"/>
+                  <stop offset="76%" stop-color="#0b2f58"/>
+                  <stop offset="100%" stop-color="#7c8f9f"/>
+                </linearGradient>
+              </defs>
+              <rect x="115" y="4" width="102" height="58" rx="4" fill="rgba(17,69,125,0.08)"/>
+              <line x1="10" y1="62" x2="270" y2="62" stroke="#cfc4b0" stroke-width="1"/>
+              <path d="M10 60 C 55 58, 92 24, 148 12 C 192 5, 224 10, 270 30" fill="none" stroke="url(#curveGrad)" stroke-width="3" stroke-linecap="round"/>
+              <circle id="curveDot" cx="10" cy="60" r="5" fill="#11457d" stroke="#fdfbf7" stroke-width="2"/>
+              <text x="166" y="73" font-size="9" fill="#6c7a89" text-anchor="middle" font-family="monospace">黄金曝光区 45–80%</text>
+            </svg>
+          </div>
+
+          <div class="chip-row">
+            <button class="chip active" id="btnExpPlay" type="button">暂停晒印</button>
+            <button class="chip" id="btnExpSpeed" type="button">速度 1×</button>
+            <button class="chip" id="btnExpSweet" type="button">快进至 70%</button>
+          </div>
+
+          <div class="hint-box">
+            <strong>手持遮光技法：</strong>在玻璃板上<strong>按住并拖动</strong>可移动牛皮纸遮光板，为局部制造柔和留白光晕。
+          </div>
+        </div>
+
+        <!-- STEP 3: WASH -->
+        <div class="panel-view" id="panel-wash">
+          <div class="meter-card">
+            <div class="meter-row">
+              <span class="section-label">铁盐洗净度</span>
+              <span class="meter-num" id="washReadout">0%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="washFill"></div></div>
+            <div class="section-note" id="washHint">轻划白瓷水面搅动水流，看黄绿铁盐化作蓝烟褪去。</div>
+          </div>
+
+          <div class="chip-row">
+            <button class="chip" id="btnAgitate" type="button">搅动水流</button>
+            <button class="chip" id="btnQuickWash" type="button">瞬间漂清</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <div class="section-head">
+              <span class="section-label">氧化预览浴</span>
+              <span class="section-note">出水后可微调</span>
+            </div>
+            <div class="tone-grid" id="washToneGrid"></div>
+          </div>
+        </div>
+
+        <!-- STEP 4: MOUNT -->
+        <div class="panel-view" id="panel-mount">
+          <div>
+            <div class="section-head">
+              <span class="section-label">植物调色浴</span>
+              <span class="section-note">实时双色调显影</span>
+            </div>
+            <div class="tone-grid" id="mountToneGrid"></div>
+          </div>
+
+          <div>
+            <div class="section-head">
+              <span class="section-label">图版题铭</span>
+              <button class="mini-act" id="btnToggleSeal" type="button">朱砂印：开</button>
+            </div>
+            <input class="field-input" id="titleInput" type="text" maxlength="16" value="岁朝清供" placeholder="输入图版标题…">
+            <div class="chip-row" style="margin-top:6px" id="titlePresetRow">
+              <button class="chip active" data-title="岁朝清供" type="button">岁朝清供</button>
+              <button class="chip" data-title="腊梅初雪" type="button">腊梅初雪</button>
+              <button class="chip" data-title="银杏秋札" type="button">银杏秋札</button>
+              <button class="chip" data-title="蕨林微光" type="button">蕨林微光</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="chip-row">
+            <button class="chip" id="btnSaveFolio" type="button">收入本机图册</button>
+            <button class="chip" id="btnReprint" type="button">保留构图重晒</button>
+          </div>
+
+          <div class="hint-box">
+            图版可导出为 <strong>1200×1600 高清 PNG</strong>（含卡纸装裱、编号与日期印）；本页零网络、零本地持久化，图册仅暂存当前会话。
+          </div>
+        </div>
+      </div>
+
+      <div class="console-foot">
+        <button class="btn-secondary" id="btnFootSec" type="button">重置</button>
+        <button class="btn-primary" id="btnFootPri" type="button">压板晒印 →</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Folio Modal -->
+<div class="modal-backdrop" id="folioModal" role="dialog" aria-modal="true" aria-labelledby="folioModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title" id="folioModalTitle">会话图册 · 蓝晒标本</div>
+      <button class="mini-act" id="btnCloseFolio" type="button">关闭</button>
+    </div>
+    <div class="modal-body" id="folioBody"></div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title" id="helpModalTitle">蓝晒工艺手札</div>
+      <button class="mini-act" id="btnCloseHelp" type="button">知晓</button>
+    </div>
+    <div class="modal-body">
+      <ul class="help-list">
+        <li><span class="help-num">1</span><span><strong>布景：</strong>在涂布柠檬酸铁铵的冷压棉纸上摆布半透明植物标本，可直接拖动、缩放、旋转或用<strong>白蜡遮光画笔</strong>点缀签名与星屑。</span></li>
+        <li><span class="help-num">2</span><span><strong>晒印：</strong>压合玻璃并扣上黄铜夹扣。日光与流云照射下纸面由黄绿转向深蓝；在玻璃上<strong>按住拖动</strong>可用手持遮光板局部减光。</span></li>
+        <li><span class="help-num">3</span><span><strong>冲洗：</strong>浸入白瓷水盘，轻划水面激发涟漪，黄绿铁盐化作蓝烟漂离，洁白叶脉与普鲁士蓝底色渐次显现。</span></li>
+        <li><span class="help-num">4</span><span><strong>成版：</strong>可在绿茶褐调、胡桃暗棕、松烟青墨等调色浴中二次显影，盖上日期印并导出高清博物图版 PNG。</span></li>
+      </ul>
+      <div class="hint-box" style="margin-top:4px">
+        本工坊致敬 1843 年安娜·阿特金斯（Anna Atkins）植物蓝晒图鉴。全文件零外部资源、零联网、零存储，关闭页面即复位。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ------------------------------------------------------------------
+ * Core Constants & Dimensions
+ * ------------------------------------------------------------------ */
+const SIM_W = 360;
+const SIM_H = 480;
+const PAPER_W = 600;
+const PAPER_H = 800;
+const SPEC_SIZE = 440;
+const MAX_SPECIMENS = 14;
+const COAT_MARGIN = { x: 0.085, y: 0.075 }; // feathered hand-brushed border
+
+/* Tone bath definitions: 6-stop duotone/tritone LUT from highlight paper -> shadow -> solarized */
+const TONE_BATHS = [
+  {
+    id: "prussian",
+    name: "普鲁士蓝",
+    sub: "经典铁盐正蓝",
+    swatch: "linear-gradient(135deg,#e9eff5 0%,#3a75ad 42%,#0c325e 100%)",
+    stops: [
+      [0.00, 249, 246, 238],
+      [0.18, 209, 224, 238],
+      [0.42, 74, 128, 178],
+      [0.70, 17, 68, 124],
+      [0.86, 8, 36, 72],
+      [1.00, 62, 84, 108]
+    ],
+    wetTint: [10, 34, 62],
+    plume: [28, 94, 148]
+  },
+  {
+    id: "tea",
+    name: "绿茶褐调",
+    sub: "单宁复古茶纸",
+    swatch: "linear-gradient(135deg,#f4ebd6 0%,#9b7f58 44%,#3f2e1f 100%)",
+    stops: [
+      [0.00, 246, 238, 220],
+      [0.20, 218, 201, 171],
+      [0.44, 144, 118, 86],
+      [0.72, 76, 56, 38],
+      [0.86, 46, 33, 22],
+      [1.00, 104, 92, 76]
+    ],
+    wetTint: [46, 34, 24],
+    plume: [108, 94, 68]
+  },
+  {
+    id: "walnut",
+    name: "胡桃暗棕",
+    sub: "青灰泛暖深棕",
+    swatch: "linear-gradient(135deg,#ece7df 0%,#75686b 44%,#2c2529 100%)",
+    stops: [
+      [0.00, 242, 238, 231],
+      [0.20, 199, 191, 184],
+      [0.44, 116, 104, 108],
+      [0.72, 54, 46, 52],
+      [0.86, 32, 26, 30],
+      [1.00, 92, 86, 92]
+    ],
+    wetTint: [34, 28, 34],
+    plume: [82, 72, 80]
+  },
+  {
+    id: "pine",
+    name: "松烟青墨",
+    sub: "冷冽黛绿古墨",
+    swatch: "linear-gradient(135deg,#e9f0ec 0%,#3c7072 44%,#102a2e 100%)",
+    stops: [
+      [0.00, 242, 246, 241],
+      [0.20, 194, 216, 212],
+      [0.44, 64, 118, 120],
+      [0.72, 22, 60, 66],
+      [0.86, 11, 34, 38],
+      [1.00, 74, 96, 98]
+    ],
+    wetTint: [12, 36, 40],
+    plume: [34, 96, 100]
+  }
+];
+
+/* Light sources */
+const LIGHTS = {
+  morning: { name: "晨光", note: "柔和低角晨曦", rate: 0.085, tint: "rgba(255,222,162,0.12)", clouds: false },
+  noon:    { name: "晴午", note: "直射晴午强光", rate: 0.145, tint: "rgba(255,248,225,0.09)", clouds: false },
+  cloud:   { name: "多云", note: "流云游影渐晒", rate: 0.115, tint: "rgba(210,224,238,0.10)", clouds: true },
+  uv:      { name: "UV灯箱", note: "恒定实验紫外灯", rate: 0.185, tint: "rgba(116,96,238,0.12)", clouds: false }
+};
+
+/* Precompute 256-entry RGB lookup tables for each tone bath */
+const TONE_LUTS = {};
+for (const bath of TONE_BATHS) {
+  const lut = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    let a = bath.stops[0], b = bath.stops[bath.stops.length - 1];
+    for (let s = 0; s < bath.stops.length - 1; s++) {
+      if (t >= bath.stops[s][0] && t <= bath.stops[s + 1][0]) {
+        a = bath.stops[s];
+        b = bath.stops[s + 1];
+        break;
+      }
+    }
+    const u = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
+    const k = u * u * (3 - 2 * u);
+    lut[i * 3]     = Math.round(a[1] + (b[1] - a[1]) * k);
+    lut[i * 3 + 1] = Math.round(a[2] + (b[2] - a[2]) * k);
+    lut[i * 3 + 2] = Math.round(a[3] + (b[3] - a[3]) * k);
+  }
+  TONE_LUTS[bath.id] = lut;
+}
+
+/* Specimen Catalog */
+const SPEC_DEFS = [
+  { id: "plum",       name: "腊梅",   latin: "Chimonanthus", baseScale: 1.02 },
+  { id: "ginkgo",     name: "银杏",   latin: "Ginkgo biloba", baseScale: 0.90 },
+  { id: "fern",       name: "铁线蕨", latin: "Adiantum", baseScale: 1.00 },
+  { id: "cosmos",     name: "秋英",   latin: "Cosmos", baseScale: 0.86 },
+  { id: "maple",      name: "鸡爪槭", latin: "Acer palmatum", baseScale: 0.92 },
+  { id: "eucalyptus", name: "尤加利", latin: "Eucalyptus", baseScale: 0.96 },
+  { id: "pine",       name: "松枝",   latin: "Pinus", baseScale: 0.98 },
+  { id: "feather",    name: "飞羽",   latin: "Pluma", baseScale: 0.95 },
+  { id: "citrus",     name: "橙片",   latin: "Citrus", baseScale: 0.80 },
+  { id: "moth",       name: "水青蛾", latin: "Actias", baseScale: 0.84 }
+];
+
+/* ------------------------------------------------------------------
+ * Application State (purely in-memory; zero browser storage)
+ * ------------------------------------------------------------------ */
+const state = {
+  step: "arrange", // "arrange" | "expose" | "wash" | "mount"
+  previewBlue: true,
+  tool: "move",    // "move" | "brush"
+  brushSize: 8,
+  specimens: [],
+  selectedUid: null,
+  nextUid: 1,
+  activePreset: "newyear",
+  light: "noon",
+  exposing: true,
+  expSpeed: 1,
+  expTime: 0,
+  meanDose: 0,
+  sweetNotified: false,
+  washProgress: 0,
+  oxidation: 0,
+  tone: "prussian",
+  title: "岁朝清供",
+  plateNo: 1,
+  showSeal: true,
+  soundOn: true,
+  folio: [],
+  dirtyMask: true,
+  dirtyRender: true
+};
+
+/* Interaction State */
+const ui = {
+  canvasW: 360,
+  canvasH: 480,
+  dpr: 1,
+  dragMode: null, // "move" | "transform" | "brush" | "dodge" | "wash"
+  dragStartX: 0,
+  dragStartY: 0,
+  origSpec: null,
+  dodgeActive: false,
+  dodgeX: 0.5,
+  dodgeY: 0.5,
+  lastWashX: 0,
+  lastWashY: 0,
+  lastSwishAt: 0,
+  ripples: [],
+  plumes: [],
+  toastTimer: 0,
+  rafId: 0,
+  lastTs: 0
+};
+
+/* ------------------------------------------------------------------
+ * Procedural Web Audio Foley Engine (Zero External Assets)
+ * ------------------------------------------------------------------ */
+const audio = {
+  ctx: null,
+  noiseBuf: null,
+  ensure() {
+    if (!state.soundOn) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        this.ctx = new AC();
+        const len = Math.floor(this.ctx.sampleRate * 1.2);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99 * b0 + w * 0.055;
+          b1 = 0.96 * b1 + w * 0.09;
+          b2 = 0.85 * b2 + w * 0.16;
+          d[i] = (b0 + b1 + b2 + w * 0.08) * 0.65;
+        }
+        this.noiseBuf = buf;
+      } catch (_) {
+        return null;
+      }
+    }
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  },
+  rustle(vol = 0.08) {
+    const c = this.ensure();
+    if (!c || !this.noiseBuf) return;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1600, t);
+    bp.frequency.exponentialRampToValueAtTime(2900, t + 0.09);
+    bp.Q.value = 1.4;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    src.connect(bp).connect(g).connect(c.destination);
+    src.start(t, Math.random() * 0.4, 0.13);
+  },
+  clasp() {
+    const c = this.ensure();
+    if (!c) return;
+    const t = c.currentTime;
+    // Glass lower thud
+    const o1 = c.createOscillator();
+    o1.type = "triangle";
+    o1.frequency.setValueAtTime(135, t);
+    o1.frequency.exponentialRampToValueAtTime(52, t + 0.14);
+    const g1 = c.createGain();
+    g1.gain.setValueAtTime(0.14, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    o1.connect(g1).connect(c.destination);
+    o1.start(t); o1.stop(t + 0.17);
+    // Brass latch tick
+    const o2 = c.createOscillator();
+    o2.type = "square";
+    o2.frequency.setValueAtTime(1920, t + 0.07);
+    o2.frequency.exponentialRampToValueAtTime(980, t + 0.11);
+    const g2 = c.createGain();
+    g2.gain.setValueAtTime(0.001, t + 0.07);
+    g2.gain.linearRampToValueAtTime(0.045, t + 0.076);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    o2.connect(g2).connect(c.destination);
+    o2.start(t + 0.07); o2.stop(t + 0.14);
+  },
+  splash(intensity = 0.7) {
+    const c = this.ensure();
+    if (!c || !this.noiseBuf) return;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(520 + Math.random() * 480, t);
+    bp.frequency.exponentialRampToValueAtTime(1250 + Math.random() * 600, t + 0.16);
+    bp.Q.value = 1.8;
+    const g = c.createGain();
+    const v = 0.055 * intensity;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    src.connect(bp).connect(g).connect(c.destination);
+    src.start(t, Math.random() * 0.5, 0.26);
+    if (Math.random() < 0.65) {
+      const d = c.createOscillator();
+      d.type = "sine";
+      const f0 = 620 + Math.random() * 520;
+      d.frequency.setValueAtTime(f0, t + 0.04);
+      d.frequency.exponentialRampToValueAtTime(f0 * 1.48, t + 0.11);
+      const dg = c.createGain();
+      dg.gain.setValueAtTime(0.001, t + 0.04);
+      dg.gain.linearRampToValueAtTime(0.025 * intensity, t + 0.052);
+      dg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      d.connect(dg).connect(c.destination);
+      d.start(t + 0.04); d.stop(t + 0.14);
+    }
+  },
+  chime(notes = [523.25, 659.25, 783.99]) {
+    const c = this.ensure();
+    if (!c) return;
+    const t = c.currentTime;
+    notes.forEach((f, idx) => {
+      const o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, t + idx * 0.065);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, t + idx * 0.065);
+      g.gain.linearRampToValueAtTime(0.055, t + idx * 0.065 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + idx * 0.065 + 0.72);
+      o.connect(g).connect(c.destination);
+      o.start(t + idx * 0.065);
+      o.stop(t + idx * 0.065 + 0.76);
+    });
+  }
+};
+
+/* ------------------------------------------------------------------
+ * Offscreen Buffers (Cotton Paper Texture, Brush Mask, Sim Buffers)
+ * ------------------------------------------------------------------ */
+const paperCanvas = document.createElement("canvas");
+paperCanvas.width = PAPER_W; paperCanvas.height = PAPER_H;
+
+const paperGrainSim = new Float32Array(SIM_W * SIM_H);
+const coatMaskSim = new Float32Array(SIM_W * SIM_H);
+const doseBuf = new Float32Array(SIM_W * SIM_H);
+const washBuf = new Float32Array(SIM_W * SIM_H);
+const maskBuf = new Float32Array(SIM_W * SIM_H);
+
+const maskCanvas = document.createElement("canvas");
+maskCanvas.width = SIM_W; maskCanvas.height = SIM_H;
+const maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
+
+const drawCanvas = document.createElement("canvas");
+drawCanvas.width = SIM_W; drawCanvas.height = SIM_H;
+const drawCtx = drawCanvas.getContext("2d");
+
+const simOutCanvas = document.createElement("canvas");
+simOutCanvas.width = SIM_W; simOutCanvas.height = SIM_H;
+const simOutCtx = simOutCanvas.getContext("2d");
+const simImgData = simOutCtx.createImageData(SIM_W, SIM_H);
+
+const specimenCache = new Map();
+
+/* Deterministic PRNG for organic cotton fibers & brush coating */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash2(x, y) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function smoothNoise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+  const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+
+function buildPaperAndCoat() {
+  const ctx = paperCanvas.getContext("2d");
+  const rng = mulberry32(20270101);
+  ctx.fillStyle = "#faf6ee";
+  ctx.fillRect(0, 0, PAPER_W, PAPER_H);
+
+  // Subtle cold-pressed dimples
+  for (let i = 0; i < 6500; i++) {
+    const x = rng() * PAPER_W;
+    const y = rng() * PAPER_H;
+    const r = 0.6 + rng() * 1.8;
+    const dark = rng() < 0.55;
+    ctx.fillStyle = dark ? `rgba(148,132,108,${0.018 + rng() * 0.024})` : `rgba(255,255,255,${0.03 + rng() * 0.04})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Tiny cotton rag fibers
+  ctx.lineWidth = 0.7;
+  for (let i = 0; i < 900; i++) {
+    const x = rng() * PAPER_W;
+    const y = rng() * PAPER_H;
+    const ang = rng() * Math.PI * 2;
+    const len = 4 + rng() * 12;
+    ctx.strokeStyle = rng() < 0.7 ? "rgba(130,116,96,0.05)" : "rgba(255,255,255,0.08)";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    ctx.stroke();
+  }
+
+  // Generate SIM_W x SIM_H cold-pressed grain & hand-brushed sensitizer mask
+  const mx = COAT_MARGIN.x;
+  const my = COAT_MARGIN.y;
+  for (let y = 0; y < SIM_H; y++) {
+    const v = y / (SIM_H - 1);
+    const edgeRippleL = (smoothNoise(v * 11, 1.3) - 0.5) * 0.015 + (smoothNoise(v * 46, 4.1) - 0.5) * 0.010;
+    const edgeRippleR = (smoothNoise(v * 10.5, 7.7) - 0.5) * 0.015 + (smoothNoise(v * 48, 9.2) - 0.5) * 0.010;
+    for (let x = 0; x < SIM_W; x++) {
+      const u = x / (SIM_W - 1);
+      const edgeRippleT = (smoothNoise(u * 13, 2.4) - 0.5) * 0.011 + (smoothNoise(u * 52, 6.2) - 0.5) * 0.008;
+      const edgeRippleB = (smoothNoise(u * 12, 8.9) - 0.5) * 0.011 + (smoothNoise(u * 50, 12.1) - 0.5) * 0.008;
+
+      // Crisp horizontal hake-brush dry-edge streaks
+      const streak = smoothNoise(u * 6.5, v * 82) * 0.028 + smoothNoise(u * 16, v * 26) * 0.014;
+      const bristleL = Math.pow(smoothNoise(0.3, v * 118), 1.6) * 0.030;
+      const bristleR = Math.pow(smoothNoise(3.1, v * 114), 1.6) * 0.030;
+      const left = mx + edgeRippleL - bristleL * 0.55;
+      const right = 1 - mx + edgeRippleR + bristleR * 0.55;
+      const top = my + edgeRippleT;
+      const bot = 1 - my + edgeRippleB;
+
+      const sL = Math.max(0, Math.min(1, (u - left) / 0.013));
+      const sR = Math.max(0, Math.min(1, (right - u) / 0.013));
+      const sT = Math.max(0, Math.min(1, (v - top) / 0.011));
+      const sB = Math.max(0, Math.min(1, (bot - v) / 0.011));
+      let coat = Math.min(sL, sR, sT, sB);
+      coat = coat * coat * (3 - 2 * coat);
+
+      // Subtle darker pigment pooling along hand-coated border
+      const borderBand = coat > 0.08 && coat < 0.90 ? (1 - Math.abs(coat - 0.48) * 2) * 0.09 : 0;
+      const idx = y * SIM_W + x;
+      coatMaskSim[idx] = Math.min(1, coat * (0.95 + streak * 1.15) + borderBand);
+      // Cold-pressed grain
+      const gFine = smoothNoise(x * 0.35, y * 0.35) * 0.55 + smoothNoise(x * 0.9, y * 0.9) * 0.45;
+      paperGrainSim[idx] = (gFine - 0.5) * 0.11;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Botanical & Natural Specimen Procedural Renderer
+ * Note: alpha channel encodes UV optical opacity:
+ *   1.0 = woody stems / seeds / veins (prints crisp ivory white)
+ *   0.35-0.68 = translucent petals / blades (prints icy cyan!)
+ * ------------------------------------------------------------------ */
+function renderSpecimenToCanvas(id) {
+  const c = document.createElement("canvas");
+  c.width = SPEC_SIZE;
+  c.height = SPEC_SIZE;
+  const ctx = c.getContext("2d");
+  const S = SPEC_SIZE;
+  ctx.save();
+  ctx.translate(S / 2, S / 2);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const drawWhite = (alpha) => `rgba(255,255,255,${alpha.toFixed(3)})`;
+
+  if (id === "plum") {
+    // Gnarled winter plum blossom branch (New Year 2027 centerpiece) - organic tapered segments
+    ctx.strokeStyle = drawWhite(0.96);
+    const stemPts = [
+      [-138, 148, 9.5], [-102, 112, 8.2], [-66, 74, 7.6], [-40, 32, 7.0],
+      [-6, 4, 6.2], [28, -28, 5.4], [70, -68, 4.6], [108, -110, 3.6], [148, -142, 2.4]
+    ];
+    for (let i = 0; i < stemPts.length - 1; i++) {
+      const a = stemPts[i], b = stemPts[i + 1];
+      ctx.lineWidth = (a[2] + b[2]) * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.quadraticCurveTo((a[0] + b[0]) * 0.5 + (i % 2 === 0 ? -5 : 6), (a[1] + b[1]) * 0.5 + (i % 2 === 0 ? 4 : -5), b[0], b[1]);
+      ctx.stroke();
+    }
+
+    // Secondary twigs
+    const twigs = [
+      [[-42, 42], [-115, 10], [-152, -36], 5.5],
+      [[4, 0], [82, 14], [142, 48], 5.0],
+      [[56, -54], [42, -124], [22, -172], 4.5],
+      [[-86, 98], [-44, 128], [-12, 154], 3.8],
+      [[96, -98], [134, -84], [164, -64], 3.5]
+    ];
+    for (const [p0, p1, p2, w] of twigs) {
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]);
+      ctx.stroke();
+    }
+
+    // Translucent 5-petal wax plum blossoms
+    const blossoms = [
+      [-102, -4, 34, 0.2],
+      [26, -24, 42, -0.35],
+      [96, -92, 36, 0.5],
+      [112, 30, 31, -0.6],
+      [42, -122, 28, 0.85],
+      [-48, 72, 26, -0.2]
+    ];
+    for (const [bx, by, r, rot] of blossoms) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(rot);
+      for (let k = 0; k < 5; k++) {
+        ctx.save();
+        ctx.rotate((k * Math.PI * 2) / 5);
+        // Outer soft petal
+        ctx.fillStyle = drawWhite(0.56);
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.62, r * 0.42, r * 0.54, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Inner petal thickness glow
+        ctx.fillStyle = drawWhite(0.32);
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.50, r * 0.26, r * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Delicate petal edge vein
+        ctx.strokeStyle = drawWhite(0.68);
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.14);
+        ctx.lineTo(0, -r * 0.96);
+        ctx.moveTo(0, -r * 0.34);
+        ctx.lineTo(-r * 0.22, -r * 0.72);
+        ctx.moveTo(0, -r * 0.34);
+        ctx.lineTo(r * 0.22, -r * 0.72);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Crisp calyx & radiating stamens
+      ctx.fillStyle = drawWhite(0.95);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = drawWhite(0.9);
+      ctx.lineWidth = 1.25;
+      for (let s = 0; s < 10; s++) {
+        const a = (s * Math.PI * 2) / 10 + 0.1;
+        const len = r * (0.28 + (s % 2) * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12);
+        ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+        ctx.stroke();
+        ctx.fillStyle = drawWhite(0.95);
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * len, Math.sin(a) * len, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Small closed buds
+    const buds = [[-148, -32, 9], [146, -146, 10], [20, -168, 8.5], [142, 48, 8], [164, -64, 7.5], [-16, 148, 8]];
+    for (const [bx, by, br] of buds) {
+      ctx.fillStyle = drawWhite(0.90);
+      ctx.beginPath();
+      ctx.ellipse(bx, by, br * 0.72, br, Math.atan2(by, bx) * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (id === "ginkgo") {
+    // Classic bilobed Ginkgo fan with radiating dichotomous veins
+    ctx.strokeStyle = drawWhite(0.95);
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-4, 178);
+    ctx.quadraticCurveTo(-8, 108, 0, 54);
+    ctx.stroke();
+
+    // Fan blade with central notch and subtle wavy rim
+    const drawFanPath = (scale) => {
+      ctx.beginPath();
+      ctx.moveTo(0, 56);
+      ctx.quadraticCurveTo(-78 * scale, 10 * scale, -142 * scale, -44 * scale);
+      const lobes = 28;
+      for (let i = 0; i <= lobes; i++) {
+        const u = i / lobes;
+        const ang = Math.PI * (1.17 + u * 0.66);
+        const notch = Math.exp(-Math.pow((u - 0.5) / 0.055, 2)) * 34 * scale;
+        const wave = Math.sin(u * Math.PI * 11) * 5.2 * scale + Math.sin(u * Math.PI * 23) * 2.2 * scale;
+        const rr = 196 * scale - notch + wave;
+        ctx.lineTo(Math.cos(ang) * rr, 52 + Math.sin(ang) * rr);
+      }
+      ctx.quadraticCurveTo(78 * scale, 10 * scale, 0, 56);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = drawWhite(0.46);
+    drawFanPath(1.0);
+    ctx.fill();
+
+    ctx.fillStyle = drawWhite(0.26);
+    drawFanPath(0.84);
+    ctx.fill();
+
+    // Dichotomous radiating veins
+    ctx.save();
+    drawFanPath(0.99);
+    ctx.clip();
+    for (let i = 0; i <= 26; i++) {
+      const u = i / 26;
+      const ang = Math.PI * (1.18 + u * 0.64);
+      const spread = Math.sin((u - 0.5) * Math.PI) * 0.06;
+      ctx.strokeStyle = drawWhite(0.68);
+      ctx.lineWidth = i % 3 === 0 ? 1.55 : 0.95;
+      ctx.beginPath();
+      ctx.moveTo(0, 56);
+      ctx.quadraticCurveTo(
+        Math.cos(ang - spread) * 102,
+        52 + Math.sin(ang - spread) * 102,
+        Math.cos(ang) * 204,
+        52 + Math.sin(ang) * 204
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = drawWhite(0.76);
+    ctx.lineWidth = 1.4;
+    drawFanPath(1.0);
+    ctx.stroke();
+  } else if (id === "fern") {
+    // Graceful arching Maidenhair fern frond
+    const pts = [];
+    for (let i = 0; i <= 32; i++) {
+      const t = i / 32;
+      const x = -55 + Math.sin(t * 2.1) * 78 + t * 48;
+      const y = 178 - t * 340;
+      pts.push([x, y]);
+    }
+    ctx.strokeStyle = drawWhite(0.95);
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+
+    const drawPinna = (px, py, size, angle, side) => {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      // Hair-thin petiole
+      ctx.strokeStyle = drawWhite(0.88);
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(side * size * 0.62, -size * 0.16);
+      ctx.stroke();
+
+      ctx.translate(side * size * 0.62, -size * 0.16);
+      ctx.rotate(side * -0.25);
+      // Asymmetric delicate fan leaflet
+      ctx.fillStyle = drawWhite(0.56);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      const r = size * 0.72;
+      ctx.lineTo(side * r * 0.86, -r * 0.45);
+      for (let k = 0; k <= 5; k++) {
+        const uu = k / 5;
+        const a = side > 0 ? (-0.95 + uu * 1.1) : (Math.PI + 0.95 - uu * 1.1);
+        const rr = r * (0.94 + Math.sin(uu * Math.PI * 5) * 0.14);
+        ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr - r * 0.12);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = drawWhite(0.75);
+      ctx.lineWidth = 0.85;
+      for (let k = 1; k <= 4; k++) {
+        const uu = k / 5;
+        const a = side > 0 ? (-0.9 + uu * 1.0) : (Math.PI + 0.9 - uu * 1.0);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9 - r * 0.1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    for (let i = 6; i <= 30; i += 2) {
+      const t = i / 32;
+      const [px, py] = pts[i];
+      const sz = 24 + Math.sin(t * Math.PI) * 32;
+      drawPinna(px, py, sz, -0.22 + t * 0.28, -1);
+      if (i + 1 < pts.length) {
+        const [px2, py2] = pts[i + 1];
+        drawPinna(px2, py2, sz * 0.94, 0.22 - t * 0.12, 1);
+      }
+    }
+    // Crown tip leaflet
+    const tip = pts[pts.length - 1];
+    drawPinna(tip[0], tip[1], 24, -0.95, 1);
+  } else if (id === "cosmos") {
+    // Graceful Cosmos flower with 8 notched translucent petals + lacy leaves
+    ctx.strokeStyle = drawWhite(0.95);
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(22, 182);
+    ctx.quadraticCurveTo(32, 84, -4, -36);
+    ctx.stroke();
+
+    // Feathery cosmos foliage along lower stem
+    const leaves = [
+      [18, 92, -1, 0.55],
+      [20, 62, 1, -0.45],
+      [8, 128, -1, 0.72]
+    ];
+    for (const [lx, ly, side, ang] of leaves) {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(ang);
+      ctx.strokeStyle = drawWhite(0.84);
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(side * 66, -12);
+      ctx.stroke();
+      for (let k = 1; k <= 4; k++) {
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(side * k * 14, -k * 2.2);
+        ctx.lineTo(side * (k * 14 + 14), -22 - k * 3);
+        ctx.moveTo(side * k * 14, -k * 2.2);
+        ctx.lineTo(side * (k * 14 + 12), 14 - k * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(-4, -42);
+    for (let k = 0; k < 8; k++) {
+      ctx.save();
+      ctx.rotate((k * Math.PI * 2) / 8 + 0.18);
+      ctx.fillStyle = drawWhite(0.50);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-24, -42, -32, -96, -14, -112);
+      ctx.lineTo(-4, -104);
+      ctx.lineTo(0, -115);
+      ctx.lineTo(6, -104);
+      ctx.lineTo(14, -112);
+      ctx.bezierCurveTo(32, -96, 24, -42, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fluted petal veins
+      ctx.strokeStyle = drawWhite(0.70);
+      ctx.lineWidth = 0.95;
+      for (const ox of [-10, -4, 4, 10]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.quadraticCurveTo(ox * 1.1, -60, ox * 1.15, -105);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Dense textured disc center
+    ctx.fillStyle = drawWhite(0.96);
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    for (let i = 0; i < 42; i++) {
+      const a = i * 2.39996;
+      const rr = Math.sqrt(i / 42) * 20;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (id === "maple") {
+    // 7-lobed Japanese Maple (Acer palmatum)
+    ctx.strokeStyle = drawWhite(0.96);
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(8, 178);
+    ctx.quadraticCurveTo(-6, 118, 0, 56);
+    ctx.stroke();
+
+    const lobes = [
+      [-1.78, 86, 0.24],
+      [-1.24, 134, 0.27],
+      [-0.64, 168, 0.28],
+      [0.0,   192, 0.29],
+      [0.64,  166, 0.28],
+      [1.24,  132, 0.27],
+      [1.78,  84,  0.24]
+    ];
+    ctx.save();
+    ctx.translate(0, 52);
+    for (const [ang, len, spread] of lobes) {
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.fillStyle = drawWhite(0.58);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      const steps = 10;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const w = Math.sin(t * Math.PI * 0.96) * len * spread * (1 - t * 0.25);
+        const saw = (i % 2 === 0 ? 4.5 : -3.5) * (1 - t * 0.5);
+        ctx.lineTo(-w + saw, -t * len);
+      }
+      ctx.lineTo(0, -len - 8);
+      for (let i = steps; i >= 1; i--) {
+        const t = i / steps;
+        const w = Math.sin(t * Math.PI * 0.96) * len * spread * (1 - t * 0.25);
+        const saw = (i % 2 === 0 ? 4.5 : -3.5) * (1 - t * 0.5);
+        ctx.lineTo(w - saw, -t * len);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Central lobe vein & tiny lateral veins
+      ctx.strokeStyle = drawWhite(0.86);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -len + 4);
+      ctx.stroke();
+      ctx.lineWidth = 0.85;
+      for (let i = 2; i <= 7; i++) {
+        const y = -len * (i / 9);
+        const vw = Math.sin((i / 9) * Math.PI) * len * spread * 0.72;
+        ctx.beginPath();
+        ctx.moveTo(0, y); ctx.lineTo(-vw, y - 10);
+        ctx.moveTo(0, y); ctx.lineTo(vw, y - 10);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle = drawWhite(0.88);
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (id === "eucalyptus") {
+    // Bowed Eucalyptus branch with opposite silver-dollar rounded leaves
+    const curvePt = (t) => {
+      const x = -28 + Math.sin(t * 2.5) * 44;
+      const y = 178 - t * 348;
+      return [x, y];
+    };
+    ctx.strokeStyle = drawWhite(0.95);
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 30; i++) {
+      const [x, y] = curvePt(i / 30);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const nodes = [0.20, 0.36, 0.52, 0.68, 0.84];
+    nodes.forEach((t, idx) => {
+      const [x, y] = curvePt(t);
+      const r = 42 - idx * 4.5;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(x + side * (r * 0.86 + 5), y - 6 + (side < 0 ? 5 : -5));
+        ctx.rotate(side * (0.28 + idx * 0.04));
+        ctx.fillStyle = drawWhite(0.62);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.92, r * 0.78, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = drawWhite(0.28);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.66, r * 0.54, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = drawWhite(0.84);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(-side * r * 0.82, 0);
+        ctx.lineTo(side * r * 0.65, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+    // Terminal leaf
+    const [tx, ty] = curvePt(0.96);
+    ctx.save();
+    ctx.translate(tx, ty - 14);
+    ctx.fillStyle = drawWhite(0.62);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 26, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (id === "pine") {
+    // Sculpted Pine needle sprays + layered cone
+    ctx.strokeStyle = drawWhite(0.96);
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(-40, 178);
+    ctx.quadraticCurveTo(-8, 86, 20, -24);
+    ctx.stroke();
+
+    // Fine radiating needle fans
+    const tufts = [[-16, 84, -0.5], [14, -4, 0.1], [-2, 34, -0.9], [16, -24, 0.7]];
+    for (const [tx, ty, baseAng] of tufts) {
+      for (let i = -9; i <= 9; i++) {
+        const a = -Math.PI / 2 + baseAng + i * 0.088;
+        const len = 128 + (i % 3) * 18;
+        ctx.strokeStyle = drawWhite(i % 2 === 0 ? 0.90 : 0.72);
+        ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.7;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.quadraticCurveTo(
+          tx + Math.cos(a + 0.06) * len * 0.55,
+          ty + Math.sin(a + 0.06) * len * 0.55,
+          tx + Math.cos(a) * len,
+          ty + Math.sin(a) * len
+        );
+        ctx.stroke();
+      }
+    }
+
+    // Layered pine cone silhouette
+    ctx.save();
+    ctx.translate(48, 62);
+    ctx.rotate(0.45);
+    for (let row = 0; row < 6; row++) {
+      const y = -54 + row * 18;
+      const cnt = Math.round(3 + Math.sin((row / 5) * Math.PI) * 2.5);
+      for (let j = 0; j < cnt; j++) {
+        const x = (j - (cnt - 1) / 2) * 18;
+        ctx.fillStyle = drawWhite(row % 2 === 0 ? 0.94 : 0.78);
+        ctx.beginPath();
+        ctx.ellipse(x, y, 13, 18, (x * 0.012), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,0.18)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  } else if (id === "feather") {
+    // Airy bird quill feather with individually traced translucent barbs
+    const rachis = (t) => [Math.sin(t * 1.9) * 32 - 8, 184 - t * 366];
+    ctx.strokeStyle = drawWhite(0.96);
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const [x, y] = rachis(t);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Soft vane backdrop
+    for (let i = 0; i < 66; i++) {
+      const t = 0.22 + (i / 66) * 0.76;
+      const [x, y] = rachis(t);
+      const env = Math.sin(((t - 0.2) / 0.8) * Math.PI);
+      const leftLen = (48 + env * 52) * (t < 0.36 ? 0.75 + (t - 0.22) * 1.8 : 1);
+      const rightLen = (32 + env * 36);
+      const gap = (i % 19 === 0 || i % 29 === 0) ? 0.2 : 0;
+
+      ctx.strokeStyle = drawWhite(0.54 + env * 0.16);
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x - leftLen * 0.55, y - 10, x - leftLen, y - 24 + gap * 20);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + rightLen * 0.55, y - 9, x + rightLen, y - 20);
+      ctx.stroke();
+    }
+    // Fluffy downy barbs near base
+    for (let i = 0; i < 16; i++) {
+      const t = 0.14 + (i / 16) * 0.13;
+      const [x, y] = rachis(t);
+      ctx.strokeStyle = drawWhite(0.40);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x - 24, y + 6, x - 38 + (i % 3) * 8, y - 12);
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 22, y + 4, x + 32 - (i % 3) * 6, y - 14);
+      ctx.stroke();
+    }
+  } else if (id === "citrus") {
+    // Backlit dried orange slice showing luminous radial pulp segments
+    const R = 148;
+    // Outer rind
+    ctx.fillStyle = drawWhite(0.92);
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.fill();
+    // Inner translucent flesh cavity
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(0, 0, R - 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+
+    // Pith ring + delicate translucent segments
+    ctx.fillStyle = drawWhite(0.76);
+    ctx.beginPath();
+    ctx.arc(0, 0, R - 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    const segs = 10;
+    for (let k = 0; k < segs; k++) {
+      const a0 = (k * Math.PI * 2) / segs + 0.055;
+      const a1 = ((k + 1) * Math.PI * 2) / segs - 0.055;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.moveTo(Math.cos((a0 + a1) / 2) * 18, Math.sin((a0 + a1) / 2) * 18);
+      ctx.arc(0, 0, R - 26, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = drawWhite(0.30);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos((a0 + a1) / 2) * 18, Math.sin((a0 + a1) / 2) * 18);
+      ctx.arc(0, 0, R - 26, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tiny pulp vesicles
+      const rng = mulberry32(800 + k * 31);
+      ctx.fillStyle = drawWhite(0.28);
+      for (let j = 0; j < 26; j++) {
+        const ra = a0 + 0.04 + rng() * (a1 - a0 - 0.08);
+        const rr = 32 + rng() * (R - 66);
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(ra) * rr, Math.sin(ra) * rr, 6.5, 2.6, ra, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Occasional crisp seed teardrop
+      if (k === 1 || k === 4 || k === 7) {
+        const ma = (a0 + a1) / 2;
+        ctx.fillStyle = drawWhite(0.96);
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(ma) * 44, Math.sin(ma) * 44, 10, 5.5, ma, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // Starry white central pith
+    ctx.fillStyle = drawWhite(0.92);
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (id === "moth") {
+    // Graceful Luna Moth (Actias) with flowing hindwing tails & translucent eyespots
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+
+      // Forewing
+      ctx.fillStyle = drawWhite(0.56);
+      ctx.beginPath();
+      ctx.moveTo(6, -12);
+      ctx.bezierCurveTo(68, -72, 164, -92, 174, -52);
+      ctx.bezierCurveTo(154, -14, 128, 22, 86, 26);
+      ctx.bezierCurveTo(44, 28, 18, 16, 6, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Thickened leading costal margin
+      ctx.strokeStyle = drawWhite(0.90);
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(8, -14);
+      ctx.quadraticCurveTo(88, -82, 170, -54);
+      ctx.stroke();
+
+      // Hindwing with iconic curved swallowtail
+      ctx.fillStyle = drawWhite(0.52);
+      ctx.beginPath();
+      ctx.moveTo(6, 6);
+      ctx.bezierCurveTo(62, 10, 96, 42, 88, 92);
+      ctx.bezierCurveTo(82, 128, 108, 162, 86, 188);
+      ctx.bezierCurveTo(72, 166, 62, 134, 48, 102);
+      ctx.bezierCurveTo(28, 86, 14, 52, 6, 26);
+      ctx.closePath();
+      ctx.fill();
+
+      // Translucent wing veins
+      ctx.strokeStyle = drawWhite(0.76);
+      ctx.lineWidth = 1.15;
+      for (const [ex, ey] of [[126, -34], [116, -6], [88, 16]]) {
+        ctx.beginPath();
+        ctx.moveTo(14, -4);
+        ctx.quadraticCurveTo(ex * 0.55, ey * 0.5 - 6, ex, ey);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(12, 18); ctx.quadraticCurveTo(56, 48, 76, 98);
+      ctx.moveTo(12, 20); ctx.quadraticCurveTo(38, 62, 46, 98);
+      ctx.stroke();
+
+      // Eyespots (translucent ocelli)
+      for (const [ox, oy, rr] of [[92, -32, 14], [48, 60, 12]]) {
+        ctx.fillStyle = drawWhite(0.95);
+        ctx.beginPath(); ctx.arc(ox, oy, rr, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath(); ctx.arc(ox, oy, rr * 0.52, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = drawWhite(0.32);
+        ctx.beginPath(); ctx.arc(ox, oy, rr * 0.52, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = drawWhite(0.92);
+        ctx.beginPath(); ctx.arc(ox, oy, rr * 0.22, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Feathered antennae
+      ctx.strokeStyle = drawWhite(0.92);
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(5, -24);
+      ctx.quadraticCurveTo(18, -62, 40, -76);
+      ctx.stroke();
+      ctx.lineWidth = 1.0;
+      for (let k = 1; k <= 9; k++) {
+        const t = k / 10;
+        const ax = 5 + t * 32;
+        const ay = -24 - t * 50;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay); ctx.lineTo(ax - 7, ay - 6);
+        ctx.moveTo(ax, ay); ctx.lineTo(ax + 7, ay - 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Thorax & fuzzy abdomen
+    ctx.fillStyle = drawWhite(0.96);
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 12, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, -24, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+  return c;
+}
+
+function getSpecimenCanvas(id) {
+  if (!specimenCache.has(id)) {
+    specimenCache.set(id, renderSpecimenToCanvas(id));
+  }
+  return specimenCache.get(id);
+}
+
+/* ------------------------------------------------------------------
+ * Mask Compositing & Simulation Math
+ * ------------------------------------------------------------------ */
+function rebuildMask() {
+  maskCtx.clearRect(0, 0, SIM_W, SIM_H);
+
+  // Draw specimens in layer order
+  for (const sp of state.specimens) {
+    const img = getSpecimenCanvas(sp.id);
+    const sz = Math.min(SIM_W, SIM_H) * 0.72 * sp.scale;
+    maskCtx.save();
+    maskCtx.translate(sp.x * SIM_W, sp.y * SIM_H);
+    maskCtx.rotate((sp.rot * Math.PI) / 180);
+    maskCtx.scale(sp.flip ? -1 : 1, 1);
+    maskCtx.globalAlpha = sp.opacity;
+    maskCtx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
+    maskCtx.restore();
+  }
+
+  // Layer optional freehand opaque wax strokes
+  maskCtx.save();
+  maskCtx.globalAlpha = 1;
+  maskCtx.drawImage(drawCanvas, 0, 0);
+  maskCtx.restore();
+
+  const px = maskCtx.getImageData(0, 0, SIM_W, SIM_H).data;
+  for (let i = 0; i < SIM_W * SIM_H; i++) {
+    maskBuf[i] = px[i * 4 + 3] / 255;
+  }
+  state.dirtyMask = false;
+  state.dirtyRender = true;
+}
+
+/* Map photochemical UV dose + wash state to RGB pixel buffer */
+function composeSimBuffer(mode) {
+  const lut = TONE_LUTS[state.tone] || TONE_LUTS.prussian;
+  const bath = TONE_BATHS.find(b => b.id === state.tone) || TONE_BATHS[0];
+  const data = simImgData.data;
+
+  const isPreview = mode === "arrange" && state.previewBlue;
+  const isRawArrange = mode === "arrange" && !state.previewBlue;
+  const isExpose = mode === "expose";
+  const isWash = mode === "wash";
+  const isMount = mode === "mount";
+
+  for (let i = 0; i < SIM_W * SIM_H; i++) {
+    const coat = coatMaskSim[i];
+    const grain = paperGrainSim[i];
+    const m = maskBuf[i]; // 0 = open UV, 1 = fully opaque specimen
+
+    // Base raw cold-pressed cotton paper RGB
+    const baseR = 250 + grain * 42;
+    const baseG = 246 + grain * 40;
+    const baseB = 237 + grain * 36;
+
+    if (coat < 0.004) {
+      data[i * 4]     = Math.max(0, Math.min(255, baseR));
+      data[i * 4 + 1] = Math.max(0, Math.min(255, baseG));
+      data[i * 4 + 2] = Math.max(0, Math.min(255, baseB));
+      data[i * 4 + 3] = 255;
+      continue;
+    }
+
+    let r = baseR, g = baseG, b = baseB;
+
+    if (isPreview) {
+      // Gorgeous instant Prussian cyanotype preview in Arrange mode
+      const previewDose = Math.max(0, Math.min(1, 0.72 * (1 - m * 0.94)));
+      const li = Math.round(previewDose * 255) * 3;
+      const tr = lut[li], tg = lut[li + 1], tb = lut[li + 2];
+      r = baseR + (tr - baseR) * coat + grain * 24;
+      g = baseG + (tg - baseG) * coat + grain * 24;
+      b = baseB + (tb - baseB) * coat + grain * 24;
+    } else if (isRawArrange) {
+      // Fresh lime-olive ferric ammonium citrate coating with translucent specimen shadow hint
+      const citR = 204 - m * 10 + grain * 26;
+      const citG = 197 - m * 6  + grain * 26;
+      const citB = 114 + m * 22 + grain * 18;
+      r = baseR + (citR - baseR) * coat;
+      g = baseG + (citG - baseG) * coat;
+      b = baseB + (citB - baseB) * coat;
+    } else if (isExpose) {
+      // Unwashed sensitizer darkening live: olive-gold -> bronze sage -> steel indigo -> solarized silver
+      const d = Math.max(0, Math.min(1, doseBuf[i]));
+      let er, eg, eb;
+      if (d < 0.35) {
+        const u = d / 0.35;
+        er = 205 + (142 - 205) * u;
+        eg = 197 + (152 - 197) * u;
+        eb = 114 + (112 - 114) * u;
+      } else if (d < 0.72) {
+        const u = (d - 0.35) / 0.37;
+        er = 142 + (46 - 142) * u;
+        eg = 152 + (82 - 152) * u;
+        eb = 112 + (114 - 112) * u;
+      } else if (d < 0.88) {
+        const u = (d - 0.72) / 0.16;
+        er = 46 + (34 - 46) * u;
+        eg = 82 + (58 - 82) * u;
+        eb = 114 + (92 - 114) * u;
+      } else {
+        const u = (d - 0.88) / 0.12;
+        er = 34 + (98 - 34) * u;
+        eg = 58 + (112 - 58) * u;
+        eb = 92 + (128 - 92) * u;
+      }
+      r = baseR + (er - baseR) * coat + grain * 22;
+      g = baseG + (eg - baseG) * coat + grain * 22;
+      b = baseB + (eb - baseB) * coat + grain * 22;
+    } else if (isWash) {
+      // Real-time rinsing: residual ferric olive washes away revealing luminous oxidized tone LUT!
+      const d = Math.max(0, Math.min(1, doseBuf[i]));
+      const w = washBuf[i]; // 1 = unwashed yellow-olive, 0 = crystal washed!
+      const li = Math.round(d * 255) * 3;
+      // Wet-paper darkening + progressive oxidation brightening
+      const ox = 0.88 + 0.12 * state.oxidation;
+      const tr = lut[li] * ox + bath.wetTint[0] * (1 - ox) * 0.4;
+      const tg = lut[li + 1] * ox + bath.wetTint[1] * (1 - ox) * 0.4;
+      const tb = lut[li + 2] * ox + bath.wetTint[2] * (1 - ox) * 0.4;
+
+      // Olive haze color during rinse
+      const ur = 198 * (1 - d * 0.55) + 46 * (d * 0.55);
+      const ug = 192 * (1 - d * 0.48) + 86 * (d * 0.48);
+      const ub = 104 * (1 - d * 0.52) + 96 * (d * 0.52);
+
+      const mixR = tr + (ur - tr) * (w * 0.88);
+      const mixG = tg + (ug - tg) * (w * 0.88);
+      const mixB = tb + (ub - tb) * (w * 0.88);
+
+      r = baseR + (mixR - baseR) * coat + grain * 20;
+      g = baseG + (mixG - baseG) * coat + grain * 20;
+      b = baseB + (mixB - baseB) * coat + grain * 20;
+    } else if (isMount) {
+      // Finished dried archival herbarium print with full tone LUT & rich cotton grain
+      const d = Math.max(0, Math.min(1, doseBuf[i]));
+      const li = Math.round(d * 255) * 3;
+      const tr = lut[li], tg = lut[li + 1], tb = lut[li + 2];
+      // Slight residual tint if user pulled very early from wash
+      const w = washBuf[i] * 0.25;
+      const mr = tr + (212 - tr) * w;
+      const mg = tg + (206 - tg) * w;
+      const mb = tb + (152 - tb) * w;
+      r = baseR + (mr - baseR) * coat + grain * 26;
+      g = baseG + (mg - baseG) * coat + grain * 26;
+      b = baseB + (mb - baseB) * coat + grain * 26;
+    }
+
+    data[i * 4]     = Math.max(0, Math.min(255, r));
+    data[i * 4 + 1] = Math.max(0, Math.min(255, g));
+    data[i * 4 + 2] = Math.max(0, Math.min(255, b));
+    data[i * 4 + 3] = 255;
+  }
+
+  simOutCtx.putImageData(simImgData, 0, 0);
+  state.dirtyRender = false;
+}
+
+/* ------------------------------------------------------------------
+ * Presets & Specimen Helpers
+ * ------------------------------------------------------------------ */
+function getSpecDef(id) {
+  return SPEC_DEFS.find(d => d.id === id) || SPEC_DEFS[0];
+}
+
+function getSelectedSpec() {
+  return state.specimens.find(s => s.uid === state.selectedUid) || null;
+}
+
+function addSpecimen(id, opts = {}) {
+  if (state.specimens.length >= MAX_SPECIMENS) {
+    showToast(`画纸最多摆布 ${MAX_SPECIMENS} 件标本`);
+    return null;
+  }
+  const def = getSpecDef(id);
+  const sp = {
+    uid: state.nextUid++,
+    id: def.id,
+    x: opts.x !== undefined ? opts.x : 0.42 + (Math.random() - 0.5) * 0.24,
+    y: opts.y !== undefined ? opts.y : 0.46 + (Math.random() - 0.5) * 0.24,
+    scale: opts.scale !== undefined ? opts.scale : def.baseScale,
+    rot: opts.rot !== undefined ? opts.rot : Math.round((Math.random() - 0.5) * 32),
+    opacity: opts.opacity !== undefined ? opts.opacity : 0.96,
+    flip: !!opts.flip
+  };
+  state.specimens.push(sp);
+  state.selectedUid = sp.uid;
+  state.dirtyMask = true;
+  syncInspector();
+  updateSpecCount();
+  return sp;
+}
+
+function applyPreset(key, silent = false) {
+  state.activePreset = key;
+  drawCtx.clearRect(0, 0, SIM_W, SIM_H);
+  state.specimens = [];
+  if (key === "newyear") {
+    addSpecimen("plum",   { x: 0.47, y: 0.34, scale: 1.00, rot: -10, opacity: 0.98 });
+    addSpecimen("ginkgo", { x: 0.68, y: 0.72, scale: 0.68, rot: 22,  opacity: 0.92 });
+    addSpecimen("fern",   { x: 0.27, y: 0.69, scale: 0.76, rot: -16, opacity: 0.90 });
+    state.title = "岁朝清供";
+  } else if (key === "forest") {
+    addSpecimen("fern",   { x: 0.34, y: 0.44, scale: 1.06, rot: -12, opacity: 0.96 });
+    addSpecimen("citrus", { x: 0.66, y: 0.72, scale: 0.62, rot: 14,  opacity: 0.96 });
+    addSpecimen("moth",   { x: 0.66, y: 0.32, scale: 0.66, rot: -18, opacity: 0.94 });
+    state.title = "林间光斑";
+  } else if (key === "autumn") {
+    addSpecimen("maple",      { x: 0.48, y: 0.34, scale: 0.88, rot: -14, opacity: 0.96 });
+    addSpecimen("eucalyptus", { x: 0.28, y: 0.66, scale: 0.86, rot: 12,  opacity: 0.94 });
+    addSpecimen("feather",    { x: 0.68, y: 0.68, scale: 0.82, rot: 26,  opacity: 0.94 });
+    state.title = "秋水长天";
+  } else if (key === "clear") {
+    state.selectedUid = null;
+    state.title = "素纸待晒";
+  }
+  if (key !== "clear" && state.specimens.length > 0) {
+    state.selectedUid = silent ? null : state.specimens[0].uid;
+  }
+  document.querySelectorAll("#presetRow .chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.preset === key);
+  });
+  syncTitleUI();
+  syncInspector();
+  updateSpecCount();
+  state.dirtyMask = true;
+  if (!silent) audio.rustle(0.075);
+}
+
+/* ------------------------------------------------------------------
+ * Step Workflow Transitions
+ * ------------------------------------------------------------------ */
+function setStep(next) {
+  if (next === state.step) return;
+  const prev = state.step;
+  state.step = next;
+
+  if (next === "expose") {
+    if (prev === "arrange" || state.meanDose === 0) {
+      if (state.dirtyMask) rebuildMask();
+      doseBuf.fill(0);
+      washBuf.fill(1);
+      state.expTime = 0;
+      state.meanDose = 0;
+      state.sweetNotified = false;
+      state.exposing = true;
+      state.washProgress = 0;
+      state.oxidation = 0;
+    } else if (prev === "wash") {
+      state.exposing = true;
+    }
+    audio.clasp();
+  } else if (next === "wash") {
+    if (prev === "arrange") {
+      if (state.dirtyMask) rebuildMask();
+      fillExposureToTarget(0.72);
+      washBuf.fill(1);
+      state.washProgress = 0;
+      state.oxidation = 0;
+    } else if (prev === "expose") {
+      washBuf.fill(1);
+      state.washProgress = 0;
+      state.oxidation = 0;
+    }
+    ui.ripples.length = 0;
+    ui.plumes.length = 0;
+    spawnRipple(0.5, 0.5, 1.0);
+    spawnWashPlumes(0.5, 0.5, 18);
+    audio.splash(0.9);
+  } else if (next === "mount") {
+    if (prev === "arrange") {
+      if (state.dirtyMask) rebuildMask();
+      fillExposureToTarget(0.72);
+      washBuf.fill(0);
+      state.washProgress = 1;
+      state.oxidation = 1;
+    } else if (prev === "expose") {
+      washBuf.fill(0);
+      state.washProgress = 1;
+      state.oxidation = 1;
+    } else if (prev === "wash") {
+      state.oxidation = 1;
+      if (state.washProgress > 0.72) {
+        for (let i = 0; i < washBuf.length; i++) washBuf[i] *= 0.15;
+        state.washProgress = 0.96;
+      }
+    }
+    audio.chime([523.25, 659.25, 783.99]);
+  } else if (next === "arrange") {
+    state.dirtyMask = true;
+    audio.rustle(0.06);
+  }
+
+  state.dirtyRender = true;
+  syncStepUI();
+}
+
+function fillExposureToTarget(target = 0.72) {
+  let sum = 0, cnt = 0;
+  for (let i = 0; i < SIM_W * SIM_H; i++) {
+    const trans = Math.max(0.03, 1 - maskBuf[i] * 0.95);
+    const d = Math.min(1, target * trans);
+    doseBuf[i] = d;
+    if (coatMaskSim[i] > 0.5 && maskBuf[i] < 0.08) {
+      sum += d; cnt++;
+    }
+  }
+  state.meanDose = cnt ? sum / cnt : target;
+  state.dirtyRender = true;
+  syncExposureUI();
+}
+
+/* ------------------------------------------------------------------
+ * Real-Time Simulation Step (Exposure & Water Wash)
+ * ------------------------------------------------------------------ */
+function stepExposure(dt) {
+  if (!state.exposing) return;
+  const light = LIGHTS[state.light] || LIGHTS.noon;
+  const stepDt = dt * state.expSpeed;
+  state.expTime += stepDt;
+
+  const baseRate = light.rate * stepDt;
+  const useClouds = light.clouds;
+  const tCloud = state.expTime * 0.36;
+
+  const dodgeOn = ui.dodgeActive;
+  const dx0 = ui.dodgeX * SIM_W;
+  const dy0 = ui.dodgeY * SIM_H;
+  const drOuter = Math.min(SIM_W, SIM_H) * 0.25;
+  const drInner = drOuter * 0.52;
+
+  let sum = 0, cnt = 0;
+  for (let y = 0; y < SIM_H; y++) {
+    const vy = y / SIM_H;
+    const rowOff = y * SIM_W;
+    const morningGrad = state.light === "morning" ? (0.82 + 0.34 * (1 - vy)) : 1.0;
+
+    for (let x = 0; x < SIM_W; x++) {
+      const i = rowOff + x;
+      if (coatMaskSim[i] < 0.02) continue;
+
+      let mod = morningGrad;
+      if (useClouds) {
+        const cn = smoothNoise(x * 0.015 + tCloud, y * 0.015 - tCloud * 0.45);
+        mod *= 0.35 + 0.95 * cn;
+      }
+      if (dodgeOn) {
+        const dd = Math.hypot(x - dx0, y - dy0);
+        if (dd < drOuter) {
+          const block = dd <= drInner ? 0.92 : 0.92 * (1 - (dd - drInner) / (drOuter - drInner));
+          mod *= (1 - block);
+        }
+      }
+
+      const trans = Math.max(0.025, 1 - maskBuf[i] * 0.95);
+      const next = Math.min(1, doseBuf[i] + baseRate * mod * trans);
+      doseBuf[i] = next;
+
+      if (coatMaskSim[i] > 0.55 && maskBuf[i] < 0.08 && ((x + y) & 3) === 0) {
+        sum += next; cnt++;
+      }
+    }
+  }
+
+  state.meanDose = cnt ? sum / cnt : state.meanDose;
+  if (!state.sweetNotified && state.meanDose >= 0.68) {
+    state.sweetNotified = true;
+    showToast("已进入黄金曝光区，可点击「掀盖冲洗」");
+    audio.chime([587.33, 880.0]);
+  }
+  state.dirtyRender = true;
+  syncExposureUI();
+}
+
+function agitateWashAt(nx, ny, radius = 0.24, power = 0.28) {
+  const cx = nx * SIM_W;
+  const cy = ny * SIM_H;
+  const rad = Math.min(SIM_W, SIM_H) * radius;
+  const r2 = rad * rad;
+  const y0 = Math.max(0, Math.floor(cy - rad));
+  const y1 = Math.min(SIM_H - 1, Math.ceil(cy + rad));
+  const x0 = Math.max(0, Math.floor(cx - rad));
+  const x1 = Math.min(SIM_W - 1, Math.ceil(cx + rad));
+
+  for (let y = y0; y <= y1; y++) {
+    const dy = y - cy;
+    const rowOff = y * SIM_W;
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < r2) {
+        const k = (1 - d2 / r2) * power;
+        const idx = rowOff + x;
+        washBuf[idx] = Math.max(0, washBuf[idx] - k);
+      }
+    }
+  }
+  state.dirtyRender = true;
+}
+
+function spawnRipple(nx, ny, strength = 0.8) {
+  if (ui.ripples.length > 26) ui.ripples.shift();
+  ui.ripples.push({ x: nx, y: ny, r: 0.015, maxR: 0.22 + strength * 0.26, a: 0.55 * strength });
+}
+
+function spawnWashPlumes(nx, ny, count = 8) {
+  const bath = TONE_BATHS.find(b => b.id === state.tone) || TONE_BATHS[0];
+  const remain = Math.max(0.08, 1 - state.washProgress);
+  for (let i = 0; i < count; i++) {
+    if (ui.plumes.length > 110) ui.plumes.shift();
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 0.04 + Math.random() * 0.14;
+    const yellowMix = remain * (0.4 + Math.random() * 0.45);
+    const pr = Math.round(bath.plume[0] * (1 - yellowMix) + 178 * yellowMix);
+    const pg = Math.round(bath.plume[1] * (1 - yellowMix) + 186 * yellowMix);
+    const pb = Math.round(bath.plume[2] * (1 - yellowMix) + 92 * yellowMix);
+    ui.plumes.push({
+      x: nx + (Math.random() - 0.5) * 0.08,
+      y: ny + (Math.random() - 0.5) * 0.08,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      r: 0.045 + Math.random() * 0.085,
+      a: (0.28 + Math.random() * 0.25) * remain,
+      life: 1.0,
+      color: [pr, pg, pb]
+    });
+  }
+}
+
+function stepWash(dt) {
+  const autoClear = 0.095 * dt;
+  let remSum = 0, cnt = 0;
+  for (let i = 0; i < SIM_W * SIM_H; i++) {
+    if (washBuf[i] > 0) {
+      washBuf[i] = Math.max(0, washBuf[i] - autoClear * (0.65 + 0.55 * (1 - coatMaskSim[i] * 0.25)));
+    }
+    if ((i & 15) === 0 && coatMaskSim[i] > 0.4) {
+      remSum += washBuf[i];
+      cnt++;
+    }
+  }
+  const nextWash = cnt ? Math.max(0, Math.min(1, 1 - remSum / cnt)) : 1;
+  const crossedClean = state.washProgress < 0.90 && nextWash >= 0.90;
+  state.washProgress = nextWash;
+  state.oxidation = Math.min(1, state.oxidation + dt * 0.12 + (nextWash > 0.65 ? dt * 0.14 : 0));
+
+  if (crossedClean) {
+    showToast("铁盐已基本漂清，可取出调色装裱");
+    audio.chime([659.25, 783.99, 1046.5]);
+  }
+
+  for (let i = ui.ripples.length - 1; i >= 0; i--) {
+    const rp = ui.ripples[i];
+    rp.r += dt * 0.34;
+    rp.a -= dt * 0.52;
+    if (rp.a <= 0.01 || rp.r >= rp.maxR) ui.ripples.splice(i, 1);
+  }
+  for (let i = ui.plumes.length - 1; i >= 0; i--) {
+    const p = ui.plumes[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.96; p.vy *= 0.96;
+    p.r += dt * 0.045;
+    p.life -= dt * 0.58;
+    if (p.life <= 0) ui.plumes.splice(i, 1);
+  }
+
+  if (Math.random() < dt * 0.7 && state.washProgress < 0.92) {
+    spawnRipple(0.2 + Math.random() * 0.6, 0.2 + Math.random() * 0.6, 0.35);
+  }
+
+  state.dirtyRender = true;
+  syncWashUI();
+}
+
+/* ------------------------------------------------------------------
+ * Stage Canvas Renderer
+ * ------------------------------------------------------------------ */
+const stageCanvas = document.getElementById("stageCanvas");
+const stageCtx = stageCanvas.getContext("2d");
+
+function getTransformHandlePos(sp) {
+  const sz = Math.min(ui.canvasW, ui.canvasH) * 0.72 * sp.scale;
+  const half = sz * 0.44;
+  const rad = (sp.rot * Math.PI) / 180;
+  const lx = half, ly = -half;
+  return {
+    x: sp.x * ui.canvasW + lx * Math.cos(rad) - ly * Math.sin(rad),
+    y: sp.y * ui.canvasH + lx * Math.sin(rad) + ly * Math.cos(rad),
+    cx: sp.x * ui.canvasW,
+    cy: sp.y * ui.canvasH,
+    half
+  };
+}
+
+function renderStage(ts) {
+  if (state.dirtyMask) rebuildMask();
+  if (state.dirtyRender) composeSimBuffer(state.step);
+
+  const ctx = stageCtx;
+  const W = ui.canvasW, H = ui.canvasH;
+  ctx.save();
+  ctx.setTransform(ui.dpr, 0, 0, ui.dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(simOutCanvas, 0, 0, W, H);
+
+  ctx.save();
+  ctx.globalAlpha = state.step === "expose" ? 0.14 : 0.22;
+  ctx.globalCompositeOperation = "multiply";
+  ctx.drawImage(paperCanvas, 0, 0, W, H);
+  ctx.restore();
+
+  if (state.step === "arrange") {
+    const sel = getSelectedSpec();
+    if (sel && state.tool === "move") {
+      const h = getTransformHandlePos(sel);
+      ctx.save();
+      ctx.translate(h.cx, h.cy);
+      ctx.rotate((sel.rot * Math.PI) / 180);
+      ctx.strokeStyle = state.previewBlue ? "rgba(255,252,244,0.78)" : "rgba(17,69,125,0.68)";
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(-h.half, -h.half, h.half * 2, h.half * 2);
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = "#cfab68";
+      ctx.strokeStyle = "#5a3c12";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#412a0b";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 4.3, -0.5, 2.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const sheen = ctx.createLinearGradient(0, 0, W, H);
+    sheen.addColorStop(0, "rgba(255,252,235,0.12)");
+    sheen.addColorStop(0.45, "rgba(255,252,235,0)");
+    sheen.addColorStop(1, "rgba(12,28,50,0.06)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, W, H);
+  } else if (state.step === "expose") {
+    const light = LIGHTS[state.light] || LIGHTS.noon;
+    ctx.fillStyle = light.tint;
+    ctx.fillRect(0, 0, W, H);
+
+    if (light.clouds) {
+      const cx = (Math.sin(ts * 0.00028) * 0.4 + 0.5) * W;
+      const cy = (Math.cos(ts * 0.00021) * 0.35 + 0.5) * H;
+      const cg = ctx.createRadialGradient(cx, cy, W * 0.06, cx, cy, W * 0.65);
+      cg.addColorStop(0, "rgba(38,52,72,0.22)");
+      cg.addColorStop(1, "rgba(38,52,72,0)");
+      ctx.fillStyle = cg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (ui.dodgeActive) {
+      const dx = ui.dodgeX * W;
+      const dy = ui.dodgeY * H;
+      const rr = Math.min(W, H) * 0.25;
+      const dg = ctx.createRadialGradient(dx, dy, rr * 0.45, dx, dy, rr);
+      dg.addColorStop(0, "rgba(92,70,44,0.68)");
+      dg.addColorStop(0.7, "rgba(92,70,44,0.34)");
+      dg.addColorStop(1, "rgba(92,70,44,0)");
+      ctx.fillStyle = dg;
+      ctx.beginPath();
+      ctx.arc(dx, dy, rr, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,244,218,0.62)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(dx, dy, rr * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const gx = (Math.sin(ts * 0.00035) * 0.14 + 0.28) * W;
+    const gg = ctx.createLinearGradient(gx - 60, 0, gx + 140, H);
+    gg.addColorStop(0, "rgba(255,255,255,0)");
+    gg.addColorStop(0.42, "rgba(255,255,255,0.14)");
+    gg.addColorStop(0.49, "rgba(255,255,255,0.22)");
+    gg.addColorStop(0.56, "rgba(255,255,255,0.03)");
+    gg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.38)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, W - 2, H - 2);
+  } else if (state.step === "wash") {
+    for (const p of ui.plumes) {
+      const px = p.x * W, py = p.y * H;
+      const pr = p.r * Math.min(W, H);
+      const pg = ctx.createRadialGradient(px, py, 0, px, py, pr);
+      const a = Math.max(0, p.a * p.life);
+      pg.addColorStop(0, `rgba(${p.color[0]},${p.color[1]},${p.color[2]},${a.toFixed(3)})`);
+      pg.addColorStop(1, `rgba(${p.color[0]},${p.color[1]},${p.color[2]},0)`);
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const wg = ctx.createLinearGradient(0, 0, W, H);
+    wg.addColorStop(0, "rgba(220,242,250,0.20)");
+    wg.addColorStop(0.5, "rgba(182,216,232,0.06)");
+    wg.addColorStop(1, "rgba(24,78,108,0.14)");
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, W, H);
+
+    for (const rp of ui.ripples) {
+      const rx = rp.x * W, ry = rp.y * H;
+      const rr = rp.r * Math.min(W, H);
+      ctx.strokeStyle = `rgba(255,255,255,${(rp.a * 0.85).toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (rr > 12) {
+        ctx.strokeStyle = `rgba(18,56,88,${(rp.a * 0.30).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(rx, ry, rr - 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  } else if (state.step === "mount") {
+    const mv = ctx.createLinearGradient(0, 0, 0, H);
+    mv.addColorStop(0, "rgba(22,30,40,0.05)");
+    mv.addColorStop(0.06, "rgba(0,0,0,0)");
+    mv.addColorStop(0.95, "rgba(0,0,0,0)");
+    mv.addColorStop(1, "rgba(22,30,40,0.04)");
+    ctx.fillStyle = mv;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------
+ * Pointer & Touch Interaction
+ * ------------------------------------------------------------------ */
+function getNormPt(e) {
+  const rect = stageCanvas.getBoundingClientRect();
+  return {
+    nx: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+    ny: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
+    px: e.clientX - rect.left,
+    py: e.clientY - rect.top
+  };
+}
+
+function paintBrushDot(nx, ny, prevNx = null, prevNy = null) {
+  const sx = nx * SIM_W, sy = ny * SIM_H;
+  const r = (state.brushSize / ui.canvasW) * SIM_W * 0.9;
+  drawCtx.save();
+  drawCtx.strokeStyle = "rgba(255,255,255,0.96)";
+  drawCtx.fillStyle = "rgba(255,255,255,0.96)";
+  drawCtx.lineWidth = Math.max(2, r * 2);
+  drawCtx.lineCap = "round";
+  drawCtx.lineJoin = "round";
+  if (prevNx !== null && prevNy !== null) {
+    drawCtx.beginPath();
+    drawCtx.moveTo(prevNx * SIM_W, prevNy * SIM_H);
+    drawCtx.lineTo(sx, sy);
+    drawCtx.stroke();
+  } else {
+    drawCtx.beginPath();
+    drawCtx.arc(sx, sy, Math.max(1.4, r), 0, Math.PI * 2);
+    drawCtx.fill();
+  }
+  drawCtx.restore();
+  state.dirtyMask = true;
+}
+
+let lastBrushPt = null;
+
+stageCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+stageCanvas.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  audio.ensure();
+  stageCanvas.setPointerCapture(e.pointerId);
+  const pt = getNormPt(e);
+
+  if (state.step === "arrange") {
+    if (state.tool === "brush") {
+      ui.dragMode = "brush";
+      lastBrushPt = pt;
+      paintBrushDot(pt.nx, pt.ny);
+      audio.rustle(0.035);
+      return;
+    }
+
+    const sel = getSelectedSpec();
+    if (sel) {
+      const h = getTransformHandlePos(sel);
+      if (Math.hypot(pt.px - h.x, pt.py - h.y) <= 22) {
+        ui.dragMode = "transform";
+        ui.origSpec = { ...sel };
+        ui.dragStartX = Math.atan2(pt.py - h.cy, pt.px - h.cx);
+        ui.dragStartY = Math.hypot(pt.px - h.cx, pt.py - h.cy);
+        return;
+      }
+    }
+
+    let hit = null;
+    for (let i = state.specimens.length - 1; i >= 0; i--) {
+      const sp = state.specimens[i];
+      const sz = Math.min(ui.canvasW, ui.canvasH) * 0.72 * sp.scale * 0.45;
+      if (Math.hypot(pt.px - sp.x * ui.canvasW, pt.py - sp.y * ui.canvasH) <= sz) {
+        hit = sp;
+        break;
+      }
+    }
+
+    if (hit) {
+      state.selectedUid = hit.uid;
+      ui.dragMode = "move";
+      ui.dragStartX = pt.nx - hit.x;
+      ui.dragStartY = pt.ny - hit.y;
+      ui.origSpec = { ...hit };
+      syncInspector();
+      audio.rustle(0.045);
+    } else {
+      state.selectedUid = null;
+      syncInspector();
+    }
+  } else if (state.step === "expose") {
+    ui.dragMode = "dodge";
+    ui.dodgeActive = true;
+    ui.dodgeX = pt.nx;
+    ui.dodgeY = pt.ny;
+  } else if (state.step === "wash") {
+    ui.dragMode = "wash";
+    ui.lastWashX = pt.nx;
+    ui.lastWashY = pt.ny;
+    agitateWashAt(pt.nx, pt.ny, 0.25, 0.34);
+    spawnRipple(pt.nx, pt.ny, 0.9);
+    spawnWashPlumes(pt.nx, pt.ny, 10);
+    audio.splash(0.75);
+  }
+});
+
+stageCanvas.addEventListener("pointermove", (e) => {
+  if (!ui.dragMode) return;
+  const pt = getNormPt(e);
+
+  if (ui.dragMode === "brush") {
+    paintBrushDot(pt.nx, pt.ny, lastBrushPt ? lastBrushPt.nx : null, lastBrushPt ? lastBrushPt.ny : null);
+    lastBrushPt = pt;
+  } else if (ui.dragMode === "move") {
+    const sel = getSelectedSpec();
+    if (!sel) return;
+    sel.x = Math.max(0.06, Math.min(0.94, pt.nx - ui.dragStartX));
+    sel.y = Math.max(0.06, Math.min(0.94, pt.ny - ui.dragStartY));
+    state.dirtyMask = true;
+  } else if (ui.dragMode === "transform") {
+    const sel = getSelectedSpec();
+    if (!sel || !ui.origSpec) return;
+    const cx = sel.x * ui.canvasW, cy = sel.y * ui.canvasH;
+    const angNow = Math.atan2(pt.py - cy, pt.px - cx);
+    const distNow = Math.hypot(pt.px - cx, pt.py - cy);
+    const dDeg = ((angNow - ui.dragStartX) * 180) / Math.PI;
+    let nextRot = Math.round(ui.origSpec.rot + dDeg);
+    while (nextRot > 180) nextRot -= 360;
+    while (nextRot < -180) nextRot += 360;
+    sel.rot = nextRot;
+    if (ui.dragStartY > 10) {
+      sel.scale = Math.max(0.45, Math.min(1.65, ui.origSpec.scale * (distNow / ui.dragStartY)));
+    }
+    state.dirtyMask = true;
+    syncInspector();
+  } else if (ui.dragMode === "dodge") {
+    ui.dodgeX = pt.nx;
+    ui.dodgeY = pt.ny;
+  } else if (ui.dragMode === "wash") {
+    const moved = Math.hypot(pt.nx - ui.lastWashX, pt.ny - ui.lastWashY);
+    if (moved > 0.018) {
+      agitateWashAt(pt.nx, pt.ny, 0.24, 0.28 + Math.min(0.28, moved * 2));
+      spawnRipple(pt.nx, pt.ny, Math.min(1.0, 0.4 + moved * 6));
+      spawnWashPlumes(pt.nx, pt.ny, 5);
+      ui.lastWashX = pt.nx;
+      ui.lastWashY = pt.ny;
+      const now = performance.now();
+      if (now - ui.lastSwishAt > 180) {
+        audio.splash(0.55);
+        ui.lastSwishAt = now;
+      }
+    }
+  }
+});
+
+function endPointer() {
+  ui.dragMode = null;
+  ui.dodgeActive = false;
+  lastBrushPt = null;
+}
+
+stageCanvas.addEventListener("pointerup", endPointer);
+stageCanvas.addEventListener("pointercancel", endPointer);
+
+stageCanvas.addEventListener("wheel", (e) => {
+  if (state.step !== "arrange" || state.tool !== "move") return;
+  const sel = getSelectedSpec();
+  if (!sel) return;
+  e.preventDefault();
+  sel.scale = Math.max(0.45, Math.min(1.65, sel.scale * (e.deltaY < 0 ? 1.06 : 0.94)));
+  state.dirtyMask = true;
+  syncInspector();
+}, { passive: false });
+
+/* ------------------------------------------------------------------
+ * Museum-Grade 1200x1600 Mounted Plate Export (Pure Offline Blob)
+ * ------------------------------------------------------------------ */
+function renderMountedPlateCanvas() {
+  const out = document.createElement("canvas");
+  out.width = 1200;
+  out.height = 1600;
+  const ctx = out.getContext("2d");
+
+  const bg = ctx.createLinearGradient(0, 0, 0, 1600);
+  bg.addColorStop(0, "#fbf7f0");
+  bg.addColorStop(1, "#f0e9da");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1200, 1600);
+
+  const rng = mulberry32(4207);
+  for (let i = 0; i < 1800; i++) {
+    ctx.fillStyle = rng() < 0.5 ? "rgba(130,115,92,0.03)" : "rgba(255,255,255,0.05)";
+    ctx.fillRect(rng() * 1200, rng() * 1600, 2, 2);
+  }
+
+  const px = 110, py = 104, pw = 980, ph = 1306;
+  ctx.fillStyle = "rgba(22,30,42,0.09)";
+  ctx.fillRect(px - 4, py - 4, pw + 8, ph + 8);
+  ctx.fillStyle = "#faf6ee";
+  ctx.fillRect(px, py, pw, ph);
+
+  composeSimBuffer("mount");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(simOutCanvas, px, py, pw, ph);
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.globalCompositeOperation = "multiply";
+  ctx.drawImage(paperCanvas, px, py, pw, ph);
+  ctx.restore();
+
+  ctx.strokeStyle = "rgba(26,38,54,0.20)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(px, py, pw, ph);
+
+  const titleText = (state.title || "无题图版").trim();
+  const bath = TONE_BATHS.find(b => b.id === state.tone) || TONE_BATHS[0];
+  const noStr = `PLATE NO. ${String(state.plateNo).padStart(3, "0")}`;
+
+  ctx.fillStyle = "#162538";
+  ctx.font = '700 42px "Iowan Old Style", "Palatino Linotype", "Songti SC", "STSong", Georgia, serif';
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(titleText, px, 1492);
+
+  ctx.fillStyle = "#627080";
+  ctx.font = '500 22px "SF Mono", "Cascadia Mono", ui-monospace, Menlo, monospace';
+  ctx.fillText(`${noStr}  ·  ${bath.name}  ·  2027 · I · I`, px, 1536);
+
+  if (state.showSeal) {
+    const sx = px + pw - 74, sy = 1460;
+    ctx.strokeStyle = "#b33f2e";
+    ctx.fillStyle = "rgba(179,63,46,0.08)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(sx, sy, 74, 74);
+    ctx.fillRect(sx, sy, 74, 74);
+    ctx.fillStyle = "#b33f2e";
+    ctx.font = '700 23px "Songti SC", "STSong", Georgia, serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("元", sx + 22, sy + 24);
+    ctx.fillText("旦", sx + 52, sy + 24);
+    ctx.fillText("晒", sx + 22, sy + 52);
+    ctx.fillText("印", sx + 52, sy + 52);
+    ctx.textAlign = "left";
+  }
+
+  return out;
+}
+
+function downloadPlatePNG() {
+  const plate = renderMountedPlateCanvas();
+  plate.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cyanotype-plate-${String(state.plateNo).padStart(3, "0")}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(`已导出高清图版 NO. ${String(state.plateNo).padStart(3, "0")}`);
+    audio.chime([659.25, 987.77]);
+  }, "image/png");
+}
+
+function saveToFolio() {
+  const plate = renderMountedPlateCanvas();
+  const dataUrl = plate.toDataURL("image/jpeg", 0.86);
+  const bath = TONE_BATHS.find(b => b.id === state.tone) || TONE_BATHS[0];
+  state.folio.unshift({
+    no: state.plateNo,
+    title: state.title || "无题图版",
+    tone: bath.name,
+    url: dataUrl
+  });
+  state.plateNo += 1;
+  syncTitleUI();
+  const badge = document.getElementById("folioBadge");
+  badge.textContent = String(state.folio.length);
+  badge.classList.remove("hidden");
+  showToast(`已收入会话图册（共 ${state.folio.length} 张）`);
+  audio.chime([523.25, 783.99]);
+}
+
+function openFolioModal() {
+  const body = document.getElementById("folioBody");
+  if (state.folio.length === 0) {
+    body.innerHTML = `<div class="folio-empty">尚未收入图版。<br>完成一次「晒印 → 冲洗 → 成版」后点击「收入本机图册」，即可在此陈列馆赏析您的蓝晒作品。</div>`;
+  } else {
+    body.innerHTML = `<div class="folio-grid">${state.folio.map((item) => `
+      <div class="folio-item">
+        <img src="${item.url}" alt="${escapeHtml(item.title)}">
+        <div class="folio-cap">
+          <strong>${escapeHtml(item.title)}</strong>
+          <span>NO.${String(item.no).padStart(3, "0")}</span>
+        </div>
+      </div>`).join("")}</div>`;
+  }
+  document.getElementById("folioModal").classList.add("open");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ------------------------------------------------------------------
+ * UI Builders & Synchronizers
+ * ------------------------------------------------------------------ */
+function buildSpecimenGrid() {
+  const grid = document.getElementById("specimenGrid");
+  grid.innerHTML = "";
+  for (const def of SPEC_DEFS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "spec-btn";
+    btn.title = `${def.name} · ${def.latin}`;
+
+    const thumb = document.createElement("canvas");
+    thumb.width = 68; thumb.height = 68;
+    thumb.className = "spec-thumb";
+    const tctx = thumb.getContext("2d");
+    const src = getSpecimenCanvas(def.id);
+    tctx.drawImage(src, 4, 4, 60, 60);
+    tctx.globalCompositeOperation = "source-in";
+    tctx.fillStyle = "#11457d";
+    tctx.fillRect(0, 0, 68, 68);
+
+    const lbl = document.createElement("span");
+    lbl.className = "spec-name";
+    lbl.textContent = def.name;
+    btn.append(thumb, lbl);
+
+    btn.addEventListener("click", () => {
+      if (state.step !== "arrange") setStep("arrange");
+      state.tool = "move";
+      syncToolUI();
+      addSpecimen(def.id);
+      audio.rustle(0.06);
+      showToast(`已添入标本：${def.name}`);
+    });
+    grid.appendChild(btn);
+  }
+}
+
+function buildToneGrids() {
+  for (const id of ["washToneGrid", "mountToneGrid"]) {
+    const el = document.getElementById(id);
+    el.innerHTML = "";
+    for (const bath of TONE_BATHS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `tone-card ${state.tone === bath.id ? "active" : ""}`;
+      btn.dataset.tone = bath.id;
+      btn.innerHTML = `
+        <span class="tone-swatch" style="background:${bath.swatch}"></span>
+        <span class="tone-info">
+          <div class="tone-name">${bath.name}</div>
+          <div class="tone-sub">${bath.sub}</div>
+        </span>`;
+      btn.addEventListener("click", () => {
+        state.tone = bath.id;
+        state.dirtyRender = true;
+        document.querySelectorAll(".tone-card").forEach(c => c.classList.toggle("active", c.dataset.tone === bath.id));
+        audio.splash(0.45);
+      });
+      el.appendChild(btn);
+    }
+  }
+}
+
+function syncStepUI() {
+  const shell = document.getElementById("plateShell");
+  shell.className = `plate-shell mode-${state.step}`;
+
+  document.querySelectorAll(".step-btn").forEach(btn => {
+    const s = btn.dataset.step;
+    btn.classList.toggle("active", s === state.step);
+    const order = ["arrange", "expose", "wash", "mount"];
+    btn.classList.toggle("done", order.indexOf(s) < order.indexOf(state.step));
+  });
+
+  document.querySelectorAll(".panel-view").forEach(p => {
+    p.classList.toggle("active", p.id === `panel-${state.step}`);
+  });
+
+  const btnPrev = document.getElementById("btnPreviewMode");
+  const btnBQ = document.getElementById("btnBrushQuick");
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+  const statusVal = document.getElementById("statusVal");
+  const footSec = document.getElementById("btnFootSec");
+  const footPri = document.getElementById("btnFootPri");
+
+  if (state.step === "arrange") {
+    btnPrev.style.display = "inline-flex";
+    btnBQ.style.display = "inline-flex";
+    statusDot.className = "status-dot";
+    statusText.textContent = state.tool === "brush" ? "轻划纸面绘出白蜡遮光笔迹" : "拖动标本排布 · 拖角标缩放旋转";
+    statusVal.textContent = "";
+    footSec.textContent = "清空";
+    footPri.textContent = "压板晒印 →";
+  } else if (state.step === "expose") {
+    btnPrev.style.display = "none";
+    btnBQ.style.display = "none";
+    statusDot.className = "status-dot amber pulse";
+    statusText.textContent = "按住玻璃板可局部遮光";
+    footSec.textContent = "回布景";
+    footPri.textContent = "掀盖冲洗 →";
+    syncExposureUI();
+  } else if (state.step === "wash") {
+    btnPrev.style.display = "none";
+    btnBQ.style.display = "none";
+    statusDot.className = "status-dot green pulse";
+    statusText.textContent = "轻划水面加速冲洗氧化";
+    footSec.textContent = "重晒";
+    footPri.textContent = "取出装裱 →";
+    syncWashUI();
+  } else if (state.step === "mount") {
+    btnPrev.style.display = "none";
+    btnBQ.style.display = "none";
+    statusDot.className = "status-dot green";
+    statusText.textContent = "博物图版已干燥定色";
+    statusVal.textContent = `NO.${String(state.plateNo).padStart(3, "0")}`;
+    footSec.textContent = "再晒一张";
+    footPri.textContent = "保存图版 PNG";
+  }
+
+  fitStageShell();
+}
+
+function syncToolUI() {
+  const isBrush = state.tool === "brush";
+  document.getElementById("toolMove").classList.toggle("active", !isBrush);
+  document.getElementById("toolBrush").classList.toggle("active", isBrush);
+  document.getElementById("btnBrushQuick").classList.toggle("active", isBrush);
+  document.getElementById("inspectorCard").style.display = isBrush ? "none" : "flex";
+  document.getElementById("brushCard").style.display = isBrush ? "flex" : "none";
+  if (state.step === "arrange") {
+    document.getElementById("statusText").textContent = isBrush ? "轻划纸面绘出白蜡遮光笔迹" : "拖动标本排布 · 拖角标缩放旋转";
+  }
+}
+
+function syncInspector() {
+  const sel = getSelectedSpec();
+  const dis = !sel;
+  document.getElementById("selName").textContent = sel ? getSpecDef(sel.id).name : "点选标本微调";
+  ["btnFlip", "btnDup", "btnLayer", "btnDel", "slScale", "slRot", "slOpac"].forEach(id => {
+    document.getElementById(id).disabled = dis;
+  });
+  if (sel) {
+    document.getElementById("slScale").value = sel.scale.toFixed(2);
+    document.getElementById("valScale").textContent = `${Math.round(sel.scale * 100)}%`;
+    document.getElementById("slRot").value = String(sel.rot);
+    document.getElementById("valRot").textContent = `${sel.rot}°`;
+    document.getElementById("slOpac").value = sel.opacity.toFixed(2);
+    document.getElementById("valOpac").textContent = `${Math.round(sel.opacity * 100)}%`;
+  }
+}
+
+function updateSpecCount() {
+  document.getElementById("specCountNote").textContent = `${state.specimens.length} 件已布景`;
+}
+
+function syncExposureUI() {
+  const pct = Math.round(state.meanDose * 100);
+  document.getElementById("doseReadout").textContent = `${pct}%`;
+  const zone = document.getElementById("doseZone");
+  if (pct < 42) {
+    zone.textContent = "初晒阶段";
+    zone.className = "curve-zone warn";
+  } else if (pct <= 82) {
+    zone.textContent = "黄金曝光区";
+    zone.className = "curve-zone";
+  } else {
+    zone.textContent = "日晒反转灰银";
+    zone.className = "curve-zone over";
+  }
+  if (state.step === "expose") {
+    document.getElementById("statusVal").textContent = `${pct}%`;
+  }
+  const t = Math.max(0, Math.min(1, state.meanDose));
+  const x = 10 + t * 260;
+  const y = 60 - Math.sin(t * Math.PI * 0.78) * 50 + Math.max(0, t - 0.78) * 85;
+  const dot = document.getElementById("curveDot");
+  dot.setAttribute("cx", x.toFixed(1));
+  dot.setAttribute("cy", Math.max(8, Math.min(60, y)).toFixed(1));
+  document.getElementById("btnExpPlay").textContent = state.exposing ? "暂停晒印" : "继续晒印";
+  document.getElementById("btnExpPlay").classList.toggle("active", state.exposing);
+}
+
+function syncWashUI() {
+  const pct = Math.round(state.washProgress * 100);
+  document.getElementById("washReadout").textContent = `${pct}%`;
+  document.getElementById("washFill").style.width = `${pct}%`;
+  if (state.step === "wash") {
+    document.getElementById("statusVal").textContent = `${pct}%`;
+  }
+  const hint = document.getElementById("washHint");
+  if (pct < 35) hint.textContent = "轻划白瓷水面搅动水流，看黄绿铁盐化作蓝烟褪去。";
+  else if (pct < 82) hint.textContent = "白色叶脉渐次显现，继续轻划让暗部氧化更通透。";
+  else hint.textContent = "已漂洗通透，可点击「取出装裱」进入调色浴。";
+}
+
+function syncTitleUI() {
+  const noStr = `NO. ${String(state.plateNo).padStart(3, "0")}`;
+  document.getElementById("catalogTag").textContent = `博物显影台 · ${noStr}`;
+  document.getElementById("mountNoPreview").textContent = noStr;
+  document.getElementById("mountTitlePreview").textContent = state.title || "无题图版";
+  document.getElementById("titleInput").value = state.title;
+  document.getElementById("mountSealPreview").classList.toggle("hidden", !state.showSeal);
+  document.getElementById("btnToggleSeal").textContent = `朱砂印：${state.showSeal ? "开" : "关"}`;
+  document.querySelectorAll("#titlePresetRow .chip").forEach(c => {
+    c.classList.toggle("active", c.dataset.title === state.title);
+  });
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(ui.toastTimer);
+  ui.toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+/* ------------------------------------------------------------------
+ * Responsive Stage Sizing (Guaranteed Zero-Scroll Fit!)
+ * ------------------------------------------------------------------ */
+function fitStageShell() {
+  const holder = document.getElementById("stageHolder");
+  const shell = document.getElementById("plateShell");
+  const availW = Math.max(160, holder.clientWidth - 10);
+  const availH = Math.max(180, holder.clientHeight - 8);
+
+  let padX = 24, padY = 24;
+  if (state.step === "wash") { padX = 36; padY = 36; }
+  else if (state.step === "mount") { padX = 40; padY = 62; }
+  if (window.innerWidth <= 859) {
+    if (state.step === "mount") { padX = 26; padY = 47; }
+    else if (state.step === "wash") { padX = 24; padY = 24; }
+    else { padX = 18; padY = 18; }
+  }
+
+  let innerW = Math.min(availW - padX, (availH - padY) * 0.75);
+  innerW = Math.max(140, Math.min(540, innerW));
+  const innerH = Math.round(innerW / 0.75);
+  const outerW = Math.round(innerW + padX);
+  const outerH = Math.round(innerH + padY);
+
+  shell.style.width = `${outerW}px`;
+  shell.style.height = `${outerH}px`;
+
+  ui.dpr = Math.min(2, window.devicePixelRatio || 1);
+  ui.canvasW = Math.round(innerW);
+  ui.canvasH = Math.round(innerH);
+  stageCanvas.width = Math.round(ui.canvasW * ui.dpr);
+  stageCanvas.height = Math.round(ui.canvasH * ui.dpr);
+}
+
+/* ------------------------------------------------------------------
+ * Wire Controls & Events
+ * ------------------------------------------------------------------ */
+function bindEvents() {
+  document.querySelectorAll(".step-btn").forEach(btn => {
+    btn.addEventListener("click", () => setStep(btn.dataset.step));
+  });
+
+  document.getElementById("btnFolio").addEventListener("click", openFolioModal);
+  document.getElementById("btnCloseFolio").addEventListener("click", () => document.getElementById("folioModal").classList.remove("open"));
+  document.getElementById("folioModal").addEventListener("click", (e) => {
+    if (e.target.id === "folioModal") e.target.classList.remove("open");
+  });
+
+  document.getElementById("btnHelp").addEventListener("click", () => document.getElementById("helpModal").classList.add("open"));
+  document.getElementById("btnCloseHelp").addEventListener("click", () => document.getElementById("helpModal").classList.remove("open"));
+  document.getElementById("helpModal").addEventListener("click", (e) => {
+    if (e.target.id === "helpModal") e.target.classList.remove("open");
+  });
+
+  document.getElementById("btnSound").addEventListener("click", () => {
+    state.soundOn = !state.soundOn;
+    const btn = document.getElementById("btnSound");
+    btn.classList.toggle("active", state.soundOn);
+    btn.setAttribute("aria-pressed", String(state.soundOn));
+    document.getElementById("iconSoundOn").style.display = state.soundOn ? "block" : "none";
+    document.getElementById("iconSoundOff").style.display = state.soundOn ? "none" : "block";
+    showToast(state.soundOn ? "已开启环境音效" : "已静音");
+  });
+
+  document.getElementById("btnPreviewMode").addEventListener("click", (e) => {
+    state.previewBlue = !state.previewBlue;
+    e.currentTarget.classList.toggle("active", state.previewBlue);
+    e.currentTarget.textContent = state.previewBlue ? "成色预览" : "铁盐底纸";
+    state.dirtyRender = true;
+    audio.rustle(0.04);
+  });
+
+  document.getElementById("btnBrushQuick").addEventListener("click", () => {
+    state.tool = state.tool === "brush" ? "move" : "brush";
+    syncToolUI();
+    audio.rustle(0.04);
+  });
+
+  document.getElementById("toolMove").addEventListener("click", () => { state.tool = "move"; syncToolUI(); });
+  document.getElementById("toolBrush").addEventListener("click", () => { state.tool = "brush"; syncToolUI(); });
+
+  document.querySelectorAll("#presetRow .chip").forEach(btn => {
+    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+  });
+
+  document.getElementById("btnFlip").addEventListener("click", () => {
+    const s = getSelectedSpec(); if (!s) return;
+    s.flip = !s.flip; state.dirtyMask = true; audio.rustle(0.04);
+  });
+  document.getElementById("btnDup").addEventListener("click", () => {
+    const s = getSelectedSpec(); if (!s) return;
+    addSpecimen(s.id, { x: Math.min(0.88, s.x + 0.08), y: Math.min(0.88, s.y + 0.07), scale: s.scale * 0.9, rot: s.rot + 14, opacity: s.opacity, flip: !s.flip });
+    audio.rustle(0.05);
+  });
+  document.getElementById("btnLayer").addEventListener("click", () => {
+    const idx = state.specimens.findIndex(x => x.uid === state.selectedUid);
+    if (idx < 0) return;
+    const [item] = state.specimens.splice(idx, 1);
+    state.specimens.push(item);
+    state.dirtyMask = true;
+    audio.rustle(0.04);
+  });
+  document.getElementById("btnDel").addEventListener("click", () => {
+    const idx = state.specimens.findIndex(x => x.uid === state.selectedUid);
+    if (idx < 0) return;
+    state.specimens.splice(idx, 1);
+    state.selectedUid = state.specimens.length ? state.specimens[state.specimens.length - 1].uid : null;
+    state.dirtyMask = true;
+    syncInspector();
+    updateSpecCount();
+    audio.rustle(0.05);
+  });
+
+  document.getElementById("slScale").addEventListener("input", (e) => {
+    const s = getSelectedSpec(); if (!s) return;
+    s.scale = parseFloat(e.target.value);
+    document.getElementById("valScale").textContent = `${Math.round(s.scale * 100)}%`;
+    state.dirtyMask = true;
+  });
+  document.getElementById("slRot").addEventListener("input", (e) => {
+    const s = getSelectedSpec(); if (!s) return;
+    s.rot = parseInt(e.target.value, 10);
+    document.getElementById("valRot").textContent = `${s.rot}°`;
+    state.dirtyMask = true;
+  });
+  document.getElementById("slOpac").addEventListener("input", (e) => {
+    const s = getSelectedSpec(); if (!s) return;
+    s.opacity = parseFloat(e.target.value);
+    document.getElementById("valOpac").textContent = `${Math.round(s.opacity * 100)}%`;
+    state.dirtyMask = true;
+  });
+
+  document.getElementById("slBrushSize").addEventListener("input", (e) => {
+    state.brushSize = parseInt(e.target.value, 10);
+    document.getElementById("valBrushSize").textContent = `${state.brushSize}px`;
+  });
+  document.getElementById("btnBrushUndo").addEventListener("click", () => {
+    drawCtx.clearRect(0, 0, SIM_W, SIM_H);
+    state.dirtyMask = true;
+    showToast("已清空手绘白蜡笔迹");
+  });
+
+  document.querySelectorAll("#lightGrid .light-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.light = btn.dataset.light;
+      document.querySelectorAll("#lightGrid .light-card").forEach(b => b.classList.toggle("active", b.dataset.light === state.light));
+      document.getElementById("cloudNote").textContent = LIGHTS[state.light].note;
+      audio.rustle(0.035);
+    });
+  });
+
+  document.getElementById("btnExpPlay").addEventListener("click", () => {
+    state.exposing = !state.exposing;
+    syncExposureUI();
+  });
+  document.getElementById("btnExpSpeed").addEventListener("click", (e) => {
+    state.expSpeed = state.expSpeed === 1 ? 3 : 1;
+    e.currentTarget.textContent = `速度 ${state.expSpeed}×`;
+    e.currentTarget.classList.toggle("active", state.expSpeed === 3);
+  });
+  document.getElementById("btnExpSweet").addEventListener("click", () => {
+    fillExposureToTarget(0.70);
+    state.exposing = false;
+    state.sweetNotified = true;
+    syncExposureUI();
+    audio.chime([587.33, 880.0]);
+    showToast("已快进至理想曝光 70%");
+  });
+
+  document.getElementById("btnAgitate").addEventListener("click", () => {
+    for (let k = 0; k < 5; k++) {
+      const rx = 0.2 + Math.random() * 0.6;
+      const ry = 0.2 + Math.random() * 0.6;
+      agitateWashAt(rx, ry, 0.34, 0.38);
+      spawnRipple(rx, ry, 0.85);
+      spawnWashPlumes(rx, ry, 6);
+    }
+    audio.splash(0.95);
+  });
+  document.getElementById("btnQuickWash").addEventListener("click", () => {
+    washBuf.fill(0);
+    state.washProgress = 1;
+    state.oxidation = 1;
+    ui.plumes.length = 0;
+    spawnRipple(0.5, 0.5, 1.0);
+    state.dirtyRender = true;
+    syncWashUI();
+    audio.chime([659.25, 783.99, 1046.5]);
+  });
+
+  document.getElementById("titleInput").addEventListener("input", (e) => {
+    state.title = e.target.value;
+    syncTitleUI();
+  });
+  document.querySelectorAll("#titlePresetRow .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.title = btn.dataset.title;
+      syncTitleUI();
+      audio.rustle(0.035);
+    });
+  });
+  document.getElementById("btnToggleSeal").addEventListener("click", () => {
+    state.showSeal = !state.showSeal;
+    syncTitleUI();
+  });
+  document.getElementById("btnSaveFolio").addEventListener("click", saveToFolio);
+  document.getElementById("btnReprint").addEventListener("click", () => {
+    state.plateNo += 1;
+    syncTitleUI();
+    setStep("arrange");
+  });
+
+  document.getElementById("btnFootPri").addEventListener("click", () => {
+    if (state.step === "arrange") setStep("expose");
+    else if (state.step === "expose") setStep("wash");
+    else if (state.step === "wash") setStep("mount");
+    else if (state.step === "mount") downloadPlatePNG();
+  });
+  document.getElementById("btnFootSec").addEventListener("click", () => {
+    if (state.step === "arrange") applyPreset("clear");
+    else if (state.step === "expose") setStep("arrange");
+    else if (state.step === "wash") setStep("expose");
+    else if (state.step === "mount") {
+      state.plateNo += 1;
+      syncTitleUI();
+      setStep("arrange");
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      if (state.step === "arrange" && state.selectedUid !== null) {
+        document.getElementById("btnDel").click();
+      }
+    } else if (e.key === " " && state.step === "expose") {
+      e.preventDefault();
+      state.exposing = !state.exposing;
+      syncExposureUI();
+    }
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => fitStageShell());
+    ro.observe(document.getElementById("stageHolder"));
+  }
+  window.addEventListener("resize", () => fitStageShell());
+}
+
+/* ------------------------------------------------------------------
+ * Main Animation Loop & Boot
+ * ------------------------------------------------------------------ */
+function tick(ts) {
+  if (!ui.lastTs) ui.lastTs = ts;
+  const dt = Math.min(0.06, Math.max(0, (ts - ui.lastTs) / 1000));
+  ui.lastTs = ts;
+
+  if (state.step === "expose") stepExposure(dt);
+  else if (state.step === "wash") stepWash(dt);
+
+  renderStage(ts);
+  ui.rafId = requestAnimationFrame(tick);
+}
+
+function boot() {
+  buildPaperAndCoat();
+  buildSpecimenGrid();
+  buildToneGrids();
+  applyPreset("newyear", true);
+  bindEvents();
+  syncToolUI();
+  syncStepUI();
+  rebuildMask();
+  composeSimBuffer(state.step);
+  renderStage(0);
+  ui.rafId = requestAnimationFrame(tick);
+}
+
+boot();
+})();
+</script>
+</body>
+</html>

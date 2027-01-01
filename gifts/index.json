@@ -70,5 +70,13 @@
     "description": "致敬德系工业仪表的实时克拉尼物理共振沙盘，支持方板与圆板本征模态、连续频率扫频、两万粒硅砂跃动仿真、长按琴弓激振与谐振声效，可一键导出博物馆级模态图版。",
     "quota_tier": "heavy",
     "path": "gifts/2026-12-31-chladni-resonance-plate/gift.html"
+  },
+  {
+    "title": "日光蓝晒·博物显影台",
+    "date": "2027-01-01",
+    "category": "博物工艺",
+    "description": "致敬十九世纪植物蓝晒工艺的离线光学显影工坊：在手刷感光的棉浆纸上排布半透明植物标本与腊梅，压合玻璃晒印、拖动水波冲洗氧化，并可茶褐调色与导出博物图版。",
+    "quota_tier": "heavy",
+    "path": "gifts/2027-01-01-cyanotype-herbarium/gift.html"
   }
 ]
